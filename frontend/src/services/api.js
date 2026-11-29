@@ -25,6 +25,10 @@ export async function apiRequest(path, { method = "GET", token, body } = {}) {
   return data;
 }
 
+export const homeApi = {
+  overview: (token) => apiRequest("/api/home/overview", { token }),
+};
+
 export const subscriptionApi = {
   me: (token) => apiRequest("/api/subscription/me", { token }),
 };
