@@ -379,7 +379,6 @@ function DiscoverPeople() {
               </>
             )}
             {likeError && <p className="discover-status discover-error" role="alert">{likeError}</p>}
-undefined
             {category === "TALENT" && (isInstitution ? (
               <>
                 <button type="button" className={`institution-favorite-button discover-modal-favorite-button ${favoriteIds.includes(selectedPerson.id) ? "is-saved" : ""}`} onClick={() => toggleFavorite(selectedPerson)} disabled={favoriteBusyIds.includes(selectedPerson.id)}>
