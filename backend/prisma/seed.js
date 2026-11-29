@@ -17,7 +17,7 @@ const languages = [["Español", "Italiano"], ["Español", "Inglés"], ["Español
 const firstNames = [
   "Camila","Mateo","Valentina","Julián","Sofía","Tomás","Lucía","Bautista","Emilia","Felipe",
   "Martina","Nicolás","Abril","Santiago","Renata","Benjamín","Josefina","Leonardo","Mora","Gabriel",
-  "Catalina","Franco","Agustina"," Joaquín","Isabella","Lautaro","Florencia","Thiago","Julieta","Facundo",
+  "Catalina","Franco","Agustina","Joaquín","Isabella","Lautaro","Florencia","Thiago","Julieta","Facundo",
   "Milagros","Bruno","Clara","Dante","Paula","Máximo","Victoria","Simón","Malena","Ezequiel",
   "Antonella","Ramiro","Pilar","Gael","Bianca","Lisandro","Olivia","Andrés","Amparo","Salvador"
 ];
@@ -164,7 +164,7 @@ try {
         description: `INSTITUCIÓN FICTICIA DE PRUEBA · ${name} desarrolla actividades de formación, producción y difusión de la música vocal.`,
         city: cities[(i * 2) % cities.length],
         country: "Argentina",
-        website: `https://${username}.linkea.test`,
+        website: null,
         specialties: specialties[i % specialties.length],
         logoUrl,
         isVerified: false
