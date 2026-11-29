@@ -15,8 +15,44 @@ router.get("/", requireAuth, async (req, res, next) => {
       select: { accountType: true }
     });
     if (!currentUser) return res.status(404).json({ error: "Usuario no encontrado." });
+    const category = req.query.category === "INSTITUTION" ? "INSTITUTION" : "TALENT";
     const isInstitution = currentUser.accountType === "INSTITUTION";
     const { vocalRegister, city } = req.query;
+
+    if (category === "INSTITUTION") {
+      const institutionWhere = {};
+      if (city?.trim()) institutionWhere.city = { contains: city.trim(), mode: "insensitive" };
+      const foundInstitutions = await prisma.user.findMany({
+        where: {
+          id: { not: req.user.id },
+          accountType: "INSTITUTION",
+          institutionProfile: { is: institutionWhere }
+        },
+        select: {
+          id: true,
+          username: true,
+          institutionProfile: {
+            select: {
+              name: true,
+              type: true,
+              description: true,
+              city: true,
+              country: true,
+              website: true,
+              logoUrl: true,
+              specialties: true,
+              isVerified: true
+            }
+          }
+        },
+        take: take + 1,
+        skip,
+        orderBy: { createdAt: "desc" }
+      });
+      const hasMore = foundInstitutions.length > take;
+      const users = hasMore ? foundInstitutions.slice(0, take) : foundInstitutions;
+      return res.json({ users, hasMore });
+    }
     const minAge = req.query.minAge === "" || req.query.minAge == null ? null : Number(req.query.minAge);
     const maxAge = req.query.maxAge === "" || req.query.maxAge == null ? null : Number(req.query.maxAge);
 
