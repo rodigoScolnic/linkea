@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useNavigate } from "react-router";
 import HeaderHome from "../components/HeaderHome";
 import Hero from "../components/Hero";
+import HomeDashboard from "../components/HomeDashboard";
 import DiscoverPeople from "../components/DiscoverPeople";
 import InstitutionFavorites from "../components/InstitutionFavorites";
 import ProfessionalHub from "../components/ProfessionalHub";
@@ -38,7 +39,8 @@ const HomePage = () => {
       <HeaderHome />
       <div className="home-tab-content">
         <Routes>
-          <Route index element={<Navigate to="perfil" replace />} />
+          <Route index element={<Navigate to="inicio" replace />} />
+          <Route path="inicio" element={<HomeDashboard />} />
           <Route path="perfil" element={isInstitution
             ? <InstitutionProfile institution={user?.institutionProfile} />
             : <Hero user={user} />} />
@@ -52,7 +54,7 @@ const HomePage = () => {
           {!isGuest && <Route path="mensajes" element={<MessagesPage />} />}
           {!isGuest && <Route path="oportunidades" element={<OpportunityHub />} />}
           {!isGuest && <Route path="notificaciones" element={<NotificationCenter />} />}
-          <Route path="*" element={<Navigate to="perfil" replace />} />
+          <Route path="*" element={<Navigate to="inicio" replace />} />
         </Routes>
       </div>
     </main>
