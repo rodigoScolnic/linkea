@@ -2974,3 +2974,75 @@ body:has(.home-page) {
 @media (max-width: 480px) {
   .premium-limit-modal { padding: 31px 22px 23px; }
 }
+
+
+/* Selector de categorías para Descubrir */
+.discover-category-switch {
+  display: flex;
+  width: min(100%, 460px);
+  gap: 7px;
+  margin: 0 0 22px;
+  padding: 5px;
+  border: 1px solid #e8edf6;
+  border-radius: 13px;
+  background: #eef1f7;
+}
+.discover-category-switch button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #778198;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.discover-category-switch button span {
+  font-size: 17px;
+  line-height: 1;
+}
+.discover-category-switch button.is-active {
+  background: #fff;
+  color: #5279c8;
+  box-shadow: 0 2px 8px rgba(35, 54, 90, .09);
+}
+.discover-institution-filter-fields {
+  grid-template-columns: minmax(220px, 340px);
+}
+.discover-institution-card .discover-card-photo {
+  object-fit: contain;
+  padding: 30px;
+  background: linear-gradient(145deg, #f7f9ff, #edf2fb);
+}
+.discover-institution-modal-logo {
+  border-radius: 22px;
+  object-fit: contain;
+  padding: 14px;
+  background: #f4f6fb;
+}
+.discover-institution-website {
+  display: inline-flex;
+  margin-top: 14px;
+  color: #5279c8;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.discover-institution-website:hover { text-decoration: underline; }
+.discover-institution-verified {
+  margin: 12px 0 0;
+  color: #39805a;
+  font-size: 12px;
+  font-weight: 800;
+}
+@media (max-width: 480px) {
+  .discover-category-switch { width: 100%; }
+  .discover-category-switch button { min-height: 41px; padding: 8px; }
+}
