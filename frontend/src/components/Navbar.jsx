@@ -114,6 +114,7 @@ function Navbar() {
   }, [loadUnreadNotifications]);
 
   const links = [
+    { to: "/home", label: "Inicio" },
     { to: "/home/perfil", label: "Mi perfil" },
     { to: "/home/descubrir", label: isInstitution ? "Descubrir talentos" : "Descubrir" },
     ...(!isGuest ? [{ to: isInstitution ? "/home/favoritos" : "/home/likes", label: isInstitution ? "Talentos guardados" : "Mis likes" }] : []),
@@ -147,7 +148,7 @@ function Navbar() {
             {photoError && <span className="navbar-photo-error" role="alert">{photoError}</span>}
           </>
         ) : (
-          <NavLink to="/home/perfil" className="logo" onClick={closeMenu} aria-label="Linkea, inicio">
+          <NavLink to="/home" className="logo" onClick={closeMenu} aria-label="Linkea, inicio">
             <span className="logo-mark">L</span><span>linkea</span>
           </NavLink>
         )}
@@ -166,6 +167,7 @@ function Navbar() {
         {links.map((link) => (
           <li key={link.to}>
             <NavLink
+              end={link.to === "/home"}
               to={link.to}
               onClick={closeMenu}
               className={({ isActive }) => [
