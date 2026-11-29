@@ -11,6 +11,7 @@ function DiscoverPeople() {
   const navigate = useNavigate();
   const isInstitution = user?.accountType === "INSTITUTION";
   const [people, setPeople] = useState([]);
+  const [category, setCategory] = useState("TALENT");
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,7 +58,7 @@ function DiscoverPeople() {
         if (offset === 0) setLoading(true);
         else setLoadingMore(true);
         setError("");
-        const response = await discoveryApi.list(token, 50, appliedFilters, offset);
+        const response = await discoveryApi.list(token, 50, { ...appliedFilters, category }, offset);
         if (!active) return;
         setPeople((current) => offset === 0
           ? (response.users || [])
@@ -74,7 +75,21 @@ function DiscoverPeople() {
     }
     loadPeople();
     return () => { active = false; };
-  }, [token, isGuest, appliedFilters, offset]);
+  }, [token, isGuest, appliedFilters, offset, category]);
+
+  function changeCategory(nextCategory) {
+    if (nextCategory === category) return;
+    setCategory(nextCategory);
+    setPeople([]);
+    setOffset(0);
+    setHasMore(false);
+    setSelectedPerson(null);
+    setError("");
+    setNotice("");
+    setLikeError("");
+    setFilters(initialFilters);
+    setAppliedFilters(initialFilters);
+  }
 
   function updateFilter(event) {
     const { name, value } = event.target;
@@ -167,16 +182,23 @@ function DiscoverPeople() {
     <section className="discover-section" id="descubrir">
       <div className="discover-heading">
         <div>
-          <p className="discover-eyebrow">{isInstitution ? "Búsqueda de talentos" : "Conocé gente nueva"}</p>
-          <h2>{isInstitution ? "Descubrí artistas" : "Descubrí perfiles"}</h2>
-          <p className="discover-subtitle">{isInstitution
-            ? "Explorá los perfiles de cantantes y artistas que forman parte de Linkea."
-            : "Personas que ya forman parte de Linkea."}</p>
+          <p className="discover-eyebrow">Explorá la comunidad</p>
+          <h2>Descubrir</h2>
+          <p className="discover-subtitle">Encontrá artistas e instituciones para conectar dentro de Linkea.</p>
         </div>
-        {!loading && !error && <span className="discover-count">{people.length} {people.length === 1 ? "perfil" : "perfiles"}</span>}
+        {!loading && !error && <span className="discover-count">{people.length} {people.length === 1 ? (category === "TALENT" ? "talento" : "institución") : (category === "TALENT" ? "talentos" : "instituciones")}</span>}
       </div>
 
-      {!isGuest && (
+      <div className="discover-category-switch" role="tablist" aria-label="Qué querés descubrir">
+        <button type="button" role="tab" aria-selected={category === "TALENT"} className={category === "TALENT" ? "is-active" : ""} onClick={() => changeCategory("TALENT")}>
+          <span aria-hidden="true">♪</span> Talentos
+        </button>
+        <button type="button" role="tab" aria-selected={category === "INSTITUTION"} className={category === "INSTITUTION" ? "is-active" : ""} onClick={() => changeCategory("INSTITUTION")}>
+          <span aria-hidden="true">▦</span> Instituciones
+        </button>
+      </div>
+
+      {!isGuest && category === "TALENT" && (
         <form className="discover-filters" onSubmit={applyFilters}>
           <div className="discover-filters-heading">
             <h3>Filtrar talentos</h3>
@@ -220,47 +242,59 @@ function DiscoverPeople() {
       ) : error ? (
         <p className="discover-status discover-error" role="alert">{error}</p>
       ) : people.length === 0 ? (
-        <div className="discover-message"><h3>No encontramos perfiles con esos filtros</h3><p>Probá cambiar los criterios o limpiar los filtros para ver más personas.</p></div>
+        <div className="discover-message"><h3>{category === "TALENT" ? "No encontramos talentos con esos filtros" : "Todavía no hay instituciones para mostrar"}</h3><p>{category === "TALENT" ? "Probá cambiar los criterios o limpiar los filtros para ver más artistas." : "Cuando haya instituciones registradas en Linkea, vas a poder descubrirlas desde acá."}</p></div>
       ) : (
         <div className="discover-grid">
           {people.map((person) => {
             const profile = person.profile || {};
-            const name = profile.displayName || person.username;
+            const institution = person.institutionProfile || {};
+            const isTalent = category === "TALENT";
+            const name = isTalent ? (profile.displayName || person.username) : (institution.name || person.username);
+            const imageUrl = isTalent ? profile.photoUrl : institution.logoUrl;
+            const city = isTalent ? profile.city : institution.city;
             const isLiking = likingIds.includes(person.id);
             const age = profile.birthDate ? Math.floor((Date.now() - new Date(profile.birthDate).getTime()) / 31557600000) : null;
             return (
-              <article className="discover-card discover-tinder-card" key={person.id}>
+              <article className={`discover-card discover-tinder-card ${!isTalent ? "discover-institution-card" : ""}`} key={person.id}>
                 <button
                   type="button"
                   className="profile-card-link discover-profile-link discover-tinder-profile-link"
                   onClick={() => setSelectedPerson(person)}
                   aria-label={`Ver perfil de ${name}`}
                 >
-                  <img className="discover-card-photo" src={profile.photoUrl || genericUser} alt="" loading="lazy" />
+                  <img className="discover-card-photo" src={imageUrl || genericUser} alt="" loading="lazy" />
                   <span className="discover-card-shade" aria-hidden="true" />
                   <div className="discover-card-content">
                     <div className="discover-card-tags">
-                      {profile.vocalRegister && <span className="discover-card-register">{profile.vocalRegister}</span>}
-                      {profile.city && <span className="discover-card-location">{profile.city}</span>}
+                      {isTalent && profile.vocalRegister && <span className="discover-card-register">{profile.vocalRegister}</span>}
+                      {!isTalent && institution.type && <span className="discover-card-register">{institution.type}</span>}
+                      {city && <span className="discover-card-location">{city}</span>}
                     </div>
-                    <h3>{name}{age !== null && <span className="discover-card-age">, {age}</span>}</h3>
+                    <h3>{name}{isTalent && age !== null && <span className="discover-card-age">, {age}</span>}</h3>
                     <p className="discover-username">@{person.username}</p>
-                    {profile.bio && <p className="discover-bio">{profile.bio}</p>}
-                    {profile.interests?.length > 0 && (
+                    {(isTalent ? profile.bio : institution.description) && <p className="discover-bio">{isTalent ? profile.bio : institution.description}</p>}
+                    {isTalent && profile.interests?.length > 0 && (
                       <div className="discover-interests">
                         {profile.interests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}
+                      </div>
+                    )}
+                    {!isTalent && institution.specialties?.length > 0 && (
+                      <div className="discover-interests">
+                        {institution.specialties.slice(0, 3).map((specialty) => <span key={specialty}>{specialty}</span>)}
                       </div>
                     )}
                     <span className="profile-card-link-hint">Ver perfil completo <span aria-hidden="true">↗</span></span>
                   </div>
                 </button>
-                <div className="discover-card-actions">
-                  {isInstitution ? (
-                    <button type="button" className={`institution-favorite-button ${favoriteIds.includes(person.id) ? "is-saved" : ""}`} onClick={() => toggleFavorite(person)} disabled={favoriteBusyIds.includes(person.id)}>
-                      {favoriteBusyIds.includes(person.id) ? "Guardando..." : favoriteIds.includes(person.id) ? "★ Guardado" : "☆ Guardar talento"}
-                    </button>
-                  ) : <button type="button" className="discover-like-button" onClick={() => handleLike(person)} disabled={isLiking}>{isLiking ? "Enviando..." : "♥ Me gusta"}</button>}
-                </div>
+                {isTalent && (
+                  <div className="discover-card-actions">
+                    {isInstitution ? (
+                      <button type="button" className={`institution-favorite-button ${favoriteIds.includes(person.id) ? "is-saved" : ""}`} onClick={() => toggleFavorite(person)} disabled={favoriteBusyIds.includes(person.id)}>
+                        {favoriteBusyIds.includes(person.id) ? "Guardando..." : favoriteIds.includes(person.id) ? "★ Guardado" : "☆ Guardar talento"}
+                      </button>
+                    ) : <button type="button" className="discover-like-button" onClick={() => handleLike(person)} disabled={isLiking}>{isLiking ? "Enviando..." : "♥ Me gusta"}</button>}
+                  </div>
+                )}
               </article>
             );
           })}
@@ -295,45 +329,38 @@ function DiscoverPeople() {
         <div className="discover-modal-backdrop" role="presentation" onClick={() => { setSelectedPerson(null); setInviteOpen(false); setInviteError(""); }}>
           <section className="discover-modal" role="dialog" aria-modal="true" aria-labelledby="discover-modal-title" onClick={(event) => event.stopPropagation()}>
             <button className="discover-modal-close" type="button" onClick={() => { setSelectedPerson(null); setInviteOpen(false); setInviteError(""); }} aria-label="Cerrar">×</button>
-            <img className="discover-modal-photo" src={selectedPerson.profile?.photoUrl || genericUser} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
-            <p className="discover-eyebrow">Perfil de Linkea</p>
-            <h2 id="discover-modal-title">{selectedPerson.profile?.displayName || selectedPerson.username}</h2>
-            <p className="discover-username">@{selectedPerson.username}</p>
-            {selectedPerson.profile?.city && <p className="discover-city">{selectedPerson.profile.city}</p>}
-            {selectedPerson.profile?.vocalRegister && <p className="discover-vocal-register">{selectedPerson.profile.vocalRegister}</p>}
-            {selectedPerson.profile?.bio && <p className="discover-modal-bio">{selectedPerson.profile.bio}</p>}
-            {selectedPerson.profile?.gender && <p className="discover-city">Género: {selectedPerson.profile.gender}</p>}
-            {selectedPerson.profile?.experience && <p className="discover-city">Experiencia: {selectedPerson.profile.experience}</p>}
-            {selectedPerson.profile?.languages?.length > 0 && <p className="discover-city">Idiomas: {selectedPerson.profile.languages.join(", ")}</p>}
-            {selectedPerson.profile?.repertoire?.length > 0 && <div className="discover-modal-repertoire"><strong>Repertorio</strong><p>{selectedPerson.profile.repertoire.join(" · ")}</p></div>}
-            {selectedPerson.profile?.interests?.length > 0 && <div className="discover-interests discover-modal-interests">{selectedPerson.profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
-            {selectedPerson.profile?.media?.length > 0 && <div className="discover-public-gallery"><h3>Galería</h3><div className="profile-gallery-grid">{selectedPerson.profile.media.map((item) => <div className="profile-gallery-item" key={item.id}>{item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}</div>)}</div></div>}
-            {likeError && <p className="discover-status discover-error" role="alert">{likeError}</p>}
-            {isInstitution ? (
+            {category === "TALENT" ? (
               <>
-                <button type="button" className={`institution-favorite-button discover-modal-favorite-button ${favoriteIds.includes(selectedPerson.id) ? "is-saved" : ""}`} onClick={() => toggleFavorite(selectedPerson)} disabled={favoriteBusyIds.includes(selectedPerson.id)}>
-                  {favoriteBusyIds.includes(selectedPerson.id) ? "Guardando..." : favoriteIds.includes(selectedPerson.id) ? "★ Guardado en favoritos" : "☆ Guardar en favoritos"}
-                </button>
-                {!inviteOpen ? (
-                  <button type="button" className="professional-invite-button" onClick={() => { setInviteError(""); setInviteOpen(true); }}>Enviar invitación profesional</button>
-                ) : (
-                  <form className="professional-invite-form" onSubmit={sendProfessionalInvitation}>
-                    <h3>Invitar a colaborar</h3>
-                    <label>Asunto
-                      <input value={inviteTitle} onChange={(event) => setInviteTitle(event.target.value)} minLength={3} maxLength={120} required placeholder="Ej. Audición para próxima temporada" />
-                    </label>
-                    <label>Mensaje
-                      <textarea value={inviteMessage} onChange={(event) => setInviteMessage(event.target.value)} minLength={10} maxLength={2000} required rows={4} placeholder="Contale al artista de qué se trata la propuesta..." />
-                    </label>
-                    {inviteError && <p className="discover-status discover-error" role="alert">{inviteError}</p>}
-                    <div className="professional-invite-actions">
-                      <button type="submit" disabled={sendingInvite}>{sendingInvite ? "Enviando..." : "Enviar invitación"}</button>
-                      <button type="button" onClick={() => setInviteOpen(false)}>Cancelar</button>
-                    </div>
-                  </form>
-                )}
+                <img className="discover-modal-photo" src={selectedPerson.profile?.photoUrl || genericUser} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
+                <p className="discover-eyebrow">Perfil artístico</p>
+                <h2 id="discover-modal-title">{selectedPerson.profile?.displayName || selectedPerson.username}</h2>
+                <p className="discover-username">@{selectedPerson.username}</p>
+                {selectedPerson.profile?.city && <p className="discover-city">{selectedPerson.profile.city}</p>}
+                {selectedPerson.profile?.vocalRegister && <p className="discover-vocal-register">{selectedPerson.profile.vocalRegister}</p>}
+                {selectedPerson.profile?.bio && <p className="discover-modal-bio">{selectedPerson.profile.bio}</p>}
+                {selectedPerson.profile?.gender && <p className="discover-city">Género: {selectedPerson.profile.gender}</p>}
+                {selectedPerson.profile?.experience && <p className="discover-city">Experiencia: {selectedPerson.profile.experience}</p>}
+                {selectedPerson.profile?.languages?.length > 0 && <p className="discover-city">Idiomas: {selectedPerson.profile.languages.join(", ")}</p>}
+                {selectedPerson.profile?.repertoire?.length > 0 && <div className="discover-modal-repertoire"><strong>Repertorio</strong><p>{selectedPerson.profile.repertoire.join(" · ")}</p></div>}
+                {selectedPerson.profile?.interests?.length > 0 && <div className="discover-interests discover-modal-interests">{selectedPerson.profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
+                {selectedPerson.profile?.media?.length > 0 && <div className="discover-public-gallery"><h3>Galería</h3><div className="profile-gallery-grid">{selectedPerson.profile.media.map((item) => <div className="profile-gallery-item" key={item.id}>{item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}</div>)}</div></div>}
               </>
-            ) : <button type="button" className="discover-like-button discover-modal-like-button" onClick={() => handleLike(selectedPerson)} disabled={likingIds.includes(selectedPerson.id)}>{likingIds.includes(selectedPerson.id) ? "Enviando..." : "♥ Me gusta"}</button>}
+            ) : (
+              <>
+                <img className="discover-modal-photo discover-institution-modal-logo" src={selectedPerson.institutionProfile?.logoUrl || genericUser} alt={`Logo de ${selectedPerson.institutionProfile?.name || selectedPerson.username}`} />
+                <p className="discover-eyebrow">Institución de Linkea</p>
+                <h2 id="discover-modal-title">{selectedPerson.institutionProfile?.name || selectedPerson.username}</h2>
+                <p className="discover-username">@{selectedPerson.username}</p>
+                {selectedPerson.institutionProfile?.type && <p className="discover-vocal-register">{selectedPerson.institutionProfile.type}</p>}
+                {(selectedPerson.institutionProfile?.city || selectedPerson.institutionProfile?.country) && <p className="discover-city">{[selectedPerson.institutionProfile.city, selectedPerson.institutionProfile.country].filter(Boolean).join(", ")}</p>}
+                {selectedPerson.institutionProfile?.description && <p className="discover-modal-bio">{selectedPerson.institutionProfile.description}</p>}
+                {selectedPerson.institutionProfile?.specialties?.length > 0 && <div className="discover-interests discover-modal-interests">{selectedPerson.institutionProfile.specialties.map((specialty) => <span key={specialty}>{specialty}</span>)}</div>}
+                {selectedPerson.institutionProfile?.website && <a className="discover-institution-website" href={selectedPerson.institutionProfile.website} target="_blank" rel="noreferrer">Visitar sitio web ↗</a>}
+                {selectedPerson.institutionProfile?.isVerified && <p className="discover-institution-verified">✓ Institución verificada</p>}
+              </>
+            )}
+            {likeError && <p className="discover-status discover-error" role="alert">{likeError}</p>}
+undefined
           </section>
         </div>
       )}
