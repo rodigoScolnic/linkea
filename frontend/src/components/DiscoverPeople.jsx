@@ -198,6 +198,25 @@ function DiscoverPeople() {
         </button>
       </div>
 
+      {!isGuest && category === "INSTITUTION" && (
+        <form className="discover-filters" onSubmit={applyFilters}>
+          <div className="discover-filters-heading">
+            <h3>Filtrar instituciones</h3>
+            <span>Encontrá organizaciones por ubicación</span>
+          </div>
+          <div className="discover-filter-fields discover-institution-filter-fields">
+            <label>
+              Ciudad o localidad
+              <input name="city" type="text" maxLength="80" placeholder="Ej. Buenos Aires" value={filters.city} onChange={updateFilter} />
+            </label>
+          </div>
+          <div className="discover-filter-actions">
+            <button type="submit" className="discover-filter-apply">Aplicar filtros</button>
+            <button type="button" className="discover-filter-clear" onClick={clearFilters}>Limpiar</button>
+          </div>
+        </form>
+      )}
+
       {!isGuest && category === "TALENT" && (
         <form className="discover-filters" onSubmit={applyFilters}>
           <div className="discover-filters-heading">
@@ -361,6 +380,35 @@ function DiscoverPeople() {
             )}
             {likeError && <p className="discover-status discover-error" role="alert">{likeError}</p>}
 undefined
+            {category === "TALENT" && (isInstitution ? (
+              <>
+                <button type="button" className={`institution-favorite-button discover-modal-favorite-button ${favoriteIds.includes(selectedPerson.id) ? "is-saved" : ""}`} onClick={() => toggleFavorite(selectedPerson)} disabled={favoriteBusyIds.includes(selectedPerson.id)}>
+                  {favoriteBusyIds.includes(selectedPerson.id) ? "Guardando..." : favoriteIds.includes(selectedPerson.id) ? "★ Guardado en favoritos" : "☆ Guardar en favoritos"}
+                </button>
+                {!inviteOpen ? (
+                  <button type="button" className="professional-invite-button" onClick={() => { setInviteError(""); setInviteOpen(true); }}>Enviar invitación profesional</button>
+                ) : (
+                  <form className="professional-invite-form" onSubmit={sendProfessionalInvitation}>
+                    <h3>Invitar a colaborar</h3>
+                    <label>Asunto
+                      <input value={inviteTitle} onChange={(event) => setInviteTitle(event.target.value)} minLength={3} maxLength={120} required placeholder="Ej. Audición para próxima temporada" />
+                    </label>
+                    <label>Mensaje
+                      <textarea value={inviteMessage} onChange={(event) => setInviteMessage(event.target.value)} minLength={10} maxLength={2000} required rows={4} placeholder="Contale al artista de qué se trata la propuesta..." />
+                    </label>
+                    {inviteError && <p className="discover-status discover-error" role="alert">{inviteError}</p>}
+                    <div className="professional-invite-actions">
+                      <button type="submit" disabled={sendingInvite}>{sendingInvite ? "Enviando..." : "Enviar invitación"}</button>
+                      <button type="button" onClick={() => setInviteOpen(false)}>Cancelar</button>
+                    </div>
+                  </form>
+                )}
+              </>
+            ) : (
+              <button type="button" className="discover-like-button discover-modal-like-button" onClick={() => handleLike(selectedPerson)} disabled={likingIds.includes(selectedPerson.id)}>
+                {likingIds.includes(selectedPerson.id) ? "Enviando..." : "♥ Me gusta"}
+              </button>
+            ))}
           </section>
         </div>
       )}
