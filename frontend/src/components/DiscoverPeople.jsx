@@ -84,6 +84,8 @@ function DiscoverPeople() {
     setOffset(0);
     setHasMore(false);
     setSelectedPerson(null);
+    setInviteOpen(false);
+    setInviteError("");
     setError("");
     setNotice("");
     setLikeError("");
