@@ -108,7 +108,7 @@ router.post("/media", requireAuth, express.raw({ type: Object.keys(mediaTypes), 
     const entitlements = await getUserEntitlements(req.user.id);
     const isVideo = contentType.startsWith("video/");
     const type = isVideo ? "video" : "image";
-    const limit = isVideo ? entitlements.entitlements.limits.videos : entitlements.entitlements.limits.photos;
+    const limit = isVideo ? 5 : 10;
     const used = await prisma.institutionMedia.count({ where: { type, institutionProfileId: institution.id } });
     if (used >= limit) return res.status(429).json({ code: isVideo ? "VIDEO_LIMIT" : "PHOTO_LIMIT", error: `Tu plan permite hasta ${limit} ${isVideo ? "videos" : "fotos"} en el perfil institucional.` });
     const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
