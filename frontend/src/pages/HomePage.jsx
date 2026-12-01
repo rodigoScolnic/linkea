@@ -12,23 +12,10 @@ import LikesHistory from "../components/LikesHistory";
 import ReceivedLikes from "../components/ReceivedLikes";
 import PremiumPlanPage from "./PremiumPlanPage";
 import PublicProfilePage from "./PublicProfilePage";
+import InstitutionProfile from "../components/InstitutionProfile";
 import { useAuth } from "../context/AuthContext";
 import "../styles/home.css";
 
-function InstitutionProfile({ institution }) {
-  return (
-    <section className="institution-welcome institution-profile-page">
-      <span className="institution-welcome-eyebrow">LINKEA · INSTITUCIONES</span>
-      <h1>Tu espacio institucional</h1>
-      <p>Administrá tu presencia en Linkea y conectá con artistas y profesionales.</p>
-      <div className="institution-welcome-card">
-        <span>Perfil institucional</span>
-        <h2>{institution?.name || "Tu institución"}</h2>
-        <p>{institution?.type || "Institución cultural"}</p>
-      </div>
-    </section>
-  );
-}
 
 const HomePage = () => {
   const { user, isGuest } = useAuth();
@@ -42,7 +29,7 @@ const HomePage = () => {
           <Route index element={<Navigate to="inicio" replace />} />
           <Route path="inicio" element={<HomeDashboard />} />
           <Route path="perfil" element={isInstitution
-            ? <InstitutionProfile institution={user?.institutionProfile} />
+            ? <InstitutionProfile />
             : <Hero user={user} />} />
           <Route path="descubrir" element={<DiscoverPeople />} />
           {!isGuest && <Route path="talento/:id" element={<PublicProfilePage />} />}

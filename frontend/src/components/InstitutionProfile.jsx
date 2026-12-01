@@ -1,0 +1,124 @@
+import { useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { institutionProfileApi } from "../services/api";
+import genericUser from "../assets/images/genericUser.png";
+
+const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
+const splitSpecialties = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
+
+function InstitutionProfile() {
+  const { user, token, refreshUser } = useAuth();
+  const institution = user?.institutionProfile || {};
+  const logoInputRef = useRef(null);
+  const [form, setForm] = useState({
+    name: institution.name || "",
+    type: institution.type || "Teatro",
+    description: institution.description || "",
+    city: institution.city || "",
+    country: institution.country || "",
+    website: institution.website || "",
+    specialties: (institution.specialties || []).join(", ")
+  });
+  const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  function updateField(event) {
+    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await institutionProfileApi.update(token, {
+        name: form.name.trim(),
+        type: form.type,
+        description: form.description.trim() || null,
+        city: form.city.trim() || null,
+        country: form.country.trim() || null,
+        website: form.website.trim() || null,
+        specialties: splitSpecialties(form.specialties)
+      });
+      await refreshUser();
+      setNotice("El perfil institucional se guardó correctamente.");
+    } catch (err) {
+      setError(err.message || "No pudimos guardar los cambios.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function uploadLogo(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Elegí un logo JPG, PNG o WEBP de hasta 5 MB.");
+      return;
+    }
+    setUploadingLogo(true);
+    setError("");
+    setNotice("");
+    try {
+      await institutionProfileApi.uploadLogo(token, file);
+      await refreshUser();
+      setNotice("El logo se actualizó correctamente.");
+    } catch (err) {
+      setError(err.message || "No pudimos subir el logo.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
+  return (
+    <section className="institution-profile-editor">
+      <header className="institution-profile-editor-heading">
+        <span className="institution-welcome-eyebrow">LINKEA · INSTITUCIONES</span>
+        <h1>Tu perfil institucional</h1>
+        <p>Presentá tu organización para que artistas y profesionales conozcan tu trabajo.</p>
+      </header>
+
+      <div className="institution-profile-editor-layout">
+        <aside className="institution-profile-preview">
+          <img src={institution.logoUrl || genericUser} alt={`Logo de ${institution.name || "tu institución"}`} />
+          <h2>{institution.name || "Nombre de tu institución"}</h2>
+          <span>{institution.type || "Tipo de institución"}</span>
+          <p>{institution.city || "Localidad"}{institution.country ? `, ${institution.country}` : ""}</p>
+          {institution.description && <p className="institution-profile-preview-description">{institution.description}</p>}
+          {institution.specialties?.length > 0 && <div className="institution-profile-specialties">{institution.specialties.map((item) => <span key={item}>{item}</span>)}</div>}
+          {institution.website && <a href={institution.website} target="_blank" rel="noreferrer">Visitar sitio web ↗</a>}
+          <button type="button" onClick={() => logoInputRef.current?.click()} disabled={uploadingLogo}>
+            {uploadingLogo ? "Subiendo logo..." : institution.logoUrl ? "Cambiar logo" : "Agregar logo"}
+          </button>
+          <input ref={logoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadLogo} hidden />
+          <small>JPG, PNG o WEBP · máximo 5 MB</small>
+        </aside>
+
+        <form className="institution-profile-form" onSubmit={saveProfile}>
+          <div className="institution-profile-form-heading">
+            <div><h2>Información de la institución</h2><p>Estos datos se mostrarán en tu perfil público.</p></div>
+            {institution.isVerified && <span className="institution-profile-verified">Institución verificada</span>}
+          </div>
+          <label>Nombre de la institución<input name="name" value={form.name} onChange={updateField} minLength={2} maxLength={100} required /></label>
+          <label>Tipo de institución<select name="type" value={form.type} onChange={updateField}>{institutionTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
+          <label>Presentación<textarea name="description" value={form.description} onChange={updateField} maxLength={1000} rows={5} placeholder="Contá quiénes son, qué actividades realizan y qué proyectos desarrollan..." /></label>
+          <div className="institution-profile-form-row">
+            <label>Ciudad<input name="city" value={form.city} onChange={updateField} maxLength={100} placeholder="Buenos Aires" /></label>
+            <label>País<input name="country" value={form.country} onChange={updateField} maxLength={100} placeholder="Argentina" /></label>
+          </div>
+          <label>Sitio web<input name="website" type="text" value={form.website} onChange={updateField} maxLength={255} placeholder="www.tuinstitucion.org" /></label>
+          <label>Especialidades <span>(separadas por coma)</span><input name="specialties" value={form.specialties} onChange={updateField} placeholder="Ópera, Conciertos, Formación vocal" /></label>
+          {error && <p className="institution-profile-error" role="alert">{error}</p>}
+          {notice && <p className="institution-profile-notice" role="status">{notice}</p>}
+          <button className="institution-profile-save" type="submit" disabled={saving}>{saving ? "Guardando..." : "Guardar perfil"}</button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export default InstitutionProfile;

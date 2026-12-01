@@ -4,8 +4,28 @@ import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { getIO } from "../realtime.js";
 import { getUserEntitlements } from "../services/user-entitlements.js";
+import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
 
 const router = Router();
+const opportunitySchema = z.object({
+  title: z.string().trim().min(4).max(140),
+  description: z.string().trim().min(20).max(3000),
+  type: z.enum(["AUDITION", "JOB", "CONCERT", "PRODUCTION", "OTHER"]),
+  vocalRegisters: z.array(z.enum(VOCAL_REGISTERS)).max(VOCAL_REGISTERS.length).default([]),
+  requirements: z.string().trim().max(2000).optional().nullable(),
+  city: z.string().trim().max(100).optional().nullable(),
+  country: z.string().trim().max(100).optional().nullable(),
+  deadline: z.string().datetime().optional().nullable()
+});
+function normalizeOpportunity(data) {
+  return {
+    ...data,
+    deadline: data.deadline ? new Date(data.deadline) : null,
+    requirements: data.requirements || null,
+    city: data.city || null,
+    country: data.country || null
+  };
+}
 async function accountType(userId) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { accountType: true } });
   return user?.accountType || null;
@@ -15,7 +35,11 @@ router.get("/", requireAuth, async (req, res, next) => {
   try {
     const role = await accountType(req.user.id);
     if (!role) return res.status(404).json({ error: "Usuario no encontrado." });
-    const { city, type, vocalRegister } = req.query;
+    const { city, type, vocalRegister } = z.object({
+      city: z.string().trim().max(100).optional(),
+      type: z.enum(["AUDITION", "JOB", "CONCERT", "PRODUCTION", "OTHER"]).optional(),
+      vocalRegister: z.enum(VOCAL_REGISTERS).optional()
+    }).parse(req.query);
     const where = role === "INSTITUTION"
       ? { institutionId: req.user.id }
       : { status: "OPEN", OR: [{ deadline: null }, { deadline: { gte: new Date() } }] };
@@ -44,25 +68,12 @@ router.post("/", requireAuth, async (req, res, next) => {
     if (await accountType(req.user.id) !== "INSTITUTION") {
       return res.status(403).json({ error: "Solo las instituciones pueden publicar oportunidades." });
     }
-    const data = z.object({
-      title: z.string().trim().min(4).max(140),
-      description: z.string().trim().min(20).max(3000),
-      type: z.string().trim().min(3).max(40),
-      vocalRegisters: z.array(z.string().trim().min(2).max(30)).max(7).default([]),
-      requirements: z.string().trim().max(2000).optional().nullable(),
-      city: z.string().trim().max(100).optional().nullable(),
-      country: z.string().trim().max(100).optional().nullable(),
-      deadline: z.string().datetime().optional().nullable()
-    }).parse(req.body);
+    const data = opportunitySchema.parse(req.body);
 
     const result = await prisma.$transaction(async (tx) => {
       const created = await tx.opportunity.create({
         data: {
-          ...data,
-          deadline: data.deadline ? new Date(data.deadline) : null,
-          requirements: data.requirements || null,
-          city: data.city || null,
-          country: data.country || null,
+          ...normalizeOpportunity(data),
           institutionId: req.user.id
         },
         include: { institution: { select: { id: true, username: true, institutionProfile: true } } }
@@ -87,6 +98,26 @@ router.post("/", requireAuth, async (req, res, next) => {
       type: "NEW_OPPORTUNITY", title: "Nueva oportunidad en Linkea", message: result.opportunity.title, link: "#oportunidades"
     }));
     res.status(201).json({ opportunity: result.opportunity });
+  } catch (error) { next(error); }
+});
+
+router.put("/:id", requireAuth, async (req, res, next) => {
+  try {
+    if (await accountType(req.user.id) !== "INSTITUTION") {
+      return res.status(403).json({ error: "Solo las instituciones pueden editar oportunidades." });
+    }
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const data = opportunitySchema.parse(req.body);
+    const result = await prisma.opportunity.updateMany({
+      where: { id, institutionId: req.user.id },
+      data: normalizeOpportunity(data)
+    });
+    if (!result.count) return res.status(404).json({ error: "Oportunidad no encontrada." });
+    const opportunity = await prisma.opportunity.findUnique({
+      where: { id },
+      include: { institution: { select: { id: true, username: true, institutionProfile: true } }, _count: { select: { applications: true } } }
+    });
+    res.json({ opportunity });
   } catch (error) { next(error); }
 });
 

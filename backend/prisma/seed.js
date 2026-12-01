@@ -11,7 +11,7 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 
 const passwordHash = await bcrypt.hash("LinkeaDemo2026!", 12);
 const cities = ["Buenos Aires", "CABA", "La Plata", "Córdoba", "Rosario", "Mendoza", "Mar del Plata", "Santa Fe", "Salta", "Neuquén", "Tucumán", "San Juan"];
-const registers = ["Soprano", "Mezzo", "Contralto", "Tenor", "Barítono", "Bajo"];
+const registers = ["Soprano", "Mezzosoprano", "Contralto", "Contratenor", "Tenor", "Barítono", "Bajo"];
 const experiences = ["Estudiante", "Amateur", "Semiprofesional", "Profesional"];
 const languages = [["Español", "Italiano"], ["Español", "Inglés"], ["Español", "Francés", "Italiano"], ["Español", "Alemán"], ["Español", "Portugués", "Inglés"]];
 const firstNames = [

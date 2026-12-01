@@ -41,6 +41,22 @@ export const authApi = {
   me: (token) => apiRequest("/api/auth/me", { token }),
 };
 
+export const institutionProfileApi = {
+  get: (token) => apiRequest("/api/institution-profile", { token }),
+  update: (token, profile) => apiRequest("/api/institution-profile", { method: "PUT", token, body: profile }),
+  uploadLogo: async (token, file) => {
+    const response = await fetch(`${API_URL}/api/institution-profile/logo`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type },
+      body: file,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.error || "No se pudo subir el logo.");
+    return data;
+  },
+  deleteLogo: (token) => apiRequest("/api/institution-profile/logo", { method: "DELETE", token }),
+};
+
 export const profileApi = {
   get: (token) => apiRequest("/api/profile", { token }),
   update: (token, profile) =>
@@ -144,6 +160,7 @@ export const opportunitiesApi = {
     return apiRequest(`/api/opportunities?${params.toString()}`, { token });
   },
   create: (token, opportunity) => apiRequest("/api/opportunities", { method: "POST", token, body: opportunity }),
+  update: (token, opportunityId, opportunity) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}`, { method: "PUT", token, body: opportunity }),
   apply: (token, opportunityId, message) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications`, { method: "POST", token, body: { message } }),
   applications: (token, opportunityId) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications`, { token }),
   updateApplication: (token, opportunityId, applicationId, status) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications/${encodeURIComponent(applicationId)}`, { method: "PATCH", token, body: { status } }),

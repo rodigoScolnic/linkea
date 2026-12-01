@@ -2,9 +2,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
 
 const router = Router();
-const vocalRegisters = ["Tenor", "Barítono", "Bajo", "Soprano", "Mezzo", "Contralto"];
+const vocalRegisters = VOCAL_REGISTERS;
 
 router.get("/", requireAuth, async (req, res, next) => {
   try {

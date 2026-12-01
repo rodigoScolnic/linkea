@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
 const AuthForm = () => {
   const { login, register, enterGuest } = useAuth();
@@ -116,8 +117,7 @@ const AuthForm = () => {
                   <label className="register-field-label" htmlFor="register-vocal-register">Registro vocal</label>
                   <select id="register-vocal-register" name="vocalRegister" value={vocalRegister} onChange={(event) => setVocalRegister(event.target.value)} required>
                     <option value="" disabled>Seleccioná tu registro vocal</option>
-                    <option value="Tenor">Tenor</option><option value="Barítono">Barítono</option><option value="Bajo">Bajo</option>
-                    <option value="Soprano">Soprano</option><option value="Mezzo">Mezzo</option><option value="Contralto">Contralto</option>
+                    {VOCAL_REGISTERS.map((register) => <option key={register} value={register}>{register}</option>)}
                   </select>
                 </>
               ) : (

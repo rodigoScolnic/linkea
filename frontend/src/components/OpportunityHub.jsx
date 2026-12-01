@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { opportunitiesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
-const registers = ["Soprano", "Mezzosoprano", "Contralto", "Contratenor", "Tenor", "Barítono", "Bajo"];
+const registers = VOCAL_REGISTERS;
 const types = [
   ["AUDITION", "Audición"], ["JOB", "Búsqueda laboral"], ["CONCERT", "Concierto"],
   ["PRODUCTION", "Producción"], ["OTHER", "Otra convocatoria"]
@@ -20,6 +21,8 @@ function OpportunityHub() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filters, setFilters] = useState({ city: "", type: "", vocalRegister: "" });
+  const [appliedFilters, setAppliedFilters] = useState({ city: "", type: "", vocalRegister: "" });
+  const [editingOpportunity, setEditingOpportunity] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [applicationMessages, setApplicationMessages] = useState({});
   const [applyingId, setApplyingId] = useState("");
@@ -33,14 +36,14 @@ function OpportunityHub() {
     setLoading(true);
     setError("");
     try {
-      const data = await opportunitiesApi.list(token, filters);
+      const data = await opportunitiesApi.list(token, appliedFilters);
       setOpportunities(data.opportunities || []);
     } catch (err) {
       setError(err.message || "No pudimos cargar las oportunidades.");
     } finally {
       setLoading(false);
     }
-  }, [token, filters]);
+  }, [token, appliedFilters]);
 
   useEffect(() => { loadOpportunities(); }, [loadOpportunities]);
 
@@ -57,22 +60,62 @@ function OpportunityHub() {
     }));
   }
 
+  function editOpportunity(opportunity) {
+    setEditingOpportunity(opportunity);
+    setForm({
+      title: opportunity.title || "",
+      description: opportunity.description || "",
+      type: opportunity.type || "AUDITION",
+      vocalRegisters: opportunity.vocalRegisters || [],
+      requirements: opportunity.requirements || "",
+      city: opportunity.city || "",
+      country: opportunity.country || "",
+      deadline: opportunity.deadline ? new Date(opportunity.deadline).toISOString().slice(0, 10) : ""
+    });
+    setFormOpen(true);
+    setError("");
+    setNotice("");
+  }
+
+  function closeOpportunityForm() {
+    setFormOpen(false);
+    setEditingOpportunity(null);
+    setForm({ title: "", description: "", type: "AUDITION", vocalRegisters: [], requirements: "", city: "", country: "", deadline: "" });
+  }
+
+  function applyFilters() {
+    setAppliedFilters(filters);
+  }
+
+  function clearFilters() {
+    const empty = { city: "", type: "", vocalRegister: "" };
+    setFilters(empty);
+    setAppliedFilters(empty);
+  }
+
   async function createOpportunity(event) {
     event.preventDefault();
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      await opportunitiesApi.create(token, {
+      const payload = {
         ...form,
         deadline: form.deadline ? new Date(`${form.deadline}T23:59:59`).toISOString() : null
-      });
+      };
+      if (editingOpportunity) {
+        await opportunitiesApi.update(token, editingOpportunity.id, payload);
+        setNotice("La convocatoria se actualizó correctamente.");
+      } else {
+        await opportunitiesApi.create(token, payload);
+        setNotice("La oportunidad se publicó correctamente.");
+      }
       setForm({ title: "", description: "", type: "AUDITION", vocalRegisters: [], requirements: "", city: "", country: "", deadline: "" });
+      setEditingOpportunity(null);
       setFormOpen(false);
-      setNotice("La oportunidad se publicó correctamente.");
       await loadOpportunities();
     } catch (err) {
-      setError(err.message || "No pudimos publicar la oportunidad.");
+      setError(err.message || "No pudimos guardar la convocatoria.");
     } finally {
       setSaving(false);
     }
@@ -139,7 +182,7 @@ function OpportunityHub() {
           <h2>{isInstitution ? "Tus convocatorias" : "Audiciones y oportunidades"}</h2>
           <p>{isInstitution ? "Publicá búsquedas y gestioná las postulaciones recibidas." : "Encontrá nuevas convocatorias y presentá tu candidatura."}</p>
         </div>
-        {isInstitution && <button type="button" className="opportunity-primary-button" onClick={() => setFormOpen((open) => !open)}>{formOpen ? "Cerrar formulario" : "Publicar oportunidad"}</button>}
+        {isInstitution && <button type="button" className="opportunity-primary-button" onClick={() => formOpen ? closeOpportunityForm() : setFormOpen(true)}>{formOpen ? "Cerrar formulario" : "Publicar oportunidad"}</button>}
       </div>
 
       {notice && <p className="professional-notice" role="status">{notice}</p>}
@@ -147,7 +190,7 @@ function OpportunityHub() {
 
       {isInstitution && formOpen && (
         <form className="opportunity-form" onSubmit={createOpportunity}>
-          <h3>Nueva convocatoria</h3>
+          <h3>{editingOpportunity ? "Editar convocatoria" : "Nueva convocatoria"}</h3>
           <label>Título<input required minLength={4} maxLength={140} value={form.title} onChange={(event) => updateForm("title", event.target.value)} placeholder="Ej. Audición para La Traviata" /></label>
           <div className="opportunity-form-row">
             <label>Tipo<select value={form.type} onChange={(event) => updateForm("type", event.target.value)}>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -160,7 +203,7 @@ function OpportunityHub() {
             <label>Ciudad<input value={form.city} onChange={(event) => updateForm("city", event.target.value)} placeholder="Buenos Aires" /></label>
             <label>País<input value={form.country} onChange={(event) => updateForm("country", event.target.value)} placeholder="Argentina" /></label>
           </div>
-          <button type="submit" className="opportunity-primary-button" disabled={saving}>{saving ? "Publicando..." : "Publicar convocatoria"}</button>
+          <button type="submit" className="opportunity-primary-button" disabled={saving}>{saving ? "Guardando..." : editingOpportunity ? "Guardar cambios" : "Publicar convocatoria"}</button>
         </form>
       )}
 
@@ -169,7 +212,7 @@ function OpportunityHub() {
           <input aria-label="Filtrar por ciudad" placeholder="Ciudad" value={filters.city} onChange={(event) => setFilters((current) => ({ ...current, city: event.target.value }))} />
           <select aria-label="Filtrar por tipo" value={filters.type} onChange={(event) => setFilters((current) => ({ ...current, type: event.target.value }))}><option value="">Todos los tipos</option>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
           <select aria-label="Filtrar por registro vocal" value={filters.vocalRegister} onChange={(event) => setFilters((current) => ({ ...current, vocalRegister: event.target.value }))}><option value="">Todos los registros</option>{registers.map((register) => <option key={register}>{register}</option>)}</select>
-          <button type="button" onClick={loadOpportunities}>Filtrar</button>
+          <button type="button" onClick={applyFilters}>Filtrar</button><button type="button" className="opportunity-secondary-button" onClick={clearFilters}>Limpiar</button>
         </div>
       )}
 
@@ -189,7 +232,7 @@ function OpportunityHub() {
                 {opportunity.vocalRegisters?.length > 0 && <div className="opportunity-tags">{opportunity.vocalRegisters.map((register) => <span key={register}>{register}</span>)}</div>}
                 <div className="opportunity-meta"><span>{[opportunity.city, opportunity.country].filter(Boolean).join(", ") || "Ubicación a coordinar"}</span><span>{opportunity.deadline ? `Hasta ${new Date(opportunity.deadline).toLocaleDateString("es-AR")}` : "Sin fecha límite"}</span></div>
                 {isInstitution ? (
-                  <div className="opportunity-card-actions"><button type="button" onClick={() => viewApplications(opportunity)}>Ver postulaciones ({opportunity._count?.applications || 0})</button><button type="button" className="opportunity-secondary-button" onClick={() => closeOpportunity(opportunity)}>{opportunity.status === "OPEN" ? "Cerrar" : "Reabrir"}</button></div>
+                  <div className="opportunity-card-actions"><button type="button" onClick={() => viewApplications(opportunity)}>Ver postulaciones ({opportunity._count?.applications || 0})</button><button type="button" className="opportunity-secondary-button" onClick={() => editOpportunity(opportunity)}>Editar</button><button type="button" className="opportunity-secondary-button" onClick={() => closeOpportunity(opportunity)}>{opportunity.status === "OPEN" ? "Cerrar" : "Reabrir"}</button></div>
                 ) : application ? (
                   <p className="opportunity-applied">Ya te postulaste · {statusLabels[application.status] || "Recibida"}</p>
                 ) : (

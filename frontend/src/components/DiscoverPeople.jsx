@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { discoveryApi, favoritesApi, invitationsApi, likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
+import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
 const initialFilters = { vocalRegister: "", minAge: "", maxAge: "", city: "" };
 
@@ -230,7 +231,7 @@ function DiscoverPeople() {
               Registro vocal
               <select name="vocalRegister" value={filters.vocalRegister} onChange={updateFilter}>
                 <option value="">Todos los registros</option>
-                {["Tenor", "Barítono", "Bajo", "Soprano", "Mezzo", "Contralto"].map((register) => <option key={register} value={register}>{register}</option>)}
+                {VOCAL_REGISTERS.map((register) => <option key={register} value={register}>{register}</option>)}
               </select>
             </label>
             <label>
