@@ -3317,3 +3317,126 @@ body:has(.home-page) {
   .home-dashboard-panel-heading > button { font-size: 10px; }
   .home-dashboard-talent, .home-dashboard-institution, .home-dashboard-opportunity { gap: 8px; }
 }
+
+
+/* Perfil institucional editable */
+.institution-profile-editor {
+  width: min(1120px, calc(100% - 40px));
+  margin: 18px auto 56px;
+  color: #29364e;
+}
+.institution-profile-editor-heading { margin-bottom: 22px; }
+.institution-profile-editor-heading h1 {
+  margin: 8px 0;
+  color: #25324a;
+  font-size: clamp(27px, 4vw, 38px);
+  letter-spacing: -1px;
+}
+.institution-profile-editor-heading > p {
+  margin: 0;
+  color: #7b879b;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.institution-profile-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, .72fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 20px;
+}
+.institution-profile-preview, .institution-profile-form {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e7ecf4;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(34,49,78,.035);
+}
+.institution-profile-preview { display: flex; flex-direction: column; align-items: flex-start; }
+.institution-profile-preview > img {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 16px;
+  padding: 8px;
+  border: 1px solid #e8edf5;
+  border-radius: 19px;
+  background: #f7f9fd;
+  object-fit: contain;
+}
+.institution-profile-preview h2 { margin: 0 0 5px; color: #2b3851; font-size: 19px; }
+.institution-profile-preview > span { color: #6782bd; font-size: 11px; font-weight: 800; }
+.institution-profile-preview > p { margin: 10px 0 0; color: #77839a; font-size: 12px; line-height: 1.65; }
+.institution-profile-preview-description { white-space: pre-wrap; }
+.institution-profile-preview > a { margin-top: 13px; color: #5e7fc2; font-size: 12px; font-weight: 750; text-decoration: none; }
+.institution-profile-preview > button {
+  min-height: 39px;
+  margin-top: 20px;
+  padding: 0 14px;
+  border: 1px solid #dce5f5;
+  border-radius: 10px;
+  background: #f7f9fe;
+  color: #5575b8;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.institution-profile-preview > button:disabled { opacity: .6; cursor: wait; }
+.institution-profile-preview > small { margin-top: 7px; color: #9aa4b5; font-size: 10px; }
+.institution-profile-specialties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.institution-profile-specialties span {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #f0f4fc;
+  color: #637daF;
+  font-size: 10px;
+  font-weight: 700;
+}
+.institution-profile-form { display: flex; flex-direction: column; gap: 15px; }
+.institution-profile-form-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 3px; }
+.institution-profile-form-heading h2 { margin: 0 0 5px; color: #2b3851; font-size: 17px; }
+.institution-profile-form-heading p { margin: 0; color: #8a95a8; font-size: 11px; }
+.institution-profile-verified { padding: 6px 9px; border-radius: 20px; background: #edf8f1; color: #43805c; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.institution-profile-form label { display: flex; flex-direction: column; gap: 7px; color: #53617a; font-size: 11px; font-weight: 800; }
+.institution-profile-form label > span { color: #929bad; font-weight: 500; }
+.institution-profile-form input, .institution-profile-form select, .institution-profile-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f1;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfcfe;
+  color: #34415a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+.institution-profile-form textarea { resize: vertical; line-height: 1.55; }
+.institution-profile-form input:focus, .institution-profile-form select:focus, .institution-profile-form textarea:focus { border-color: #8ba5dc; box-shadow: 0 0 0 3px rgba(105,135,198,.1); }
+.institution-profile-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.institution-profile-save {
+  min-height: 43px;
+  align-self: flex-start;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #6685c9;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.institution-profile-save:disabled { opacity: .6; cursor: wait; }
+.institution-profile-error, .institution-profile-notice { margin: 0; font-size: 12px; line-height: 1.5; }
+.institution-profile-error { color: #b54747; }
+.institution-profile-notice { color: #39805a; }
+
+@media (max-width: 720px) {
+  .institution-profile-editor { width: calc(100% - 28px); margin-top: 10px; }
+  .institution-profile-editor-layout { grid-template-columns: 1fr; }
+  .institution-profile-preview { align-items: center; text-align: center; }
+  .institution-profile-specialties { justify-content: center; }
+  .institution-profile-form, .institution-profile-preview { padding: 19px; }
+}
