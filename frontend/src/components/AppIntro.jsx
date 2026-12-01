@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
+import logoMark from "../assets/images/logo.png";
 import "./AppIntro.css";
 
 function AppIntro() {
@@ -44,49 +45,15 @@ function AppIntro() {
           />
 
           <div className="app-intro-brand">
-            <motion.svg
+            <motion.img
               className="app-intro-mark"
-              viewBox="0 0 100 100"
-              fill="none"
-              initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, rotate: -12 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              src={logoMark}
+              alt=""
               aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="linkea-intro-gradient" x1="12" y1="12" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#8EA9F0" />
-                  <stop offset="1" stopColor="#5275C5" />
-                </linearGradient>
-              </defs>
-              <motion.path
-                d="M63 12C45 12 31 26 31 44c0 12 7 22 18 27l9 5c8 5 13 11 13 18 0 8-6 14-14 14-7 0-12-5-12-12"
-                stroke="url(#linkea-intro-gradient)"
-                strokeWidth="9"
-                strokeLinecap="round"
-                initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1.05, delay: 0.12, ease: "easeInOut" }}
-              />
-              <motion.path
-                d="M37 30c-9 0-16 7-16 16s7 16 16 16h26c9 0 16 7 16 16s-7 16-16 16"
-                stroke="url(#linkea-intro-gradient)"
-                strokeWidth="8"
-                strokeLinecap="round"
-                initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.9, delay: 0.42, ease: "easeInOut" }}
-              />
-              <motion.circle
-                cx="63"
-                cy="12"
-                r="5"
-                fill="#8EA9F0"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.95, type: "spring", stiffness: 260, damping: 14 }}
-              />
-            </motion.svg>
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.82, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            />
 
             <motion.div
               className="app-intro-wordmark"
