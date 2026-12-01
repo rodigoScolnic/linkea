@@ -1845,7 +1845,7 @@ body:has(.home-page) {
   background: #edf1f8;
 }
 
-.discover-modal > :not(.discover-modal-photo):not(.discover-modal-close) {
+.discover-modal > :not(.discover-modal-photo):not(.profile-media-carousel):not(.discover-modal-close) {
   margin-right: 26px;
   margin-left: 26px;
 }
@@ -1967,7 +1967,7 @@ body:has(.home-page) {
     border-radius: 18px;
   }
 
-  .discover-modal > :not(.discover-modal-photo):not(.discover-modal-close) {
+  .discover-modal > :not(.discover-modal-photo):not(.profile-media-carousel):not(.discover-modal-close) {
     margin-right: 19px;
     margin-left: 19px;
   }
