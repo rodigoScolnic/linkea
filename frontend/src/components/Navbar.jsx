@@ -9,7 +9,7 @@ import "../styles/home.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [expandedGroup, setExpandedGroup] = useState(null);
+  const [expandedGroup, setExpandedGroup] = useState(undefined);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [hasUnreadMessages, setHasUnreadMessages] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -23,6 +23,10 @@ function Navbar() {
   const location = useLocation();
   const isInstitution = user?.accountType === "INSTITUTION";
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    setExpandedGroup(undefined);
+  }, [location.pathname]);
 
   function handleLogout() {
     logout();
@@ -196,14 +200,16 @@ function Navbar() {
           <NavLink end to="/home/inicio" onClick={closeMenu}>Inicio</NavLink>
         </li>
         {groups.map((group) => {
-          const isExpanded = expandedGroup === group.id || groupContainsCurrentRoute(group);
+          const isExpanded = expandedGroup === undefined
+            ? groupContainsCurrentRoute(group)
+            : expandedGroup === group.id;
           return (
             <li className={`nav-group ${isExpanded ? "is-expanded" : ""}`} key={group.id}>
               <button
                 type="button"
                 className={`nav-group-trigger ${groupContainsCurrentRoute(group) ? "is-current" : ""}`}
                 aria-expanded={isExpanded}
-                onClick={() => setExpandedGroup((current) => current === group.id ? null : group.id)}
+                onClick={() => setExpandedGroup(isExpanded ? null : group.id)}
               >
                 {group.label}<span className="nav-group-chevron" aria-hidden="true">⌄</span>
               </button>
