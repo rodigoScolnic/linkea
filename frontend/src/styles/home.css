@@ -3476,3 +3476,13 @@ body:has(.home-page) {
   object-fit: contain;
   background: #101827;
 }
+
+
+/* Ocultar la barra del modal de perfil sin desactivar el desplazamiento */
+.discover-modal {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.discover-modal::-webkit-scrollbar {
+  display: none;
+}
