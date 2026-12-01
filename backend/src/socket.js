@@ -149,7 +149,9 @@ export function initializeSocket(server) {
           }
         }
 
-        const deliveredAt = (onlineSocketCounts.get(recipientId) || 0) > 0 ? new Date() : null;
+        const roomSockets = await io.in(room).fetchSockets();
+        const recipientInRoom = roomSockets.some((connectedSocket) => connectedSocket.data.userId === recipientId);
+        const deliveredAt = recipientInRoom ? new Date() : null;
         const result = await prisma.$transaction(async (tx) => {
           const message = await tx.message.create({
             data: {

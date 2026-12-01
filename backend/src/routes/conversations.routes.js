@@ -146,8 +146,9 @@ router.post("/:id/messages", requireAuth, async (req, res, next) => {
     }
 
     const io = getIO();
-    const recipientSockets = io ? await io.in(`user:${recipientId}`).fetchSockets() : [];
-    const deliveredAt = recipientSockets.length ? new Date() : null;
+    const conversationSockets = io ? await io.in(`conversation:${id}`).fetchSockets() : [];
+    const recipientInRoom = conversationSockets.some((connectedSocket) => connectedSocket.data.userId === recipientId);
+    const deliveredAt = recipientInRoom ? new Date() : null;
     const result = await prisma.$transaction(async (tx) => {
       const message = await tx.message.create({
         data: { conversationId: id, senderId: req.user.id, content, deliveredAt },
