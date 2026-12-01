@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { getUserEntitlements } from "../services/user-entitlements.js";
+import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
 
 const router = Router();
 const genders = ["Masculino", "Femenino", "Prefiero no contestar"];
@@ -13,7 +14,7 @@ const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "web
 const videoTypes = { "video/mp4": "mp4", "video/webm": "webm" };
 const profileSchema = z.object({
   displayName: z.string().min(2).max(60),
-  vocalRegister: z.enum(["Tenor", "Barítono", "Bajo", "Soprano", "Mezzo", "Contralto"]).nullable().optional(),
+  vocalRegister: z.enum(VOCAL_REGISTERS).nullable().optional(),
   bio: z.string().max(500).nullable().optional(),
   city: z.string().max(100).nullable().optional(),
   birthDate: z.string().datetime().nullable().optional(),
