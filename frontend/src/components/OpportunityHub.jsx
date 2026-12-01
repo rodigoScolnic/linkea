@@ -115,7 +115,7 @@ function OpportunityHub() {
       setFormOpen(false);
       await loadOpportunities();
     } catch (err) {
-      setError(err.message || "No pudimos publicar la oportunidad.");
+      setError(err.message || "No pudimos guardar la convocatoria.");
     } finally {
       setSaving(false);
     }
