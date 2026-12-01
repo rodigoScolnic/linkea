@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { discoveryApi, invitationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import genericUser from "../assets/images/genericUser.png";
 import ProfileMediaCarousel from "../components/ProfileMediaCarousel";
 
 function PublicProfilePage() {
