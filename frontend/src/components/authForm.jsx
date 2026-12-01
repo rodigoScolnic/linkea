@@ -11,6 +11,8 @@ const AuthForm = () => {
   const [accountType, setAccountType] = useState("TALENT");
   const [identifier, setIdentifier] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [institutionName, setInstitutionName] = useState("");
   const [institutionType, setInstitutionType] = useState("");
@@ -80,7 +82,7 @@ const AuthForm = () => {
         <h3>Inicia sesión</h3>
         <form onSubmit={handleLogin}>
           <input id="login-identifier" name="identifier" type="text" placeholder="Usuario o email" autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
-          <input id="login-password" name="password" type="password" placeholder="Contraseña" autoComplete="current-password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required />
+          <div className="auth-password-field"><input id="login-password" name="password" type={showLoginPassword ? "text" : "password"} placeholder="Contraseña" autoComplete="current-password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required /><button type="button" className="auth-password-toggle" onClick={() => setShowLoginPassword((visible) => !visible)}>{showLoginPassword ? "Ocultar" : "Mostrar"}</button></div>
           <button type="submit" disabled={submitting}>{submitting ? "Un momento..." : "Comenzar"}</button>
         </form>
         {error && <p className="auth-error" role="alert">{error}</p>}
@@ -117,6 +119,7 @@ const AuthForm = () => {
                   <label className="register-field-label" htmlFor="register-vocal-register">Registro vocal</label>
                   <select id="register-vocal-register" name="vocalRegister" value={vocalRegister} onChange={(event) => setVocalRegister(event.target.value)} required>
                     <option value="" disabled>Seleccioná tu registro vocal</option>
+                    <option value="Aún no sé">Aún no sé</option>
                     {VOCAL_REGISTERS.map((register) => <option key={register} value={register}>{register}</option>)}
                   </select>
                 </>
@@ -133,7 +136,7 @@ const AuthForm = () => {
 
               <input id="register-email" name="email" type="email" placeholder="Correo electrónico" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
               <input id="register-username" name="username" type="text" placeholder="Elegí un nombre de usuario" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={30} required />
-              <input id="register-password" name="new-password" type="password" placeholder="Contraseña (mínimo 8 caracteres)" autoComplete="new-password" value={registerPassword} onChange={(event) => setRegisterPassword(event.target.value)} minLength={8} required />
+              <div className="auth-password-field register-password-field"><input id="register-password" name="new-password" type={showRegisterPassword ? "text" : "password"} placeholder="Contraseña (mínimo 8 caracteres)" autoComplete="new-password" value={registerPassword} onChange={(event) => setRegisterPassword(event.target.value)} minLength={8} required /><button type="button" className="auth-password-toggle" onClick={() => setShowRegisterPassword((visible) => !visible)}>{showRegisterPassword ? "Ocultar" : "Mostrar"}</button></div>
               {error && <p className="register-modal-error" role="alert">{error}</p>}
               <button type="submit" disabled={submitting}>{submitting ? "Creando cuenta..." : "Crear cuenta"}</button>
             </form>

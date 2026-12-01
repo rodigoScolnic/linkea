@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import AuthForm from "../components/authForm";
 import { useAuth } from "../context/AuthContext";
 import authBackground from "../assets/images/auth-background.mp4";
-import logo from "../assets/images/logo.png";
 import "../styles/auth.css";
 
 const AuthPage = () => {
@@ -21,7 +20,7 @@ const AuthPage = () => {
       </video>
 
       <section className="auth-container">
-        <img src={logo} alt="Linkea" className="auth-logo" />
+        <div className="auth-wordmark" aria-label="Linkea">linkea</div>
         <AuthForm />
       </section>
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { notificationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -10,6 +10,16 @@ function NotificationCenter() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const groupedNotifications = useMemo(() => {
+    const groups = new Map();
+    notifications.forEach((item) => {
+      const day = new Date(item.createdAt).toLocaleDateString("en-CA");
+      const key = [item.type, item.actorId || "system", item.link || "", day].join("|");
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+    return [...groups.values()].map((items) => ({ ...items[0], groupedItems: items, groupCount: items.length, readAt: items.every((item) => item.readAt) ? items[0].readAt : null }));
+  }, [notifications]);
 
   const loadNotifications = useCallback(async () => {
     if (!token || isGuest) return;
@@ -51,9 +61,11 @@ function NotificationCenter() {
   async function openNotification(notification) {
     if (!notification.readAt) {
       try {
-        await notificationsApi.markRead(token, notification.id);
-        setNotifications((current) => current.map((item) => item.id === notification.id ? { ...item, readAt: new Date().toISOString() } : item));
-        setUnreadCount((count) => Math.max(0, count - 1));
+        const ids = notification.groupedItems.map((item) => item.id);
+        await Promise.all(notification.groupedItems.filter((item) => !item.readAt).map((item) => notificationsApi.markRead(token, item.id)));
+        const now = new Date().toISOString();
+        setNotifications((current) => current.map((item) => ids.includes(item.id) ? { ...item, readAt: now } : item));
+        setUnreadCount((count) => Math.max(0, count - notification.groupedItems.filter((item) => !item.readAt).length));
         window.dispatchEvent(new Event("linkea:notifications-changed"));
       } catch (err) {
         setError(err.message || "No pudimos actualizar la notificación.");
@@ -86,9 +98,9 @@ function NotificationCenter() {
         <div className="professional-empty"><strong>Estás al día</strong><p>Cuando haya novedades sobre tus invitaciones, oportunidades o postulaciones, las vas a encontrar acá.</p></div>
       ) : (
         <div className="notification-list">
-          {notifications.map((item) => <button type="button" key={item.id} className={`notification-item notification-item-button ${item.readAt ? "is-read" : "is-unread"}`} onClick={() => openNotification(item)}>
+          {groupedNotifications.map((item) => <button type="button" key={item.id} className={`notification-item notification-item-button ${item.readAt ? "is-read" : "is-unread"}`} onClick={() => openNotification(item)}>
             <span className="notification-dot" />
-            <span className="notification-item-copy"><strong>{item.title}</strong><span>{item.message}</span><small>{new Date(item.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</small></span>
+            <span className="notification-item-copy"><strong>{item.title}{item.groupCount > 1 ? ` · ${item.groupCount}` : ""}</strong><span>{item.groupCount > 1 ? `${item.message} y ${item.groupCount - 1} actividad(es) similar(es)` : item.message}</span><small>{new Date(item.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</small></span>
             <span className="notification-open-hint">Abrir →</span>
           </button>)}
         </div>

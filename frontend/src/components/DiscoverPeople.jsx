@@ -18,6 +18,7 @@ function DiscoverPeople() {
   const [error, setError] = useState("");
   const [likeError, setLikeError] = useState("");
   const [dailyLimitModalOpen, setDailyLimitModalOpen] = useState(false);
+  const [matchResult, setMatchResult] = useState(null);
   const [notice, setNotice] = useState("");
   const [likingIds, setLikingIds] = useState([]);
   const [filters, setFilters] = useState(initialFilters);
@@ -165,9 +166,8 @@ function DiscoverPeople() {
       const response = await likesApi.like(token, person.id);
       setPeople((current) => current.filter((item) => item.id !== person.id));
       setSelectedPerson(null);
-      setNotice(response.matched
-        ? `¡Es un match con @${person.username}! Ya pueden empezar a conversar.`
-        : `¡Le diste like a @${person.username}!`);
+      if (response.matched) setMatchResult({ person, conversationId: response.match?.conversation?.id || null });
+      else setNotice(`¡Le diste like a @${person.username}!`);
     } catch (err) {
       if (err.code === "DAILY_LIKE_LIMIT") {
         setLikeError("");
@@ -331,6 +331,20 @@ function DiscoverPeople() {
         </div>
       )}
 
+      {matchResult && (
+        <div className="discover-modal-backdrop match-modal-backdrop" role="presentation" onClick={() => setMatchResult(null)}>
+          <section className="match-celebration-modal" role="dialog" aria-modal="true" aria-labelledby="match-modal-title" onClick={(event) => event.stopPropagation()}>
+            <button className="discover-modal-close" type="button" onClick={() => setMatchResult(null)} aria-label="Cerrar">×</button>
+            <p className="discover-eyebrow">¡NUEVA CONEXIÓN!</p><h2 id="match-modal-title">¡Es un match!</h2>
+            <div className="match-avatars"><img src={user?.profile?.photoUrl || genericUser} alt="Tu perfil" /><span aria-hidden="true">♥</span><img src={matchResult.person.profile?.photoUrl || matchResult.person.institutionProfile?.logoUrl || genericUser} alt="Nuevo match" /></div>
+            <p>Vos y <strong>{matchResult.person.profile?.displayName || matchResult.person.institutionProfile?.name || matchResult.person.username}</strong> se gustan. ¡Ya pueden empezar a conversar!</p>
+            <div className="match-modal-actions">
+              {matchResult.conversationId && <button type="button" onClick={() => { const id = matchResult.conversationId; setMatchResult(null); navigate(`/home/mensajes?conversationId=${id}`); }}>Enviar mensaje</button>}
+              <button type="button" className="match-modal-secondary" onClick={() => setMatchResult(null)}>Seguir descubriendo</button>
+            </div>
+          </section>
+        </div>
+      )}
       {dailyLimitModalOpen && (
         <div className="discover-modal-backdrop premium-limit-backdrop" role="presentation" onClick={() => setDailyLimitModalOpen(false)}>
           <section className="premium-limit-modal" role="dialog" aria-modal="true" aria-labelledby="daily-limit-title" onClick={(event) => event.stopPropagation()}>

@@ -452,3 +452,9 @@ body {
 .account-type-option strong { font-size: 12px; }
 .account-type-option small { color: rgba(235,241,255,.62); font-size: 10px; text-align: center; }
 .account-type-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: rgba(130,164,239,.16); color: #a9c2ff; font-size: 20px; }
+
+
+/* Contraseñas visibles a demanda y marca Linkea */
+.auth-password-field{position:relative;display:flex;align-items:center;width:100%}.auth-password-field input{padding-right:76px!important}.auth-password-toggle{position:absolute;right:10px;border:0;background:transparent;color:#a9c2ff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}.register-password-field{width:100%}.auth-wordmark{position:relative;z-index:1;color:#fff;font-size:clamp(64px,11vw,112px);font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 12px 28px rgba(0,0,0,.24)}.auth-wordmark::first-letter{color:#91b0ff}
+
+.match-modal-backdrop{z-index:45}.match-celebration-modal{position:relative;width:min(100%,430px);padding:38px 28px 30px;border:1px solid #dce6ff;border-radius:24px;background:#fff;text-align:center;box-shadow:0 28px 90px rgba(15,30,65,.3);animation:registerModalIn .25s ease}.match-celebration-modal h2{margin:8px 0 20px;color:#263653;font-size:34px}.match-celebration-modal>p:not(.discover-eyebrow){color:#69758b;line-height:1.6}.match-avatars{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 22px}.match-avatars img{width:104px;height:104px;border:4px solid #edf2ff;border-radius:50%;object-fit:cover}.match-avatars span{color:#e45d82;font-size:30px}.match-modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}.match-modal-actions button{padding:12px 18px;border:0;border-radius:11px;background:#6388df;color:#fff;font:inherit;font-weight:800;cursor:pointer}.match-modal-actions .match-modal-secondary{border:1px solid #dce4f4;background:#fff;color:#53617a}
