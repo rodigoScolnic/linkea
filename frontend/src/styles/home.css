@@ -3486,3 +3486,13 @@ body:has(.home-page) {
 .discover-modal::-webkit-scrollbar {
   display: none;
 }
+
+
+/* Permitir gestos horizontales en el carrusel sin bloquear el scroll vertical */
+.profile-media-carousel {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.profile-media-carousel:active {
+  cursor: grabbing;
+}
