@@ -12,7 +12,6 @@ function PublicProfilePage() {
   const [person, setPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [galleryPage, setGalleryPage] = useState(0);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteTitle, setInviteTitle] = useState("");
   const [inviteMessage, setInviteMessage] = useState("");
@@ -64,9 +63,6 @@ function PublicProfilePage() {
   const isInstitution = person.accountType === "INSTITUTION";
   const name = isInstitution ? institution.name : profile.displayName || person.username;
   const media = isInstitution ? (institution.media || []) : (profile.media || []);
-  const pageSize = 4;
-  const pageCount = Math.max(1, Math.ceil(media.length / pageSize));
-  const visibleMedia = media.slice(galleryPage * pageSize, (galleryPage + 1) * pageSize);
 
   return (
     <section className="public-profile-page">
@@ -117,17 +113,7 @@ function PublicProfilePage() {
             </>
           )}
         </div>
-        <section className="public-profile-gallery">
-          <div className="public-profile-gallery-heading"><h2>Galería</h2><span>{media.length} archivos</span></div>
-          {media.length ? <div className="public-profile-gallery-grid">{visibleMedia.map((item) => <div className="profile-gallery-item" key={item.id}>
-            {item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}
-          </div>)}</div> : <p className="profile-gallery-empty">Este perfil todavía no tiene fotos ni videos.</p>}
-          {media.length > pageSize && <div className="profile-gallery-pagination">
-            <button type="button" onClick={() => setGalleryPage((page) => Math.max(0, page - 1))} disabled={galleryPage === 0}>Anterior</button>
-            <span>{galleryPage + 1} / {pageCount}</span>
-            <button type="button" onClick={() => setGalleryPage((page) => Math.min(pageCount - 1, page + 1))} disabled={galleryPage >= pageCount - 1}>Siguiente</button>
-          </div>}
-        </section>
+
       </article>
     </section>
   );
