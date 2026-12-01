@@ -35,7 +35,11 @@ router.get("/", requireAuth, async (req, res, next) => {
   try {
     const role = await accountType(req.user.id);
     if (!role) return res.status(404).json({ error: "Usuario no encontrado." });
-    const { city, type, vocalRegister } = req.query;
+    const { city, type, vocalRegister } = z.object({
+      city: z.string().trim().max(100).optional(),
+      type: z.enum(["AUDITION", "JOB", "CONCERT", "PRODUCTION", "OTHER"]).optional(),
+      vocalRegister: z.enum(VOCAL_REGISTERS).optional()
+    }).parse(req.query);
     const where = role === "INSTITUTION"
       ? { institutionId: req.user.id }
       : { status: "OPEN", OR: [{ deadline: null }, { deadline: { gte: new Date() } }] };
