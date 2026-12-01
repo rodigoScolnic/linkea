@@ -19,7 +19,15 @@ const institutionSchema = z.object({
     if (!value) return null;
     const normalized = /^https?:\/\//i.test(value) ? value : `https://${value}`;
     try { return new URL(normalized).toString(); } catch { return value; }
-  }).refine((value) => value === null || /^https?:\/\//i.test(value), "Ingresá una dirección web válida."),
+  }).refine((value) => {
+    if (value === null) return true;
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Ingresá una dirección web válida."),
   specialties: z.array(z.string().trim().min(1).max(60)).max(20).default([])
 });
 
