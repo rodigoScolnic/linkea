@@ -11,7 +11,13 @@ function ProfileMediaCarousel({ cover, media = [], alt = "Contenido del perfil" 
 
   const handlePointerDown = (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (event.target.closest("button, video, input")) return;
+    if (event.target.closest("button, input")) return;
+    const video = event.target.closest("video");
+    if (video) {
+      const bounds = video.getBoundingClientRect();
+      // Reservar la zona inferior para los controles nativos del video.
+      if (event.clientY >= bounds.bottom - 64) return;
+    }
     touchStart.current = { x: event.clientX, y: event.clientY };
   };
   const handlePointerUp = (event) => {
@@ -27,9 +33,9 @@ function ProfileMediaCarousel({ cover, media = [], alt = "Contenido del perfil" 
   return <div
     className="profile-media-carousel"
     aria-label="Contenido del perfil. Deslizá para cambiar de foto o video"
-    onPointerDown={handlePointerDown}
-    onPointerUp={handlePointerUp}
-    onPointerCancel={handlePointerCancel}
+    onPointerDownCapture={handlePointerDown}
+    onPointerUpCapture={handlePointerUp}
+    onPointerCancelCapture={handlePointerCancel}
   >
     {active.type === "video" ? <video key={active.id} src={active.url} controls playsInline preload="metadata" /> : <img key={active.id} src={active.url} alt={active.fileName || alt} draggable="false" />}
     {items.length > 1 && <><button type="button" className="profile-media-arrow previous" onClick={() => move(-1)} aria-label="Contenido anterior">‹</button><button type="button" className="profile-media-arrow next" onClick={() => move(1)} aria-label="Contenido siguiente">›</button><div className="profile-media-indicators">{items.map((item, index) => <button key={item.id} type="button" className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={`Ver elemento ${index + 1}`} />)}</div><span className="profile-media-count">{activeIndex + 1}/{items.length}</span></>}
