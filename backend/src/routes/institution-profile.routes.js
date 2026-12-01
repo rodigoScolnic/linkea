@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
-import { getUserEntitlements } from "../services/user-entitlements.js";
 
 const router = Router();
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
@@ -105,7 +104,6 @@ router.post("/media", requireAuth, express.raw({ type: Object.keys(mediaTypes), 
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
     const extension = mediaTypes[contentType];
     if (!extension || !Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "Formato no válido. Usá JPG, PNG, WEBP, MP4 o WEBM." });
-    const entitlements = await getUserEntitlements(req.user.id);
     const isVideo = contentType.startsWith("video/");
     const type = isVideo ? "video" : "image";
     const limit = isVideo ? 5 : 10;
