@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useAuth } from "../context/AuthContext";
 import "./AppIntro.css";
 
 function AppIntro() {
   const [visible, setVisible] = useState(true);
   const [minimumTimeElapsed, setMinimumTimeElapsed] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { loading } = useAuth();
 
   useEffect(() => {
     const timeout = window.setTimeout(
@@ -16,8 +18,8 @@ function AppIntro() {
   }, [reduceMotion]);
 
   useEffect(() => {
-    if (minimumTimeElapsed) setVisible(false);
-  }, [minimumTimeElapsed]);
+    if (minimumTimeElapsed && !loading) setVisible(false);
+  }, [minimumTimeElapsed, loading]);
 
   return (
     <AnimatePresence>
