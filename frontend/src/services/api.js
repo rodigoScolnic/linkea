@@ -55,6 +55,13 @@ export const institutionProfileApi = {
     return data;
   },
   deleteLogo: (token) => apiRequest("/api/institution-profile/logo", { method: "DELETE", token }),
+  uploadMedia: async (token, file) => {
+    const response = await fetch(`${API_URL}/api/institution-profile/media`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name) }, body: file });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.error || "No se pudo subir el archivo.");
+    return data;
+  },
+  deleteMedia: (token, mediaId) => apiRequest(`/api/institution-profile/media/${encodeURIComponent(mediaId)}`, { method: "DELETE", token }),
 };
 
 export const profileApi = {

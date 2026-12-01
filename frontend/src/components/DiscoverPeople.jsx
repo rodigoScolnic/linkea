@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { discoveryApi, favoritesApi, invitationsApi, likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
+import ProfileMediaCarousel from "./ProfileMediaCarousel";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
 const initialFilters = { vocalRegister: "", minAge: "", maxAge: "", city: "" };
@@ -367,7 +368,7 @@ function DiscoverPeople() {
             <button className="discover-modal-close" type="button" onClick={() => { setSelectedPerson(null); setInviteOpen(false); setInviteError(""); }} aria-label="Cerrar">×</button>
             {category === "TALENT" ? (
               <>
-                <img className="discover-modal-photo" src={selectedPerson.profile?.photoUrl || genericUser} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
+                <ProfileMediaCarousel cover={selectedPerson.profile?.photoUrl} media={selectedPerson.profile?.media || []} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
                 <p className="discover-eyebrow">Perfil artístico</p>
                 <h2 id="discover-modal-title">{selectedPerson.profile?.displayName || selectedPerson.username}</h2>
                 <p className="discover-username">@{selectedPerson.username}</p>
@@ -383,7 +384,7 @@ function DiscoverPeople() {
               </>
             ) : (
               <>
-                <img className="discover-modal-photo discover-institution-modal-logo" src={selectedPerson.institutionProfile?.logoUrl || genericUser} alt={`Logo de ${selectedPerson.institutionProfile?.name || selectedPerson.username}`} />
+                <ProfileMediaCarousel cover={selectedPerson.institutionProfile?.logoUrl} media={selectedPerson.institutionProfile?.media || []} alt={`Logo de ${selectedPerson.institutionProfile?.name || selectedPerson.username}`} />
                 <p className="discover-eyebrow">Institución de Linkea</p>
                 <h2 id="discover-modal-title">{selectedPerson.institutionProfile?.name || selectedPerson.username}</h2>
                 <p className="discover-username">@{selectedPerson.username}</p>

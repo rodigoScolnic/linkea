@@ -42,7 +42,8 @@ router.get("/", requireAuth, async (req, res, next) => {
               website: true,
               logoUrl: true,
               specialties: true,
-              isVerified: true
+              isVerified: true,
+              media: { orderBy: { createdAt: "desc" } }
             }
           }
         },
@@ -115,7 +116,7 @@ router.get("/:id", requireAuth, async (req, res, next) => {
         username: true,
         accountType: true,
         profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
-        institutionProfile: true
+        institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
     if (!user || (user.accountType === "TALENT" && !user.profile) || (user.accountType === "INSTITUTION" && !user.institutionProfile)) {
