@@ -36,7 +36,7 @@ const safeUser = ({ passwordHash, ...user }) => user;
 
 const userIncludes = {
   profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
-  institutionProfile: true
+  institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
 };
 
 router.post("/register", async (req, res, next) => {
@@ -81,7 +81,7 @@ router.get("/me", requireAuth, async (req, res, next) => {
       select: {
         id: true, email: true, username: true, accountType: true, createdAt: true,
         profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
-        institutionProfile: true
+        institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
     if (!user) return res.status(404).json({ error: "Usuario no encontrado." });

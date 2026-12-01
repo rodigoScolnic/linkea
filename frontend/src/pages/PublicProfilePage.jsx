@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { discoveryApi, invitationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
+import ProfileMediaCarousel from "../components/ProfileMediaCarousel";
 
 function PublicProfilePage() {
   const { id } = useParams();
@@ -63,7 +64,7 @@ function PublicProfilePage() {
   const institution = person.institutionProfile || {};
   const isInstitution = person.accountType === "INSTITUTION";
   const name = isInstitution ? institution.name : profile.displayName || person.username;
-  const media = profile.media || [];
+  const media = isInstitution ? (institution.media || []) : (profile.media || []);
   const pageSize = 4;
   const pageCount = Math.max(1, Math.ceil(media.length / pageSize));
   const visibleMedia = media.slice(galleryPage * pageSize, (galleryPage + 1) * pageSize);
@@ -76,7 +77,7 @@ function PublicProfilePage() {
       </div>
       <article className="public-profile-card">
         <div className="public-profile-details">
-          <img className="public-profile-avatar" src={isInstitution ? institution.logoUrl || genericUser : profile.photoUrl || genericUser} alt={`Foto de ${name}`} />
+          <ProfileMediaCarousel cover={isInstitution ? institution.logoUrl : profile.photoUrl} media={media} alt={`Foto de ${name}`} />
           <h1>{name}</h1>
           <p className="discover-username">@{person.username}</p>
           {isInstitution ? (
@@ -117,7 +118,7 @@ function PublicProfilePage() {
             </>
           )}
         </div>
-        {!isInstitution && <section className="public-profile-gallery">
+        <section className="public-profile-gallery">
           <div className="public-profile-gallery-heading"><h2>Galería</h2><span>{media.length} archivos</span></div>
           {media.length ? <div className="public-profile-gallery-grid">{visibleMedia.map((item) => <div className="profile-gallery-item" key={item.id}>
             {item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}
@@ -127,7 +128,7 @@ function PublicProfilePage() {
             <span>{galleryPage + 1} / {pageCount}</span>
             <button type="button" onClick={() => setGalleryPage((page) => Math.min(pageCount - 1, page + 1))} disabled={galleryPage >= pageCount - 1}>Siguiente</button>
           </div>}
-        </section>}
+        </section>
       </article>
     </section>
   );

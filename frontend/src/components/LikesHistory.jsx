@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
+import ProfileMediaCarousel from "./ProfileMediaCarousel";
 
 function LikesHistory() {
   const { token, isGuest } = useAuth();
