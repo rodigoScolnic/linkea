@@ -4,9 +4,10 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
 
 const router = Router();
-const vocalRegisters = ["Tenor", "Barítono", "Bajo", "Soprano", "Mezzo", "Contralto"];
+const vocalRegisters = VOCAL_REGISTERS;
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
 
 const registerSchema = z.object({
