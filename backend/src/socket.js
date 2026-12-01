@@ -36,6 +36,11 @@ function getOtherParticipant(conversation, userId) {
   return null;
 }
 
+const onlineSocketCounts = new Map();
+async function getContactIds(userId) {
+  const rows = await prisma.conversation.findMany({ where: participantFilter(userId), select: { match: { select: { userAId: true, userBId: true } }, invitation: { select: { institutionId: true, talentId: true } } } });
+  return [...new Set(rows.map((row) => row.match ? (row.match.userAId === userId ? row.match.userBId : row.match.userAId) : row.invitation ? (row.invitation.institutionId === userId ? row.invitation.talentId : row.invitation.institutionId) : null).filter(Boolean))];
+}
 export function initializeSocket(server) {
   const allowedOrigins = [...new Set([
     "http://localhost:5173",
@@ -67,6 +72,12 @@ export function initializeSocket(server) {
   io.on("connection", (socket) => {
     const userId = socket.data.userId;
     socket.join(`user:${userId}`);
+    const previousCount = onlineSocketCounts.get(userId) || 0;
+    onlineSocketCounts.set(userId, previousCount + 1);
+    getContactIds(userId).then((ids) => {
+      socket.emit('presence:snapshot', { userIds: ids.filter((id) => (onlineSocketCounts.get(id) || 0) > 0) });
+      if (!previousCount) ids.forEach((id) => io.to(`user:${id}`).emit('presence:update', { userId, online: true }));
+    }).catch(() => {});
 
     socket.on("conversation:join", async (payload, acknowledge = () => {}) => {
       try {
@@ -85,6 +96,19 @@ export function initializeSocket(server) {
       if (parsed.success) socket.leave(`conversation:${parsed.conversationId}`);
     });
 
+    socket.on('typing:start', async (payload) => {
+      const parsed = z.object({ conversationId: z.string().uuid() }).safeParse(payload);
+      if (!parsed.success) return;
+      const room = `conversation:${parsed.data.conversationId}`;
+      if (!socket.rooms.has(room) || !await getConversationForUser(parsed.data.conversationId, userId)) return;
+      socket.to(room).emit('typing:update', { conversationId: parsed.data.conversationId, userId, isTyping: true });
+    });
+    socket.on('typing:stop', (payload) => {
+      const parsed = z.object({ conversationId: z.string().uuid() }).safeParse(payload);
+      if (!parsed.success) return;
+      const room = `conversation:${parsed.data.conversationId}`;
+      if (socket.rooms.has(room)) socket.to(room).emit('typing:update', { conversationId: parsed.data.conversationId, userId, isTyping: false });
+    });
     socket.on("message:send", async (payload, acknowledge = () => {}) => {
       try {
         const parsed = z.object({
@@ -185,6 +209,15 @@ export function initializeSocket(server) {
       } catch {
         acknowledge({ ok: false, error: "No pudimos marcar los mensajes como leídos." });
       }
+    });
+    socket.on('disconnect', async () => {
+      const count = Math.max(0, (onlineSocketCounts.get(userId) || 1) - 1);
+      if (count) { onlineSocketCounts.set(userId, count); return; }
+      onlineSocketCounts.delete(userId);
+      try {
+        const ids = await getContactIds(userId);
+        ids.forEach((id) => io.to(`user:${id}`).emit('presence:update', { userId, online: false }));
+      } catch { /* Presence is best-effort. */ }
     });
   });
 

@@ -44,6 +44,8 @@ function MessagesPage() {
   const [error, setError] = useState("");
   const [premiumPrompt, setPremiumPrompt] = useState(false);
   const [connection, setConnection] = useState("connecting");
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const [typingUserId, setTypingUserId] = useState(null);
   const socketRef = useRef(null);
   const bottomRef = useRef(null);
   const selectedIdRef = useRef("");
@@ -77,6 +79,9 @@ function MessagesPage() {
     socket.on("connect", () => setConnection("connected"));
     socket.on("disconnect", () => setConnection("disconnected"));
     socket.on("connect_error", () => setConnection("disconnected"));
+    socket.on("presence:snapshot", ({ userIds = [] } = {}) => setOnlineUserIds(userIds));
+    socket.on("presence:update", ({ userId: changedId, online }) => setOnlineUserIds((current) => online ? [...new Set([...current, changedId])] : current.filter((id) => id !== changedId)));
+    socket.on("typing:update", ({ conversationId, userId: typingId, isTyping }) => { if (conversationId === selectedIdRef.current && typingId !== user?.id) setTypingUserId(isTyping ? typingId : null); });
 
     socket.on("message:new", (message) => {
       setConversations((current) => {
@@ -129,6 +134,7 @@ function MessagesPage() {
 
   const selectedConversation = conversations.find((item) => item.id === selectedId) || null;
   const selectedPerson = selectedConversation ? personFor(selectedConversation, user?.id) : null;
+  const selectedPersonOnline = Boolean(selectedPerson?.id && onlineUserIds.includes(selectedPerson.id));
 
   const loadMessages = useCallback(async (conversationId) => {
     if (!conversationId || !token) return;
@@ -174,6 +180,15 @@ function MessagesPage() {
   useEffect(() => {
     if (!messagesLoading) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, messagesLoading]);
+
+  useEffect(() => {
+    const socket = socketRef.current;
+    if (!selectedId || !socket?.connected) return undefined;
+    if (!draft.trim()) { socket.emit("typing:stop", { conversationId: selectedId }); return undefined; }
+    socket.emit("typing:start", { conversationId: selectedId });
+    const timeout = window.setTimeout(() => socket.emit("typing:stop", { conversationId: selectedId }), 1400);
+    return () => window.clearTimeout(timeout);
+  }, [draft, selectedId, connection]);
 
   async function loadOlderMessages() {
     if (!selectedId || !messages.length || loadingOlder || !hasMore) return;
@@ -320,7 +335,7 @@ function MessagesPage() {
               <header className="messages-chat-header">
                 <button type="button" className="messages-back-button" onClick={() => setSelectedId("")}>←</button>
                 <img src={selectedPerson?.profile?.photoUrl || selectedPerson?.institutionProfile?.logoUrl || genericUser} alt="" />
-                <div><strong>{personName(selectedPerson)}</strong><small>{selectedConversation.invitation ? "Contacto profesional" : "Match"}</small></div>
+                <div className="messages-chat-person"><strong>{personName(selectedPerson)}</strong><small><span className={selectedPersonOnline ? "messages-presence-dot is-online" : "messages-presence-dot"} />{selectedPersonOnline ? "En línea" : "Desconectado"}{selectedConversation.invitation ? " · Contacto profesional" : " · Match"}</small></div>
               </header>
               {premiumPrompt && <div className="premium-chat-prompt" role="status">
                 <div><strong>Iniciá conversaciones con instituciones</strong><p>Con Linkea Premium podés escribir primero a instituciones y ampliar tus oportunidades profesionales.</p></div>
@@ -339,10 +354,11 @@ function MessagesPage() {
                     <p>{message.content}</p>
                     <small>
                       {new Date(message.createdAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}
-                      {message.senderId === user?.id && message.readAt && <span> · Leído</span>}
+                      {message.senderId === user?.id && <span> · {message.readAt ? "Leído" : "Enviado"}</span>}
                     </small>
                   </article>
                 ))}
+                {typingUserId === selectedPerson?.id && <p className="messages-typing-indicator" role="status">{personName(selectedPerson)} está escribiendo…</p>}
                 <div ref={bottomRef} />
               </div>
               <form className="messages-composer" onSubmit={sendMessage}>

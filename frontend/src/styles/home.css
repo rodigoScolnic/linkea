@@ -3440,3 +3440,10 @@ body:has(.home-page) {
   .institution-profile-specialties { justify-content: center; }
   .institution-profile-form, .institution-profile-preview { padding: 19px; }
 }
+
+/* Presencia y escritura en conversaciones */
+.messages-chat-person { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.messages-chat-person > small { display:flex; align-items:center; gap:6px; color:#8a94a7; font-size:10px; }
+.messages-presence-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#b7bfcc; }
+.messages-presence-dot.is-online { background:#35a879; box-shadow:0 0 0 3px rgba(53,168,121,.12); }
+.messages-typing-indicator { width:fit-content; margin:3px 0 8px; padding:7px 11px; border-radius:12px 12px 12px 4px; background:#f0f3f9; color:#77839a; font-size:11px; font-style:italic; }
