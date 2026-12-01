@@ -3,6 +3,7 @@ import gUser from "../assets/images/genericUser.png";
 import { useAuth } from "../context/AuthContext";
 import { profileApi } from "../services/api";
 import { useNavigate } from "react-router";
+import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
 const emptyForm = { displayName: "", bio: "", city: "", vocalRegister: "", gender: "", languages: "", experience: "", repertoire: "", interests: "" };
 const splitList = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
@@ -121,7 +122,7 @@ const Hero = ({ user }) => {
           <h2>Editar perfil</h2>
           <label>Nombre visible<input name="displayName" value={form.displayName} onChange={updateField} minLength="2" maxLength="60" required /></label>
           <label>Género<select name="gender" value={form.gender} onChange={updateField}><option value="">Sin especificar</option><option>Masculino</option><option>Femenino</option><option>Prefiero no contestar</option></select></label>
-          <label>Registro vocal<select name="vocalRegister" value={form.vocalRegister} onChange={updateField}><option value="">Sin especificar</option>{["Tenor","Barítono","Bajo","Soprano","Mezzo","Contralto"].map((v) => <option key={v}>{v}</option>)}</select></label>
+          <label>Registro vocal<select name="vocalRegister" value={form.vocalRegister} onChange={updateField}><option value="">Sin especificar</option>{VOCAL_REGISTERS.map((v) => <option key={v}>{v}</option>)}</select></label>
           <label>Ciudad o localidad<input name="city" value={form.city} onChange={updateField} maxLength="100" /></label>
           <label>Presentación<textarea name="bio" value={form.bio} onChange={updateField} maxLength="500" rows="3" /></label>
           <label>Idiomas <span>(separados por coma)</span><input name="languages" value={form.languages} onChange={updateField} placeholder="Español, Italiano, Inglés" /></label>
