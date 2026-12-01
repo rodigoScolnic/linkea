@@ -3496,3 +3496,95 @@ body:has(.home-page) {
 .profile-media-carousel:active {
   cursor: grabbing;
 }
+
+/* Navegación agrupada: categorías desplegables */
+.nav-group { position: relative; }
+.nav-group-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #667087;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.nav-group-trigger:hover,
+.nav-group-trigger.is-current { background: #f0f4ff; color: var(--linkea-blue-dark); }
+.nav-group-chevron { display: inline-block; font-size: 15px; transition: transform .2s ease; }
+.nav-group.is-expanded .nav-group-chevron { transform: rotate(180deg); }
+.nav-submenu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 100;
+  min-width: 210px;
+  margin: 0;
+  padding: 7px;
+  list-style: none;
+  border: 1px solid var(--linkea-line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 14px 30px rgba(30,45,75,.12);
+}
+.nav-group.is-expanded .nav-submenu { display: block; }
+.nav-submenu li { display: block; }
+.nav-links .nav-submenu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 8px;
+  color: #667087;
+  white-space: nowrap;
+}
+.nav-links .nav-submenu a:hover,
+.nav-links .nav-submenu a.active {
+  background: #f0f4ff;
+  color: var(--linkea-blue-dark);
+}
+.nav-links .nav-submenu a.active { font-weight: 800; }
+.nav-home-item > a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #667087;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav-home-item > a:hover,
+.nav-home-item > a.active { background: #f0f4ff; color: var(--linkea-blue-dark); }
+@media (max-width: 768px) {
+  .nav-links { align-items: stretch; }
+  .nav-home-item, .nav-group, .nav-logout-item { width: 100%; }
+  .nav-home-item > a { width: 100%; padding: 11px 12px; }
+  .nav-group-trigger {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+  }
+  .nav-submenu {
+    position: static;
+    min-width: 0;
+    margin: 2px 0 7px 9px;
+    padding: 4px 7px;
+    border: 0;
+    border-left: 2px solid #e4eaff;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .nav-links .nav-submenu a { padding: 10px 12px; white-space: normal; }
+  .nav-logout-item { padding: 5px 12px 0; }
+}
