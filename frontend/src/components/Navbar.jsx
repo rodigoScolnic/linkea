@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NavLink, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { API_URL, conversationsApi, notificationsApi, profileApi } from "../services/api";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +9,7 @@ import "../styles/home.css";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedGroup, setExpandedGroup] = useState(null);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [hasUnreadMessages, setHasUnreadMessages] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -19,6 +20,7 @@ function Navbar() {
   const pendingRealtimeNotificationCountRef = useRef(0);
   const { user, isGuest, token, refreshUser, logout, subscription } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const isInstitution = user?.accountType === "INSTITUTION";
   const closeMenu = () => setMenuOpen(false);
 
@@ -113,20 +115,46 @@ function Navbar() {
     };
   }, [loadUnreadNotifications]);
 
-  const links = [
-    { to: "/home", label: "Inicio" },
-    { to: "/home/perfil", label: "Mi perfil" },
-    { to: "/home/descubrir", label: isInstitution ? "Descubrir talentos" : "Descubrir" },
-    ...(!isGuest ? [{ to: isInstitution ? "/home/favoritos" : "/home/likes", label: isInstitution ? "Talentos guardados" : "Mis likes" }] : []),
-    ...(!isGuest && !isInstitution ? [{ to: "/home/likes-recibidos", label: "Likes recibidos" }] : []),
-    ...(!isGuest ? [{ to: "/home/plan", label: "Mi plan" }] : []),
-    ...(!isGuest ? [
-      { to: "/home/contactos", label: "Contactos profesionales" },
-      { to: "/home/mensajes", label: "Mensajes", messages: true },
-      { to: "/home/oportunidades", label: isInstitution ? "Mis convocatorias" : "Oportunidades" },
-      { to: "/home/notificaciones", label: "Notificaciones", notifications: true }
-    ] : [])
+  const groups = [
+    {
+      id: "community",
+      label: "Comunidad",
+      links: [
+        { to: "/home/descubrir", label: isInstitution ? "Descubrir talentos" : "Descubrir" },
+        ...(!isGuest ? (isInstitution
+          ? [{ to: "/home/favoritos", label: "Talentos guardados" }]
+          : [
+              { to: "/home/likes", label: "Mis likes" },
+              { to: "/home/likes-recibidos", label: "Likes recibidos" }
+            ]) : []),
+        ...(!isGuest ? [{ to: "/home/contactos", label: "Contactos profesionales" }] : [])
+      ]
+    },
+    ...(!isGuest ? [{
+      id: "opportunities",
+      label: "Oportunidades",
+      links: [{ to: "/home/oportunidades", label: isInstitution ? "Mis convocatorias" : "Explorar oportunidades" }]
+    }, {
+      id: "communication",
+      label: "Comunicación",
+      links: [
+        { to: "/home/mensajes", label: "Mensajes", messages: true },
+        { to: "/home/notificaciones", label: "Notificaciones", notifications: true }
+      ]
+    }] : []),
+    {
+      id: "account",
+      label: "Mi cuenta",
+      links: [
+        { to: "/home/perfil", label: "Mi perfil" },
+        ...(!isGuest ? [{ to: "/home/plan", label: "Mi plan" }] : [])
+      ]
+    }
   ];
+
+  const groupContainsCurrentRoute = (group) => group.links.some((link) =>
+    location.pathname === link.to || location.pathname.startsWith(link.to + "/")
+  );
 
   return (
     <nav className="navbar">
@@ -164,27 +192,43 @@ function Navbar() {
         <span></span><span></span><span></span>
       </button>
       <ul id="home-navigation" className={`nav-links ${menuOpen ? "open" : ""}`}>
-        {links.map((link) => (
-          <li key={link.to}>
-            <NavLink
-              end={link.to === "/home"}
-              to={link.to}
-              onClick={closeMenu}
-              className={({ isActive }) => [
-                isActive ? "active" : "",
-                link.notifications || link.messages ? "nav-notifications-link" : ""
-              ].filter(Boolean).join(" ")}
-            >
-              {link.label}
-              {link.messages && hasUnreadMessages && (
-                <span className="nav-notification-indicator" aria-label="Tenés mensajes sin leer" />
-              )}
-              {link.notifications && hasUnreadNotifications && (
-                <span className="nav-notification-indicator" aria-label="Tenés notificaciones sin leer" />
-              )}
-            </NavLink>
-          </li>
-        ))}
+        <li className="nav-home-item">
+          <NavLink end to="/home/inicio" onClick={closeMenu}>Inicio</NavLink>
+        </li>
+        {groups.map((group) => {
+          const isExpanded = expandedGroup === group.id || groupContainsCurrentRoute(group);
+          return (
+            <li className={`nav-group ${isExpanded ? "is-expanded" : ""}`} key={group.id}>
+              <button
+                type="button"
+                className={`nav-group-trigger ${groupContainsCurrentRoute(group) ? "is-current" : ""}`}
+                aria-expanded={isExpanded}
+                onClick={() => setExpandedGroup((current) => current === group.id ? null : group.id)}
+              >
+                {group.label}<span className="nav-group-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <ul className="nav-submenu">
+                {group.links.map((link) => (
+                  <li key={link.to}>
+                    <NavLink
+                      end
+                      to={link.to}
+                      onClick={closeMenu}
+                      className={({ isActive }) => [
+                        isActive ? "active" : "",
+                        link.notifications || link.messages ? "nav-notifications-link" : ""
+                      ].filter(Boolean).join(" ")}
+                    >
+                      {link.label}
+                      {link.messages && hasUnreadMessages && <span className="nav-notification-indicator" aria-label="Tenés mensajes sin leer" />}
+                      {link.notifications && hasUnreadNotifications && <span className="nav-notification-indicator" aria-label="Tenés notificaciones sin leer" />}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
         <li className="nav-logout-item">
           <button type="button" className="nav-logout-button" onClick={handleLogout}>
             {isGuest ? "Salir del modo visitante" : "Cerrar sesión"}
