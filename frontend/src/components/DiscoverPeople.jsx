@@ -380,7 +380,7 @@ function DiscoverPeople() {
                 {selectedPerson.profile?.languages?.length > 0 && <p className="discover-city">Idiomas: {selectedPerson.profile.languages.join(", ")}</p>}
                 {selectedPerson.profile?.repertoire?.length > 0 && <div className="discover-modal-repertoire"><strong>Repertorio</strong><p>{selectedPerson.profile.repertoire.join(" · ")}</p></div>}
                 {selectedPerson.profile?.interests?.length > 0 && <div className="discover-interests discover-modal-interests">{selectedPerson.profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
-                {selectedPerson.profile?.media?.length > 0 && <div className="discover-public-gallery"><h3>Galería</h3><div className="profile-gallery-grid">{selectedPerson.profile.media.map((item) => <div className="profile-gallery-item" key={item.id}>{item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}</div>)}</div></div>}
+                
               </>
             ) : (
               <>
