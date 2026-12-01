@@ -145,9 +145,12 @@ router.post("/:id/messages", requireAuth, async (req, res, next) => {
       }
     }
 
+    const io = getIO();
+    const recipientSockets = io ? await io.in(`user:${recipientId}`).fetchSockets() : [];
+    const deliveredAt = recipientSockets.length ? new Date() : null;
     const result = await prisma.$transaction(async (tx) => {
       const message = await tx.message.create({
-        data: { conversationId: id, senderId: req.user.id, content },
+        data: { conversationId: id, senderId: req.user.id, content, deliveredAt },
         include: { sender: { select: { id: true, username: true } } }
       });
       const notification = await tx.notification.create({
@@ -163,8 +166,8 @@ router.post("/:id/messages", requireAuth, async (req, res, next) => {
       return { message, notification };
     });
 
-    const io = getIO();
     io?.to(`conversation:${id}`).emit("message:new", result.message);
+    if (result.message.deliveredAt) io?.to(`conversation:${id}`).emit("messages:delivered", { conversationId: id, messageId: result.message.id, deliveredAt: result.message.deliveredAt.toISOString() });
     io?.to(`user:${recipientId}`).emit("notification:new", result.notification);
     res.status(201).json({ message: result.message });
   } catch (error) { next(error); }

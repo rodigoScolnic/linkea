@@ -152,6 +152,7 @@ model Message {
   conversationId String
   senderId String
   content String @db.VarChar(2000)
+  deliveredAt DateTime?
   readAt DateTime?
   createdAt DateTime @default(now())
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

@@ -113,6 +113,10 @@ function MessagesPage() {
       }
     });
 
+    socket.on("messages:delivered", ({ conversationId, messageId, deliveredAt }) => {
+      if (conversationId === selectedIdRef.current) setMessages((current) => current.map((message) => message.id === messageId ? { ...message, deliveredAt } : message));
+    });
+
     socket.on("messages:read", ({ conversationId, readerId, readAt }) => {
       if (readerId !== user?.id && conversationId === selectedIdRef.current) {
         setMessages((current) => current.map((message) =>
@@ -354,7 +358,7 @@ function MessagesPage() {
                     <p>{message.content}</p>
                     <small>
                       {new Date(message.createdAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}
-                      {message.senderId === user?.id && <span> · {message.readAt ? "Leído" : "Enviado"}</span>}
+                      {message.senderId === user?.id && <span> · {message.readAt ? "Leído" : message.deliveredAt ? "Entregado" : "Enviado"}</span>}
                     </small>
                   </article>
                 ))}

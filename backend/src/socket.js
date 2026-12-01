@@ -149,12 +149,14 @@ export function initializeSocket(server) {
           }
         }
 
+        const deliveredAt = (onlineSocketCounts.get(recipientId) || 0) > 0 ? new Date() : null;
         const result = await prisma.$transaction(async (tx) => {
           const message = await tx.message.create({
             data: {
               conversationId: parsed.conversationId,
               senderId: userId,
-              content: parsed.content
+              content: parsed.content,
+              deliveredAt
             },
             include: { sender: { select: { id: true, username: true } } }
           });
@@ -174,6 +176,7 @@ export function initializeSocket(server) {
         });
 
         io.to(room).emit("message:new", result.message);
+        if (result.message.deliveredAt) io.to(room).emit("messages:delivered", { conversationId: parsed.conversationId, messageId: result.message.id, deliveredAt: result.message.deliveredAt.toISOString() });
         io.to(`user:${recipientId}`).emit("notification:new", result.notification);
         acknowledge({ ok: true, message: result.message });
       } catch (error) {
@@ -214,6 +217,9 @@ export function initializeSocket(server) {
       const count = Math.max(0, (onlineSocketCounts.get(userId) || 1) - 1);
       if (count) { onlineSocketCounts.set(userId, count); return; }
       onlineSocketCounts.delete(userId);
+      socket.rooms.forEach((room) => {
+        if (room.startsWith('conversation:')) io.to(room).emit('typing:update', { conversationId: room.slice('conversation:'.length), userId, isTyping: false });
+      });
       try {
         const ids = await getContactIds(userId);
         ids.forEach((id) => io.to(`user:${id}`).emit('presence:update', { userId, online: false }));
