@@ -45,7 +45,9 @@
 .app-intro-mark {
   width: clamp(76px, 11vw, 104px);
   height: clamp(76px, 11vw, 104px);
-  overflow: visible;
+  object-fit: cover;
+  object-position: 20% center;
+  overflow: hidden;
   filter: drop-shadow(0 9px 18px rgba(83, 117, 194, .15));
 }
 
