@@ -33,7 +33,8 @@ router.get("/", requireAuth, async (req, res, next) => {
                 displayName: true,
                 photoUrl: true,
                 city: true,
-                vocalRegister: true
+                vocalRegister: true,
+                media: { orderBy: { createdAt: "desc" } }
               }
             }
           }

@@ -3,6 +3,7 @@ import { likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
 import ProfileMediaCarousel from "./ProfileMediaCarousel";
+import ProfileMediaCarousel from "./ProfileMediaCarousel";
 
 function LikesHistory() {
   const { token, isGuest } = useAuth();
@@ -91,11 +92,7 @@ function LikesHistory() {
             onClick={(event) => event.stopPropagation()}
           >
             <button className="discover-modal-close" type="button" onClick={() => setSelectedPerson(null)} aria-label="Cerrar">×</button>
-            <img
-              className="discover-modal-photo"
-              src={selectedPerson.profile?.photoUrl || genericUser}
-              alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`}
-            />
+            <ProfileMediaCarousel cover={selectedPerson.profile?.photoUrl} media={selectedPerson.profile?.media || []} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
             <p className="discover-eyebrow">Perfil de Linkea</p>
             <h2 id="likes-modal-title">{selectedPerson.profile?.displayName || selectedPerson.username}</h2>
             <p className="discover-username">@{selectedPerson.username}</p>
