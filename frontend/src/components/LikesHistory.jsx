@@ -112,20 +112,6 @@ function LikesHistory() {
                 {selectedPerson.profile.interests.map((interest) => <span key={interest}>{interest}</span>)}
               </div>
             )}
-            {selectedPerson.profile?.media?.length > 0 && (
-              <div className="discover-public-gallery">
-                <h3>Galería</h3>
-                <div className="profile-gallery-grid">
-                  {selectedPerson.profile.media.map((item) => (
-                    <div className="profile-gallery-item" key={item.id}>
-                      {item.type === "video"
-                        ? <video src={item.url} controls preload="metadata" />
-                        : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
             <p className="discover-like-notice likes-modal-confirmation">
               ♥ Ya le diste Me gusta a este perfil
             </p>
