@@ -76,6 +76,21 @@ function InstitutionProfile() {
     }
   }
 
+  async function uploadMedia(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"].includes(file.type) || file.size > 50 * 1024 * 1024) { setError("Elegí una foto o video compatible de hasta 50 MB."); return; }
+    setUploadingMedia(true); setError(""); setNotice("");
+    try { await institutionProfileApi.uploadMedia(token, file); await refreshUser(); setNotice("El archivo se agregó a tu perfil."); }
+    catch (err) { setError(err.message || "No pudimos subir el archivo."); }
+    finally { setUploadingMedia(false); }
+  }
+
+  async function deleteMedia(mediaId) {
+    try { await institutionProfileApi.deleteMedia(token, mediaId); await refreshUser(); }
+    catch (err) { setError(err.message || "No pudimos eliminar el archivo."); }
+  }
   return (
     <section className="institution-profile-editor">
       <header className="institution-profile-editor-heading">
