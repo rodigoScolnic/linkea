@@ -3817,3 +3817,10 @@ body:has(.home-page) {
 .premium-management-section .premium-management-sparkle {
   color: #e8c56f;
 }
+
+/* Identidad visual: todos los eyebrows y kickers en dorado */
+[class*="eyebrow"],
+[class*="kicker"] {
+  color: #e8c56f !important;
+  text-shadow: 0 0 12px rgba(232, 197, 111, .2);
+}
