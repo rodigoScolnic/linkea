@@ -24,7 +24,7 @@ function PremiumPlanPage() {
           {isPremium && <span className="premium-management-sparkle">✦</span>}
         </div>
         <p>{isPremium
-          ? "Tenés habilitados los beneficios Premium de tu tipo de cuenta."
+          ? (isTalent ? "Tenés habilitados los beneficios Premium para tu perfil de talento." : "Tu cuenta tiene el plan Premium. Las herramientas avanzadas para instituciones todavía están en preparación.")
           : "Estás usando el plan gratuito con sus funciones y límites."}</p>
         {endDate && <p className="premium-period-label">Período vigente hasta el {endDate}{subscription?.cancelAtPeriodEnd ? " · Cancelación al finalizar el período" : ""}</p>}
         {isTalent ? <div className="premium-benefits-grid">
@@ -35,7 +35,7 @@ function PremiumPlanPage() {
           <span>✦ {isPremium ? "Likes recibidos habilitados" : "Likes recibidos con Premium"}</span>
           <span>✉ {isPremium ? "Podés iniciar chats institucionales" : "Iniciar chats institucionales con Premium"}</span>
         </div> : <div className="premium-benefits-grid">
-          <span>Filtros avanzados de talentos</span><span>Listas de talentos</span><span>Herramientas de casting</span><span>Funciones para equipos</span>
+          <span>Filtros avanzados de talentos · En preparación</span><span>Listas de talentos · En preparación</span><span>Herramientas de casting · En preparación</span><span>Funciones para equipos · En preparación</span>
         </div>}
         <div className="premium-management-actions">
           {isPremium
