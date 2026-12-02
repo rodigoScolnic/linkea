@@ -68,7 +68,7 @@ function PublicProfilePage() {
     <section className="public-profile-page">
       <div className="public-profile-heading">
         <button className="public-profile-back" type="button" onClick={() => navigate(-1)}>← Volver</button>
-        <span className="discover-eyebrow">PERFIL DE LINKEA</span>
+        <span className="discover-eyebrow">PERFIL</span>
       </div>
       <article className="public-profile-card">
         <div className="public-profile-details">
