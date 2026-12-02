@@ -140,7 +140,7 @@ router.post("/cancel", requireAuth, async (req, res, next) => {
       return res.status(404).json({ error: "No encontramos una suscripción de Mercado Pago para cancelar." });
     }
 
-    const remote = await mercadoPagoRequest(
+    await mercadoPagoRequest(
       `/preapproval/${encodeURIComponent(subscription.providerSubscriptionId)}`,
       { method: "PUT", body: { status: "canceled" } }
     );
