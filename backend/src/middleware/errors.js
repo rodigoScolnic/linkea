@@ -13,6 +13,13 @@ export function errorHandler(error, req, res, next) {
   if (error.name === "ZodError") {
     return res.status(400).json({ error: "Datos inválidos.", details: error.issues });
   }
+  if (Number.isInteger(error.status) && error.status >= 400 && error.status <= 599) {
+    return res.status(error.status).json({
+      error: error.status >= 500 && process.env.NODE_ENV === "production"
+        ? "No se pudo completar la operación de pago."
+        : error.message
+    });
+  }
   res.status(500).json({
     error: process.env.NODE_ENV === "production" ? "Ocurrió un error interno." : error.message
   });
