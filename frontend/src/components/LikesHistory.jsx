@@ -92,7 +92,7 @@ function LikesHistory() {
           >
             <button className="discover-modal-close" type="button" onClick={() => setSelectedPerson(null)} aria-label="Cerrar">×</button>
             <ProfileMediaCarousel cover={selectedPerson.profile?.photoUrl} media={selectedPerson.profile?.media || []} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
-            <p className="discover-eyebrow">Perfil de Linkea</p>
+            <p className="discover-eyebrow">PERFIL</p>
             <h2 id="likes-modal-title">{selectedPerson.profile?.displayName || selectedPerson.username}</h2>
             <p className="discover-username">@{selectedPerson.username}</p>
             {selectedPerson.profile?.city && <p className="discover-city">{selectedPerson.profile.city}</p>}
