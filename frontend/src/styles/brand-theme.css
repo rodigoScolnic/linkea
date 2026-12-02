@@ -416,3 +416,14 @@ body { color: var(--linkea-text); }
 }
 .home-page .home-dashboard-opportunity-arrow { color: #d16b86 !important; }
 
+/* Color dorado global para todos los antetítulos (eyebrow/kicker).
+   Se define al final del tema para prevalecer sobre reglas anteriores. */
+:is(.home-page, .auth-page, .app-intro) :is([class*="eyebrow"], [class*="kicker"]),
+[class*="eyebrow"],
+[class*="kicker"] {
+  color: #e8c56f !important;
+  -webkit-text-fill-color: #e8c56f !important;
+  background: none !important;
+  text-shadow: 0 0 12px rgba(232, 197, 111, .24) !important;
+  animation: none !important;
+}
