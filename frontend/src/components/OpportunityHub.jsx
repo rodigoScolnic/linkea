@@ -11,6 +11,26 @@ const types = [
 ];
 const statusLabels = { SUBMITTED: "Recibida", REVIEWING: "En evaluación", SELECTED: "Seleccionada", REJECTED: "No seleccionada" };
 
+function dateToInputValue(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value: part }) => [type, part]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function inputDateToDeadline(value) {
+  return value ? new Date(`${value}T23:59:59-03:00`).toISOString() : null;
+}
+
+function formatDeadline(value) {
+  return new Date(value).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+}
+
 function OpportunityHub() {
   const { token, user } = useAuth();
   const navigate = useNavigate();
@@ -70,7 +90,7 @@ function OpportunityHub() {
       requirements: opportunity.requirements || "",
       city: opportunity.city || "",
       country: opportunity.country || "",
-      deadline: opportunity.deadline ? new Date(opportunity.deadline).toISOString().slice(0, 10) : ""
+      deadline: dateToInputValue(opportunity.deadline)
     });
     setFormOpen(true);
     setError("");
@@ -101,7 +121,7 @@ function OpportunityHub() {
     try {
       const payload = {
         ...form,
-        deadline: form.deadline ? new Date(`${form.deadline}T23:59:59`).toISOString() : null
+        deadline: inputDateToDeadline(form.deadline)
       };
       if (editingOpportunity) {
         await opportunitiesApi.update(token, editingOpportunity.id, payload);
@@ -230,7 +250,7 @@ function OpportunityHub() {
                 <p className="opportunity-institution">{institution?.name || opportunity.institution?.username}</p>
                 <p className="opportunity-description">{opportunity.description}</p>
                 {opportunity.vocalRegisters?.length > 0 && <div className="opportunity-tags">{opportunity.vocalRegisters.map((register) => <span key={register}>{register}</span>)}</div>}
-                <div className="opportunity-meta"><span>{[opportunity.city, opportunity.country].filter(Boolean).join(", ") || "Ubicación a coordinar"}</span><span>{opportunity.deadline ? `Hasta ${new Date(opportunity.deadline).toLocaleDateString("es-AR")}` : "Sin fecha límite"}</span></div>
+                <div className="opportunity-meta"><span>{[opportunity.city, opportunity.country].filter(Boolean).join(", ") || "Ubicación a coordinar"}</span><span>{opportunity.deadline ? `Hasta ${formatDeadline(opportunity.deadline)}` : "Sin fecha límite"}</span></div>
                 {isInstitution ? (
                   <div className="opportunity-card-actions"><button type="button" onClick={() => viewApplications(opportunity)}>Ver postulaciones ({opportunity._count?.applications || 0})</button><button type="button" className="opportunity-secondary-button" onClick={() => editOpportunity(opportunity)}>Editar</button><button type="button" className="opportunity-secondary-button" onClick={() => closeOpportunity(opportunity)}>{opportunity.status === "OPEN" ? "Cerrar" : "Reabrir"}</button></div>
                 ) : application ? (
