@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { API_URL, conversationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import genericUser from "../assets/images/genericUser.png";
 
 function personFor(conversation, userId) {
@@ -30,6 +30,7 @@ function upsertMessage(current, message) {
 
 function MessagesPage() {
   const { token, user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedConversationId = searchParams.get("conversationId");
   const [conversations, setConversations] = useState([]);
@@ -343,7 +344,7 @@ function MessagesPage() {
               </header>
               {premiumPrompt && <div className="premium-chat-prompt" role="status">
                 <div><strong>Iniciá conversaciones con instituciones</strong><p>Con Premium podés escribir primero a instituciones y ampliar tus oportunidades profesionales.</p></div>
-                <button type="button" onClick={() => window.location.assign("/home/plan")}>Conocer Premium</button>
+                <button type="button" onClick={() => navigate("/home/plan")}>Conocer Premium</button>
               </div>}
               <div className="messages-thread" aria-live="polite">
                 {hasMore && (
