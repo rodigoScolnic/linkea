@@ -1224,7 +1224,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .messages-bubble small { display:block; margin-top:6px; color:#98a1b1; font-size:9px; text-align:right; }
 .messages-composer { display:flex; gap:9px; padding:13px; border-top:1px solid var(--linkea-line); background:#fff; }
 .messages-composer input { min-width:0; flex:1; padding:11px 13px; border:1px solid #e1e7f1; border-radius:10px; outline:none; font:inherit; font-size:12px; }
-.messages-composer input:focus { border-color:var(--linkea-burgundy); box-shadow:0 0 0 3px rgba(100,149,237,.1); }
+.messages-composer input:focus { border-color:var(--linkea-burgundy); box-shadow:0 0 0 3px rgba(128,0,32,.12); }
 .messages-composer button { padding:0 18px; border:0; border-radius:10px; background:var(--linkea-burgundy-dark); color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
 .messages-composer button:disabled { opacity:.55; cursor:not-allowed; }
 .messages-chat-placeholder { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:35px; color:var(--linkea-muted); text-align:center; }
