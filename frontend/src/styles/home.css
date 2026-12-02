@@ -3588,3 +3588,163 @@ body:has(.home-page) {
   .nav-links .nav-submenu a { padding: 10px 12px; white-space: normal; }
   .nav-logout-item { padding: 5px 12px 0; }
 }
+
+/* Cards de Mis likes y Likes recibidos: foto arriba, datos alineados debajo */
+.likes-history-section .likes-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+.likes-history-section .likes-tinder-card {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(190,145,157,.2);
+  border-radius: 17px;
+  background: #141112;
+  box-shadow: 0 10px 28px rgba(0,0,0,.24);
+}
+.likes-history-section .likes-tinder-profile-link {
+  position: relative;
+  inset: auto;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #141112;
+  color: #f4eff0;
+  text-align: left;
+  text-decoration: none;
+}
+.likes-history-section button.likes-tinder-profile-link {
+  cursor: pointer;
+  font: inherit;
+}
+.likes-history-section .likes-card-photo {
+  position: relative;
+  inset: auto;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 35%;
+  background: #21191c;
+}
+.likes-history-section .likes-card-shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(180deg, transparent 65%, rgba(0,0,0,.28) 100%);
+}
+.likes-history-section .likes-tinder-card .likes-history-card-content {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 17px 17px;
+  color: #ead8de;
+  background: #141112;
+}
+.likes-history-section .likes-card-tags {
+  min-height: 24px;
+  margin: 0 0 9px;
+  gap: 6px;
+}
+.likes-history-section .likes-card-tags span {
+  padding: 5px 9px;
+  border-color: rgba(190,75,108,.35);
+  background: rgba(128,0,32,.2);
+  color: #e5b7c4;
+  font-size: 10px;
+}
+.likes-history-section .likes-tinder-card .likes-history-card-content h3 {
+  width: 100%;
+  margin: 0;
+  color: #f4e9ec;
+  font-size: 17px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.likes-history-section .likes-card-username {
+  margin: 4px 0 0;
+  color: #b99aa4;
+}
+.likes-history-section .likes-card-bio {
+  display: -webkit-box;
+  min-height: 32px;
+  margin: 9px 0 0;
+  color: #cbb8be;
+  font-size: 11px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.likes-history-section .likes-tinder-card .likes-history-date {
+  display: block;
+  margin: auto 0 0;
+  padding-top: 13px;
+  color: #c18b9b;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.likes-history-section .likes-card-hint {
+  margin-top: 10px;
+  color: #d16b86;
+}
+.likes-history-section .likes-tinder-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(190,75,108,.5);
+  box-shadow: 0 16px 34px rgba(0,0,0,.34);
+}
+.likes-history-section .likes-tinder-card:hover .likes-card-photo {
+  transform: scale(1.025);
+}
+.likes-history-section .likes-tinder-profile-link:focus-visible {
+  outline: 3px solid #c45a76;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+@media (max-width: 700px) {
+  .likes-history-section .likes-history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .likes-history-section .likes-tinder-card .likes-history-card-content {
+    padding: 13px 12px 14px;
+  }
+}
+@media (max-width: 460px) {
+  .likes-history-section .likes-history-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .likes-history-section .likes-card-photo,
+  .likes-history-section .likes-card-shade {
+    aspect-ratio: 16 / 10;
+  }
+  .likes-history-section .likes-tinder-card .likes-history-card-content {
+    padding: 14px 15px 15px;
+  }
+}
+
