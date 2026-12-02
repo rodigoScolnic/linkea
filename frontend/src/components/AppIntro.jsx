@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import logoMark from "../assets/images/logo.png";
-import introVideo from "../assets/images/introLogo.webm";
+import introVideo from "../assets/images/Intro animada de Linkea.mp4";
 import "./AppIntro.css";
 
 function AppIntro() {
   const [visible, setVisible] = useState(true);
   const [videoEnded, setVideoEnded] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const videoRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const { loading } = useAuth();
 
@@ -19,7 +21,7 @@ function AppIntro() {
     }
 
     // Safety fallback in case the browser cannot autoplay or decode the video.
-    const timeout = window.setTimeout(() => setVideoEnded(true), 8000);
+    const timeout = window.setTimeout(() => setVideoEnded(true), 15000);
     return () => window.clearTimeout(timeout);
   }, [reduceMotion]);
 
@@ -30,6 +32,19 @@ function AppIntro() {
   const handleVideoError = () => {
     setVideoFailed(true);
     setVideoEnded(true);
+  };
+
+  const enableSound = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    try {
+      video.muted = false;
+      await video.play();
+      setSoundEnabled(true);
+    } catch {
+      video.muted = true;
+    }
   };
 
   return (
@@ -59,6 +74,7 @@ function AppIntro() {
               <img className="app-intro-fallback" src={logoMark} alt="Linkea" />
             ) : (
               <video
+                ref={videoRef}
                 className="app-intro-video"
                 src={introVideo}
                 autoPlay
@@ -71,6 +87,12 @@ function AppIntro() {
               />
             )}
           </div>
+
+          {!reduceMotion && !videoFailed && !soundEnabled && (
+            <button className="app-intro-sound" type="button" onClick={enableSound}>
+              Activar sonido
+            </button>
+          )}
         </motion.div>
       )}
     </AnimatePresence>
