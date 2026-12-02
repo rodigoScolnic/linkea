@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
-
 /* Linkea — identidad visual negro + bordó */
 :root {
   color-scheme: dark;
@@ -18,16 +16,16 @@
 html, body, #root {
   min-height: 100%;
   background: var(--linkea-bg);
-  font-family: "Manrope", sans-serif;
+  font-family: "Manrope", sans-serif !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
-body, button, input, select, textarea {
-  font-family: "Manrope", sans-serif;
+*, *::before, *::after {
+  font-family: "Manrope", sans-serif !important;
 }
 body { color: var(--linkea-text); }
-.home-page, .auth-page, .app-intro,
-.home-page *, .auth-page *, .app-intro * {
-  font-family: "Manrope", sans-serif;
-}
+button, input, select, textarea { font-family: inherit !important; }
+
 .home-page { min-height: 100vh; color: var(--linkea-text); background: var(--linkea-bg) !important; }
 .home-page > header {
   border-bottom: 1px solid var(--linkea-line) !important;
