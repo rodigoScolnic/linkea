@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/HomePage";
 import AppIntro from "./components/AppIntro";
+import "./styles/brand-theme.css";
 
 function App() {
   return (
