@@ -496,3 +496,45 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Selector de cuenta: integrar el registro al tema negro + bordó de Linkea. */
+.register-modal {
+  border-color: rgba(163, 38, 72, .42) !important;
+  background: linear-gradient(145deg, #171012 0%, #0d0a0b 58%, #090909 100%) !important;
+  color: #f4eff0 !important;
+  box-shadow: 0 28px 90px rgba(0,0,0,.62), 0 0 34px rgba(128,0,32,.14) !important;
+}
+.register-modal-description,
+.register-modal-footer {
+  color: #bbaab0 !important;
+}
+.account-type-options {
+  padding: 4px;
+  border: 1px solid rgba(190,145,157,.14);
+  border-radius: 16px;
+  background: #0b090a !important;
+}
+.account-type-option {
+  border-color: rgba(190,145,157,.22) !important;
+  background: linear-gradient(145deg,#1b1517,#100d0e) !important;
+  color: #eadde1 !important;
+}
+.account-type-option:hover {
+  border-color: rgba(163,38,72,.7) !important;
+  background: linear-gradient(145deg,#28131b,#171012) !important;
+}
+.account-type-option.active {
+  border-color: #a32648 !important;
+  background: linear-gradient(145deg,rgba(128,0,32,.38),#1a1013) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 0 0 1px rgba(163,38,72,.18), 0 8px 22px rgba(0,0,0,.24) !important;
+}
+.account-type-option small {
+  color: #bbaab0 !important;
+}
+.account-type-icon {
+  background: linear-gradient(145deg,rgba(128,0,32,.3),#211217) !important;
+  color: #e4a8b7 !important;
+  border: 1px solid rgba(163,38,72,.28);
+}
+
