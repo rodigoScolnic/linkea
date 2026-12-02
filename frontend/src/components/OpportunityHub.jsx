@@ -178,7 +178,7 @@ function OpportunityHub() {
     <section className="opportunities-section" id="oportunidades">
       <div className="opportunities-heading">
         <div>
-          <p className="discover-eyebrow">LINK​​EA · OPORTUNIDADES</p>
+          <p className="discover-eyebrow">OPORTUNIDADES</p>
           <h2>{isInstitution ? "Tus convocatorias" : "Audiciones y oportunidades"}</h2>
           <p>{isInstitution ? "Publicá búsquedas y gestioná las postulaciones recibidas." : "Encontrá nuevas convocatorias y presentá tu candidatura."}</p>
         </div>
