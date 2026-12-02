@@ -1,3 +1,4 @@
+/* Fondo negro puro para integrar visualmente el video de intro. */
 .app-intro {
   position: fixed;
   z-index: 10000;
@@ -6,32 +7,12 @@
   place-items: center;
   overflow: hidden;
   isolation: isolate;
-  background:
-    radial-gradient(circle at 50% 43%, rgba(229, 237, 255, .9), transparent 34%),
-    linear-gradient(145deg, #fbfcff 0%, #f3f6ff 52%, #edf2ff 100%);
-  color: #263858;
+  background: #000000;
+  color: #ffffff;
 }
 
 .app-intro-glow {
-  position: absolute;
-  z-index: -1;
-  width: min(48vw, 510px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(2px);
-  pointer-events: none;
-}
-
-.app-intro-glow-one {
-  top: -24%;
-  left: -13%;
-  background: radial-gradient(circle, rgba(154, 180, 244, .2), transparent 68%);
-}
-
-.app-intro-glow-two {
-  right: -15%;
-  bottom: -30%;
-  background: radial-gradient(circle, rgba(125, 153, 220, .17), transparent 68%);
+  display: none !important;
 }
 
 .app-intro-brand {
@@ -39,6 +20,7 @@
   place-items: center;
   width: 100%;
   min-height: 220px;
+  background: #000000;
 }
 
 .app-intro-video {
@@ -46,7 +28,7 @@
   width: min(82vw, 760px);
   max-height: min(68vh, 520px);
   object-fit: contain;
-  background: transparent;
+  background: #000000;
 }
 
 .app-intro-fallback {
@@ -54,17 +36,17 @@
   width: clamp(84px, 12vw, 112px);
   height: clamp(84px, 12vw, 112px);
   object-fit: contain;
-  filter: drop-shadow(0 9px 18px rgba(83, 117, 194, .15));
+  filter: none;
 }
 
 .app-intro-sound {
   position: absolute;
   bottom: max(7vh, 28px);
-  border: 1px solid rgba(91, 119, 183, .24);
+  border: 1px solid rgba(163, 38, 72, .48);
   border-radius: 999px;
   padding: 9px 16px;
-  background: rgba(255, 255, 255, .72);
-  color: #405780;
+  background: #090909;
+  color: #e4c5cd;
   font: 600 12px Manrope, sans-serif;
   letter-spacing: .02em;
   cursor: pointer;
@@ -72,8 +54,8 @@
 }
 
 .app-intro-sound:hover {
-  background: #fff;
-  border-color: rgba(91, 119, 183, .45);
+  background: #100b0d;
+  border-color: #a32648;
 }
 
 @media (max-width: 600px) {

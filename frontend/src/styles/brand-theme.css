@@ -299,3 +299,18 @@ body { color: var(--linkea-text); }
 .home-page .nav-links a[aria-current="page"] {
   color: #f0b7c6 !important;
 }
+
+/* Intro: negro absoluto para que el fondo coincida con el del video. */
+.app-intro,
+.app-intro-brand,
+.app-intro-video {
+  background: #000000 !important;
+}
+.app-intro {
+  background-image: none !important;
+}
+.app-intro-glow-one,
+.app-intro-glow-two {
+  display: none !important;
+  opacity: 0 !important;
+}
