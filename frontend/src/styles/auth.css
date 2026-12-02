@@ -471,3 +471,30 @@ body {
 #login-password::placeholder {
   text-align: left;
 }
+
+
+/* Icono para mostrar u ocultar contraseñas */
+.auth-password-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 5px !important;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  color: #d98da1 !important;
+  cursor: pointer;
+}
+.auth-password-toggle:hover { background: rgba(143,29,61,.18) !important; }
+.auth-password-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
