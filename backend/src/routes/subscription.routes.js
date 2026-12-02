@@ -71,6 +71,9 @@ router.post("/checkout", requireAuth, async (req, res, next) => {
     if (entitlements.isPremium) {
       return res.status(409).json({ error: "Tu cuenta ya tiene Premium activo." });
     }
+    if (user.accountType === "INSTITUTION") {
+      return res.status(409).json({ error: "Premium para instituciones estará disponible cuando estén listas sus herramientas avanzadas." });
+    }
 
     const price = getPremiumPrice();
     if (!price) {
