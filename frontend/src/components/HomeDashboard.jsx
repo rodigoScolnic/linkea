@@ -38,7 +38,7 @@ function HomeDashboard() {
     <section className="home-dashboard">
       <div className="home-dashboard-hero">
         <div className="home-dashboard-hero-copy">
-          <span className="home-dashboard-eyebrow">LINKEA · COMUNIDAD LÍRICA</span>
+          <span className="home-dashboard-eyebrow">COMUNIDAD LÍRICA</span>
           <h1>El mundo lírico, <em>en movimiento.</em></h1>
           <p>Descubrí artistas, instituciones y nuevas oportunidades para llevar tu carrera al próximo escenario.</p>
           <div className="home-dashboard-actions">
@@ -55,7 +55,7 @@ function HomeDashboard() {
 
       {error && <p className="home-dashboard-error" role="alert">{error}</p>}
       {loading ? (
-        <p className="home-dashboard-loading">Estamos preparando lo más destacado de Linkea...</p>
+        <p className="home-dashboard-loading">Estamos preparando lo más destacado...</p>
       ) : (
         <>
           <div className="home-dashboard-section-heading">
@@ -75,7 +75,7 @@ function HomeDashboard() {
                     <button type="button" className="home-dashboard-talent" key={talent.id} onClick={() => navigate(`/home/talento/${talent.id}`)}>
                       <span className="home-dashboard-rank">{String(index + 1).padStart(2, "0")}</span>
                       <img src={talent.profile?.photoUrl || genericUser} alt="" />
-                      <span className="home-dashboard-person-copy"><strong>{talent.profile?.displayName || talent.username}</strong><small>{[talent.profile?.vocalRegister, talent.profile?.city].filter(Boolean).join(" · ") || "Artista de Linkea"}</small></span>
+                      <span className="home-dashboard-person-copy"><strong>{talent.profile?.displayName || talent.username}</strong><small>{[talent.profile?.vocalRegister, talent.profile?.city].filter(Boolean).join(" · ") || "Artista"}</small></span>
                       <span className="home-dashboard-interest">{talent.weeklyInterest}<small>interés</small></span>
                     </button>
                   ))}
@@ -119,7 +119,7 @@ function HomeDashboard() {
             </section>
 
             <section className="home-dashboard-panel home-dashboard-opportunities">
-              <div className="home-dashboard-panel-heading"><div><span className="home-dashboard-kicker">OPORTUNIDADES</span><h3>Recién publicadas</h3><p>{overview?.activeOpportunitiesCount || 0} convocatorias abiertas en Linkea.</p></div><button type="button" onClick={() => navigate("/home/oportunidades")}>Ver todas <span>→</span></button></div>
+              <div className="home-dashboard-panel-heading"><div><span className="home-dashboard-kicker">OPORTUNIDADES</span><h3>Recién publicadas</h3><p>{overview?.activeOpportunitiesCount || 0} convocatorias abiertas.</p></div><button type="button" onClick={() => navigate("/home/oportunidades")}>Ver todas <span>→</span></button></div>
               {overview?.latestOpportunities?.length ? (
                 <div className="home-dashboard-opportunity-list">
                   {overview.latestOpportunities.map((opportunity) => (
