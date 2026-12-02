@@ -29,8 +29,8 @@ const Hero = ({ user }) => {
   if (!user) return (
     <section className="hero" id="mi-perfil"><article className="profile-preview guest-preview">
       <img className="profile-avatar" src={gUser} alt="Perfil de visitante" />
-      <div className="profile-content"><p className="profile-eyebrow">Modo visitante</p><h1>¡Bienvenido a Linkea!</h1>
-        <p className="profile-bio">Estás explorando Linkea como visitante. Creá una cuenta o iniciá sesión para completar tu perfil y empezar a conectar.</p>
+      <div className="profile-content"><p className="profile-eyebrow">Modo visitante</p><h1>¡Bienvenido!</h1>
+        <p className="profile-bio">Estás explorando como visitante. Creá una cuenta o iniciá sesión para completar tu perfil y empezar a conectar.</p>
       </div>
     </article></section>
   );
@@ -94,7 +94,7 @@ const Hero = ({ user }) => {
       <article className="profile-preview profile-preview-expanded">
         <div className="profile-content">
           <p className="profile-eyebrow">Mi perfil</p><h1>{displayName}</h1><p className="profile-username">@{user.username}</p>
-          {isTalent && <div className={`premium-plan-chip ${isPremium ? "is-premium" : ""}`}>{isPremium ? "✦ Linkea Premium" : "Plan gratuito"}</div>}
+          {isTalent && <div className={`premium-plan-chip ${isPremium ? "is-premium" : ""}`}>{isPremium ? "✦ Premium" : "Plan gratuito"}</div>}
           {isTalent && limits && <section className="premium-usage-card" aria-label="Uso de tu plan">
             <div className="premium-usage-heading"><strong>Tu plan</strong><button type="button" onClick={() => navigate("/home/plan")}>Administrar plan <span aria-hidden="true">→</span></button></div>
             <div className="premium-usage-stats">
