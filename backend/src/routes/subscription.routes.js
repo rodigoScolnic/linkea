@@ -144,16 +144,17 @@ router.post("/cancel", requireAuth, async (req, res, next) => {
       `/preapproval/${encodeURIComponent(subscription.providerSubscriptionId)}`,
       { method: "PUT", body: { status: "canceled" } }
     );
-    const endDate = subscription.currentPeriodEnd && subscription.currentPeriodEnd > new Date()
-      ? subscription.currentPeriodEnd
-      : (remote.next_payment_date ? new Date(remote.next_payment_date) : subscription.currentPeriodEnd);
+    const hasPaidPeriod = Boolean(
+      subscription.currentPeriodEnd
+      && subscription.currentPeriodEnd > new Date()
+      && (subscription.status === "ACTIVE" || (subscription.status === "CANCELED" && subscription.cancelAtPeriodEnd))
+    );
 
     const updated = await prisma.subscription.update({
       where: { userId: req.user.id },
       data: {
         status: "CANCELED",
-        cancelAtPeriodEnd: Boolean(endDate && endDate > new Date()),
-        ...(endDate ? { currentPeriodEnd: endDate } : {})
+        cancelAtPeriodEnd: hasPaidPeriod
       }
     });
 
