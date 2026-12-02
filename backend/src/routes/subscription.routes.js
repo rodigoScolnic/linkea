@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { buildEntitlements } from "../services/entitlements.js";
-import { getFrontendBaseUrl, getPremiumPrice, mercadoPagoRequest } from "../services/mercadopago.service.js";
+import { getApiPublicUrl, getFrontendBaseUrl, getPremiumPrice, mercadoPagoRequest } from "../services/mercadopago.service.js";
 
 const router = Router();
 
@@ -79,11 +79,12 @@ router.post("/checkout", requireAuth, async (req, res, next) => {
     if (!price) {
       return res.status(503).json({ error: "El precio de Premium todavía no está configurado." });
     }
-    if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
-      return res.status(503).json({ error: "La pasarela de pagos todavía no está configurada." });
+    if (!process.env.MERCADOPAGO_ACCESS_TOKEN || !process.env.MERCADOPAGO_WEBHOOK_SECRET || !getApiPublicUrl()) {
+      return res.status(503).json({ error: "Falta configurar Mercado Pago, la URL pública de la API o la clave del webhook." });
     }
 
     const frontendUrl = getFrontendBaseUrl();
+    const apiUrl = getApiPublicUrl();
     const planName = user.accountType === "TALENT" ? "Talento Premium" : "Institución Premium";
     const checkout = await mercadoPagoRequest("/preapproval", {
       method: "POST",
@@ -97,7 +98,8 @@ router.post("/checkout", requireAuth, async (req, res, next) => {
           transaction_amount: price,
           currency_id: "ARS"
         },
-        back_url: `${frontendUrl}/home?payment=return`
+        back_url: `${frontendUrl}/home?payment=return`,
+        notification_url: `${apiUrl}/api/webhooks/mercadopago`
       }
     });
 
