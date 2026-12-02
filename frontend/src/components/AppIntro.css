@@ -1,4 +1,3 @@
-/* Fondo negro puro para integrar visualmente el video de intro. */
 .app-intro {
   position: fixed;
   z-index: 10000;
@@ -11,23 +10,11 @@
   color: #ffffff;
 }
 
-.app-intro-glow {
-  display: none !important;
-}
-
 .app-intro-brand {
   display: grid;
   place-items: center;
   width: 100%;
   min-height: 220px;
-  background: #000000;
-}
-
-.app-intro-video {
-  display: block;
-  width: min(82vw, 760px);
-  max-height: min(68vh, 520px);
-  object-fit: contain;
   background: #000000;
 }
 
@@ -37,32 +24,6 @@
   height: clamp(84px, 12vw, 112px);
   object-fit: contain;
   filter: none;
-}
-
-.app-intro-sound {
-  position: absolute;
-  bottom: max(7vh, 28px);
-  border: 1px solid rgba(163, 38, 72, .48);
-  border-radius: 999px;
-  padding: 9px 16px;
-  background: #090909;
-  color: #e4c5cd;
-  font: 600 12px Manrope, sans-serif;
-  letter-spacing: .02em;
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-}
-
-.app-intro-sound:hover {
-  background: #100b0d;
-  border-color: #a32648;
-}
-
-@media (max-width: 600px) {
-  .app-intro-video {
-    width: 94vw;
-    max-height: 58vh;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
