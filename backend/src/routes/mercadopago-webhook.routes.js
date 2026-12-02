@@ -53,14 +53,18 @@ async function syncPreapproval(preapprovalId) {
   if (!user) return;
 
   const plan = user.accountType === "TALENT" ? "TALENT_PREMIUM" : "INSTITUTION_PREMIUM";
-  const periodEnd = periodEndFrom(preapproval);
+  const existing = await prisma.subscription.findUnique({ where: { userId } });
+  // Ignore late notifications belonging to an older checkout for this account.
+  if (existing?.providerSubscriptionId && existing.providerSubscriptionId !== preapproval.id) return;
+
   const status = preapproval.status === "authorized"
     ? "ACTIVE"
     : preapproval.status === "cancelled" || preapproval.status === "canceled"
       ? "CANCELED"
-      : preapproval.status === "paused"
-        ? "PAST_DUE"
-        : "TRIALING";
+      : "PAST_DUE";
+  const periodEnd = (status === "CANCELED" && existing?.currentPeriodEnd)
+    || (preapproval.next_payment_date ? new Date(preapproval.next_payment_date) : null)
+    || periodEndFrom(preapproval);
 
   await prisma.subscription.upsert({
     where: { userId },
