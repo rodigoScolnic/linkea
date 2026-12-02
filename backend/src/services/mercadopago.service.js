@@ -11,6 +11,10 @@ export function getFrontendBaseUrl() {
   return configured;
 }
 
+export function getApiPublicUrl() {
+  return (process.env.API_PUBLIC_URL || "").trim().replace(/\/$/, "");
+}
+
 export async function mercadoPagoRequest(path, { method = "GET", body } = {}) {
   const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!accessToken) {
