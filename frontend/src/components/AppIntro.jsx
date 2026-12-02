@@ -13,7 +13,7 @@ function AppIntro() {
   useEffect(() => {
     const timeout = window.setTimeout(
       () => setIntroFinished(true),
-      reduceMotion ? 250 : 1800
+      reduceMotion ? 250 : 3200
     );
     return () => window.clearTimeout(timeout);
   }, [reduceMotion]);
@@ -34,14 +34,8 @@ function AppIntro() {
           transition={{ duration: reduceMotion ? 0.18 : 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="app-intro-brand">
-            <motion.img
-              className="app-intro-fallback"
-              src={logoMark}
-              alt="Linkea"
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.88 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            />
+            <img className="app-intro-mark" src={logoMark} alt="" />
+            <span className="app-intro-wordmark" aria-label="Linkea">LINKEA</span>
           </div>
         </motion.div>
       )}
