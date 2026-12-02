@@ -67,7 +67,7 @@ function ProfessionalHub() {
         <button type="button" className="professional-refresh-button" onClick={loadInvitations} disabled={loading}>Actualizar</button>
       </div>
 
-      {!isInstitution && !subscription?.isPremium && <div className="professional-premium-invite"><div><strong>¿Querés contactar instituciones por tu cuenta?</strong><p>Con Linkea Premium podés iniciar conversaciones con compañías e instituciones, sin esperar una invitación.</p></div><button type="button" onClick={() => navigate("/home/plan")}>Conocer Premium</button></div>}
+      {!isInstitution && !subscription?.isPremium && <div className="professional-premium-invite"><div><strong>¿Querés contactar instituciones por tu cuenta?</strong><p>Con Premium podés iniciar conversaciones con compañías e instituciones, sin esperar una invitación.</p></div><button type="button" onClick={() => navigate("/home/plan")}>Conocer Premium</button></div>}
       {notice && <p className="professional-notice" role="status">{notice}</p>}
       {error && <p className="discover-status discover-error" role="alert">{error}</p>}
 
