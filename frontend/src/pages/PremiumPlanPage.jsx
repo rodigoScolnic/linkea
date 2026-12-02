@@ -15,17 +15,17 @@ function PremiumPlanPage() {
       <button type="button" className="premium-back-link" onClick={() => navigate("/home/perfil")}>← Volver a mi perfil</button>
       <p className="discover-eyebrow">TU CUENTA · PLAN</p>
       <h1>Administrar mi plan</h1>
-      <p className="discover-subtitle">Gestioná tu acceso a las herramientas de Linkea.</p>
+      <p className="discover-subtitle">Gestioná tu plan y el acceso a sus herramientas.</p>
       <article className="premium-management-card">
         <div className="premium-management-top">
           <div><span className={isPremium ? "premium-plan-chip is-premium" : "premium-plan-chip"}>{isPremium ? "✦ Premium activo" : "Plan gratuito"}</span>
-            <h2>{isPremium ? (isTalent ? "Talento Premium" : "Institución Premium") : "Linkea Free"}</h2>
+            <h2>{isPremium ? (isTalent ? "Talento Premium" : "Institución Premium") : "Plan gratuito"}</h2>
           </div>
           {isPremium && <span className="premium-management-sparkle">✦</span>}
         </div>
         <p>{isPremium
           ? "Tenés habilitados los beneficios Premium de tu tipo de cuenta."
-          : "Estás usando Linkea con las funciones y límites del plan gratuito."}</p>
+          : "Estás usando el plan gratuito con sus funciones y límites."}</p>
         {endDate && <p className="premium-period-label">Período vigente hasta el {endDate}{subscription?.cancelAtPeriodEnd ? " · Cancelación al finalizar el período" : ""}</p>}
         {isTalent ? <div className="premium-benefits-grid">
           <span>♥ {isPremium ? "20" : "5"} Me gusta por día</span>
