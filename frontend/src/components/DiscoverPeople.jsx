@@ -23,6 +23,7 @@ function DiscoverPeople() {
   const [notice, setNotice] = useState("");
   const [likingIds, setLikingIds] = useState([]);
   const [filters, setFilters] = useState(initialFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -106,6 +107,7 @@ function DiscoverPeople() {
     setError("");
     setOffset(0);
     setAppliedFilters({ ...filters });
+    setFiltersOpen(false);
   }
 
   function clearFilters() {
@@ -202,59 +204,85 @@ function DiscoverPeople() {
         </button>
       </div>
 
-      {!isGuest && category === "INSTITUTION" && (
-        <form className="discover-filters" onSubmit={applyFilters}>
-          <div className="discover-filters-heading">
-            <h3>Filtrar instituciones</h3>
-            <span>Encontrá organizaciones por ubicación</span>
+      {!isGuest && (
+        <>
+          <div className="discover-filter-toolbar">
+            <button
+              type="button"
+              className={`discover-filter-toggle ${filtersOpen ? "is-open" : ""}`}
+              onClick={() => setFiltersOpen(true)}
+              aria-expanded={filtersOpen}
+              aria-controls="discover-filter-drawer"
+            >
+              <span aria-hidden="true">☷</span>
+              Filtrar
+              {(Object.values(appliedFilters).some(Boolean)) && <span className="discover-filter-active-dot" aria-label="Filtros activos" />}
+            </button>
           </div>
-          <div className="discover-filter-fields discover-institution-filter-fields">
-            <label>
-              Ciudad o localidad
-              <input name="city" type="text" maxLength="80" placeholder="Ej. Buenos Aires" value={filters.city} onChange={updateFilter} />
-            </label>
-          </div>
-          <div className="discover-filter-actions">
-            <button type="submit" className="discover-filter-apply">Aplicar filtros</button>
-            <button type="button" className="discover-filter-clear" onClick={clearFilters}>Limpiar</button>
-          </div>
-        </form>
+          {filtersOpen && (
+            <div className="discover-filter-overlay" onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setFiltersOpen(false);
+            }}>
+              <aside
+                className="discover-filter-drawer"
+                id="discover-filter-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="discover-filter-title"
+              >
+                <div className="discover-filter-drawer-header">
+                  <div>
+                    <p className="discover-eyebrow">PERSONALIZÁ TU BÚSQUEDA</p>
+                    <h3 id="discover-filter-title">Filtros</h3>
+                  </div>
+                  <button type="button" className="discover-filter-drawer-close" onClick={() => setFiltersOpen(false)} aria-label="Cerrar filtros">×</button>
+                </div>
+                <form className="discover-filters" onSubmit={applyFilters}>
+                  <div className="discover-filters-heading">
+                    <h3>{category === "TALENT" ? "Filtrar talentos" : "Filtrar instituciones"}</h3>
+                    <span>{category === "TALENT" ? "Combiná criterios para encontrar el perfil que buscás" : "Encontrá organizaciones por ubicación"}</span>
+                  </div>
+                  {category === "TALENT" ? (
+                    <div className="discover-filter-fields">
+                      <label>
+                        Registro vocal
+                        <select name="vocalRegister" value={filters.vocalRegister} onChange={updateFilter}>
+                          <option value="">Todos los registros</option>
+                          {VOCAL_REGISTERS.map((register) => <option key={register} value={register}>{register}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Edad mínima
+                        <input name="minAge" type="number" min="18" max="100" placeholder="Desde" value={filters.minAge} onChange={updateFilter} />
+                      </label>
+                      <label>
+                        Edad máxima
+                        <input name="maxAge" type="number" min="18" max="100" placeholder="Hasta" value={filters.maxAge} onChange={updateFilter} />
+                      </label>
+                      <label>
+                        Ciudad o localidad
+                        <input name="city" type="text" maxLength="80" placeholder="Ej. San Martín" value={filters.city} onChange={updateFilter} />
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="discover-filter-fields discover-institution-filter-fields">
+                      <label>
+                        Ciudad o localidad
+                        <input name="city" type="text" maxLength="80" placeholder="Ej. Buenos Aires" value={filters.city} onChange={updateFilter} />
+                      </label>
+                    </div>
+                  )}
+                  <div className="discover-filter-actions">
+                    <button type="submit" className="discover-filter-apply">Aplicar filtros</button>
+                    <button type="button" className="discover-filter-clear" onClick={clearFilters}>Limpiar</button>
+                  </div>
+                </form>
+              </aside>
+            </div>
+          )}
+        </>
       )}
-
-      {!isGuest && category === "TALENT" && (
-        <form className="discover-filters" onSubmit={applyFilters}>
-          <div className="discover-filters-heading">
-            <h3>Filtrar talentos</h3>
-            <span>Combiná criterios para encontrar el perfil que buscás</span>
-          </div>
-          <div className="discover-filter-fields">
-            <label>
-              Registro vocal
-              <select name="vocalRegister" value={filters.vocalRegister} onChange={updateFilter}>
-                <option value="">Todos los registros</option>
-                {VOCAL_REGISTERS.map((register) => <option key={register} value={register}>{register}</option>)}
-              </select>
-            </label>
-            <label>
-              Edad mínima
-              <input name="minAge" type="number" min="18" max="100" placeholder="Desde" value={filters.minAge} onChange={updateFilter} />
-            </label>
-            <label>
-              Edad máxima
-              <input name="maxAge" type="number" min="18" max="100" placeholder="Hasta" value={filters.maxAge} onChange={updateFilter} />
-            </label>
-            <label>
-              Ciudad o localidad
-              <input name="city" type="text" maxLength="80" placeholder="Ej. San Martín" value={filters.city} onChange={updateFilter} />
-            </label>
-          </div>
-          <div className="discover-filter-actions">
-            <button type="submit" className="discover-filter-apply">Aplicar filtros</button>
-            <button type="button" className="discover-filter-clear" onClick={clearFilters}>Limpiar</button>
-          </div>
-        </form>
-      )}
-
+      
       {notice && <p className="discover-like-notice" role="status">{notice}</p>}
       {likeError && !selectedPerson && <p className="discover-status discover-error" role="alert">{likeError}</p>}
 
