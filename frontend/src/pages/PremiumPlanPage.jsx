@@ -40,8 +40,8 @@ function PremiumPlanPage() {
           {isPremium && <span className="premium-management-sparkle">✦</span>}
         </div>
         <p>{isPremium
-          ? (isTalent ? "Tenés habilitados los beneficios Premium para tu perfil de talento." : "Tu cuenta tiene el plan Premium. Las herramientas avanzadas para instituciones todavía están en preparación.")
-          : "Estás usando el plan gratuito con sus funciones y límites."}</p>
+          ? (isTalent ? "Los beneficios Premium de tu perfil de talento están activos. La gestión de pagos y cancelaciones todavía no está disponible desde Linkea." : "Tu cuenta tiene el plan Premium. Las herramientas avanzadas para instituciones todavía están en preparación y la gestión de pagos aún no está disponible desde Linkea.")
+          : "Estás usando el plan gratuito. La contratación de Premium y los pagos todavía no están habilitados desde Linkea."}</p>
         {endDate && <p className="premium-period-label">Período vigente hasta el {endDate}{subscription?.cancelAtPeriodEnd ? " · Cancelación al finalizar el período" : ""}</p>}
         {isTalent ? <div className="premium-benefits-grid">
           <div className="premium-benefit-item"><BenefitIcon name="heart" /><span>{isPremium ? "20" : "5"} Me gusta por día</span></div>
@@ -58,8 +58,8 @@ function PremiumPlanPage() {
         </div>}
         <div className="premium-management-actions">
           {isPremium
-            ? <p className="premium-payment-note">La administración de pagos y cancelaciones estará disponible cuando integremos la pasarela de suscripción.</p>
-            : <><button type="button" className="opportunity-primary-button" disabled>Próximamente: activar Premium</button><p className="premium-payment-note">La suscripción y los pagos todavía no están habilitados. Por ahora podés seguir usando el plan gratuito.</p></>}
+            ? <p className="premium-payment-note">Podés usar los beneficios que figuran como activos, pero todavía no es posible administrar pagos ni cancelaciones desde la app.</p>
+            : <><button type="button" className="opportunity-primary-button" disabled>Próximamente: activar Premium</button><p className="premium-payment-note">Por ahora no es posible contratar Premium desde la app. Podés seguir usando todas las funciones disponibles del plan gratuito.</p></>}
         </div>
       </article>
     </section>
