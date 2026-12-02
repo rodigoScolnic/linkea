@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
-import { API_URL, conversationsApi, notificationsApi, profileApi } from "../services/api";
+import { API_URL, conversationsApi, notificationsApi, profileApi, institutionProfileApi } from "../services/api";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
 import gUser from "../assets/images/genericUser.png";
@@ -39,17 +39,18 @@ function Navbar() {
     event.target.value = "";
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setPhotoError("Elegí una imagen JPG, PNG o WEBP.");
+      setPhotoError(isInstitution ? "Elegí un logo JPG, PNG o WEBP." : "Elegí una imagen JPG, PNG o WEBP.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setPhotoError("La foto no puede superar los 5 MB.");
+      setPhotoError(isInstitution ? "El logo no puede superar los 5 MB." : "La foto no puede superar los 5 MB.");
       return;
     }
     setPhotoError("");
     setUploadingPhoto(true);
     try {
-      await profileApi.uploadPhoto(token, file);
+      if (isInstitution) await institutionProfileApi.uploadLogo(token, file);
+      else await profileApi.uploadPhoto(token, file);
       await refreshUser();
     } catch (error) {
       setPhotoError(error.message || "No se pudo actualizar la foto.");
@@ -166,17 +167,17 @@ function Navbar() {
         {user && !isGuest ? (
           <>
             <div className="navbar-account-summary">
-              <button className="navbar-profile-avatar" type="button" onClick={() => photoInputRef.current?.click()} disabled={uploadingPhoto} aria-label="Cambiar foto de perfil" title={uploadingPhoto ? "Subiendo foto..." : "Cambiar foto de perfil"}>
-                <img src={user.profile?.photoUrl || gUser} alt="Tu foto de perfil" />
+              <button className="navbar-profile-avatar" type="button" onClick={() => photoInputRef.current?.click()} disabled={uploadingPhoto} aria-label={isInstitution ? "Cambiar logo institucional" : "Cambiar foto de perfil"} title={uploadingPhoto ? "Subiendo..." : isInstitution ? "Cambiar logo institucional" : "Cambiar foto de perfil"}>
+                <img src={(isInstitution ? user.institutionProfile?.logoUrl : user.profile?.photoUrl) || gUser} alt={isInstitution ? "Logo de tu institución" : "Tu foto de perfil"} />
                 <span aria-hidden="true">{uploadingPhoto ? "…" : "＋"}</span>
               </button>
               {subscription && (
                 <span className={`navbar-plan-badge premium-plan-chip ${subscription.isPremium ? "is-premium" : "is-free"}`}>
-                  {subscription.isPremium ? "✦ PREMIUM" : "FREE"}
+                  {subscription.isPremium ? "✦ PREMIUM" : "GRATUITO"}
                 </span>
               )}
             </div>
-            <input ref={photoInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} aria-label="Seleccionar nueva foto de perfil" />
+            <input ref={photoInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} aria-label={isInstitution ? "Seleccionar nuevo logo institucional" : "Seleccionar nueva foto de perfil"} />
             {photoError && <span className="navbar-photo-error" role="alert">{photoError}</span>}
           </>
         ) : (
