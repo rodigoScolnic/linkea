@@ -265,3 +265,37 @@ body { color: var(--linkea-text); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* Tipografía bordó en toda la experiencia, como pidió la nueva dirección visual */
+.home-page, .auth-page, .app-intro {
+  color: #d16b86 !important;
+}
+.home-page :is(h1,h2,h3,h4,h5,h6,strong,label,legend,th),
+.home-page :is(p,span,small,a,li,dt,dd),
+.auth-page :is(h1,h2,h3,h4,h5,h6,p,label,span,small,a,strong),
+.app-intro :is(p,span,strong) {
+  color: #c45a76;
+}
+.home-page :is(input,select,textarea),
+.auth-page :is(input,select,textarea) {
+  color: #d16b86 !important;
+  caret-color: #d16b86;
+}
+.home-page button, .auth-page button, .app-intro button {
+  color: #e19aad;
+}
+.home-page .home-dashboard-primary,
+.home-page .discover-view-button,
+.home-page .discover-filter-apply,
+.home-page .profile-edit-button,
+.home-page .profile-edit-actions button,
+.home-page .opportunity-primary-button,
+.auth-page .auth-form form button,
+.auth-page .register-modal-form > button {
+  color: #f5dce3 !important;
+}
+.home-page .nav-links a:hover,
+.home-page .nav-links a.active,
+.home-page .nav-links a[aria-current="page"] {
+  color: #f0b7c6 !important;
+}
