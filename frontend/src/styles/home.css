@@ -3589,3 +3589,22 @@ body:has(.home-page) {
   .nav-links .nav-submenu a { padding: 10px 12px; white-space: normal; }
   .nav-logout-item { padding: 5px 12px 0; }
 }
+
+
+/* Espaciado explícito entre tarjetas de likes (Mis likes y Likes recibidos) */
+.likes-history-section > .likes-history-grid {
+  column-gap: 38px !important;
+  row-gap: 38px !important;
+}
+@media (max-width: 768px) {
+  .likes-history-section > .likes-history-grid {
+    column-gap: 26px !important;
+    row-gap: 28px !important;
+  }
+}
+@media (max-width: 480px) {
+  .likes-history-section > .likes-history-grid {
+    column-gap: 0 !important;
+    row-gap: 22px !important;
+  }
+}
