@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
   async function refreshSubscription() {
     if (!token) return null;
     const response = await subscriptionApi.me(token);
-    setSubscription({ ...response.subscription, usage: response.usage });
+    setSubscription({ ...response.subscription, usage: response.usage, monthlyPrice: response.monthlyPrice });
     return { ...response.subscription, usage: response.usage, monthlyPrice: response.monthlyPrice };
   }
 
