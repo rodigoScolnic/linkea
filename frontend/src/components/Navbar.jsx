@@ -171,7 +171,7 @@ function Navbar() {
                 <span aria-hidden="true">{uploadingPhoto ? "…" : "＋"}</span>
               </button>
               {subscription && (
-                <span className={`navbar-plan-badge ${subscription.isPremium ? "is-premium" : "is-free"}`}>
+                <span className={`navbar-plan-badge premium-plan-chip ${subscription.isPremium ? "is-premium" : "is-free"}`}>
                   {subscription.isPremium ? "✦ PREMIUM" : "FREE"}
                 </span>
               )}
