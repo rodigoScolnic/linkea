@@ -37,7 +37,7 @@ function periodEndFrom(preapproval) {
 
   const start = preapproval.date_created ? new Date(preapproval.date_created) : new Date();
   const end = new Date(start);
-  end.setMonth(end.getMonth() + 1);
+  end.setDate(end.getDate() + 30);
   return end;
 }
 
@@ -114,11 +114,6 @@ router.post("/", async (req, res) => {
       if (payment.preapproval_id) {
         if (payment.status === "approved" || payment.status === "processed") {
           await syncPreapproval(payment.preapproval_id);
-        } else if (["rejected", "cancelled", "canceled"].includes(payment.status)) {
-          await prisma.subscription.updateMany({
-            where: { provider: "MERCADO_PAGO", providerSubscriptionId: payment.preapproval_id, status: "ACTIVE" },
-            data: { status: "PAST_DUE" }
-          });
         }
       }
     }
