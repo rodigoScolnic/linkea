@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import logoMark from "../assets/images/logo.png";
+import introVideo from "../assets/images/introLogo.webm";
 import "./AppIntro.css";
 
 function AppIntro() {
@@ -59,7 +60,7 @@ function AppIntro() {
             ) : (
               <video
                 className="app-intro-video"
-                src="/intro-linkea.webm"
+                src={introVideo}
                 autoPlay
                 muted
                 playsInline
