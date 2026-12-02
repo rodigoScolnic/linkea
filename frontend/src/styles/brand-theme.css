@@ -920,3 +920,20 @@ button, input, select, textarea { font-family: inherit !important; }
   border-color: rgba(190,145,157,.24) !important;
   color: #cbb8bf !important;
 }
+
+/* Tipografía explícita para la navegación: evita herencias de estilos antiguos. */
+.home-page .navbar,
+.home-page .navbar *,
+.home-page .nav-links,
+.home-page .nav-links *,
+.home-page .nav-group-trigger,
+.home-page .nav-submenu,
+.home-page .nav-submenu *,
+.home-page .nav-logout-button,
+.home-page .hamburger {
+  font-family: "Manrope", sans-serif !important;
+  font-style: normal;
+}
+.home-page .navbar :is(a, button, span, li) {
+  font-family: "Manrope", sans-serif !important;
+}
