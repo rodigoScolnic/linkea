@@ -937,3 +937,57 @@ button, input, select, textarea { font-family: inherit !important; }
 .home-page .navbar :is(a, button, span, li) {
   font-family: "Manrope", sans-serif !important;
 }
+
+/* Descubrir: selector Talentos / Instituciones integrado al tema oscuro. */
+.home-page .discover-category-switch {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  border: 1px solid rgba(163,38,72,.32) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg,#171012,#0d0a0b) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 8px 22px rgba(0,0,0,.22) !important;
+}
+.home-page .discover-category-switch > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 0 19px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #c5b3ba !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+  transition: background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease !important;
+}
+.home-page .discover-category-switch > button > span {
+  color: #d5a5b2 !important;
+  font-size: 17px !important;
+}
+.home-page .discover-category-switch > button:hover {
+  border-color: rgba(163,38,72,.3) !important;
+  background: rgba(128,0,32,.15) !important;
+  color: #f4e9ec !important;
+}
+.home-page .discover-category-switch > button.is-active,
+.home-page .discover-category-switch > button[aria-selected="true"] {
+  border-color: rgba(190,75,105,.48) !important;
+  background: linear-gradient(135deg,#762039,#42111f) !important;
+  color: #fff1f4 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 5px 15px rgba(90,0,25,.22) !important;
+}
+.home-page .discover-category-switch > button.is-active > span,
+.home-page .discover-category-switch > button[aria-selected="true"] > span {
+  color: #f1d58f !important;
+}
+@media (max-width: 480px) {
+  .home-page .discover-category-switch { width: 100%; }
+  .home-page .discover-category-switch > button { flex: 1; padding-inline: 10px !important; }
+}
+
