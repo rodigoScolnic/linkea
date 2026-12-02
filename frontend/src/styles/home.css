@@ -3824,3 +3824,10 @@ body:has(.home-page) {
   color: #e8c56f !important;
   text-shadow: 0 0 12px rgba(232, 197, 111, .2);
 }
+
+/* Eyebrows dorados en toda la app: prevalecen sobre los colores del tema */
+.home-page :is([class*="eyebrow"], [class*="kicker"]),
+.home-page .discover-filter-drawer-header .discover-eyebrow {
+  color: #e8c56f !important;
+  text-shadow: 0 0 12px rgba(232, 197, 111, .2) !important;
+}
