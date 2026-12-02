@@ -50,6 +50,26 @@ function PremiumPlanPage() {
     }
   }
 
+  async function refreshPaymentStatus() {
+    setBusy(true);
+    setFeedback("");
+    try {
+      const updated = await refreshSubscription();
+      if (updated?.isPremium) {
+        setFeedback("¡Pago confirmado! Premium ya está activo en tu cuenta.");
+        setFeedbackType("success");
+      } else {
+        setFeedback("Todavía estamos esperando la confirmación de Mercado Pago. Probá nuevamente en unos instantes.");
+        setFeedbackType("info");
+      }
+    } catch (error) {
+      setFeedback(error.message || "No se pudo actualizar el estado del pago.");
+      setFeedbackType("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function cancelSubscription() {
     if (!window.confirm("¿Querés cancelar la renovación de Premium? Vas a conservar el acceso hasta el final del período ya abonado, si corresponde.")) return;
     setBusy(true);
@@ -110,6 +130,7 @@ function PremiumPlanPage() {
             <p className="premium-payment-note">El pago se procesa de forma segura en Mercado Pago. Podés cancelar la renovación cuando quieras.</p>
           </>}
           {!isPremium && isInstitution && <p className="premium-payment-note">La contratación para instituciones se habilitará cuando estén disponibles sus herramientas Premium.</p>}
+          {!isPremium && isMercadoPago && <button type="button" className="opportunity-secondary-button" onClick={refreshPaymentStatus} disabled={busy}>{busy ? "Consultando…" : "Ya pagué · Actualizar estado"}</button>}
           {isPremium && isMercadoPago && !subscription?.cancelAtPeriodEnd && <>
             <button type="button" className="opportunity-secondary-button" onClick={cancelSubscription} disabled={busy}>
               {busy ? "Procesando…" : "Cancelar renovación"}
