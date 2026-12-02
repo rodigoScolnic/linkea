@@ -342,7 +342,7 @@ function MessagesPage() {
                 <div className="messages-chat-person"><strong>{personName(selectedPerson)}</strong><small><span className={selectedPersonOnline ? "messages-presence-dot is-online" : "messages-presence-dot"} />{selectedPersonOnline ? "En línea" : "Desconectado"}{selectedConversation.invitation ? " · Contacto profesional" : " · Match"}</small></div>
               </header>
               {premiumPrompt && <div className="premium-chat-prompt" role="status">
-                <div><strong>Iniciá conversaciones con instituciones</strong><p>Con Linkea Premium podés escribir primero a instituciones y ampliar tus oportunidades profesionales.</p></div>
+                <div><strong>Iniciá conversaciones con instituciones</strong><p>Con Premium podés escribir primero a instituciones y ampliar tus oportunidades profesionales.</p></div>
                 <button type="button" onClick={() => window.location.assign("/home/plan")}>Conocer Premium</button>
               </div>}
               <div className="messages-thread" aria-live="polite">
