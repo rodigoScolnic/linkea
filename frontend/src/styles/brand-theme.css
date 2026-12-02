@@ -862,3 +862,50 @@ body { color: var(--linkea-text); }
     padding: 10px 12px !important;
   }
 }
+
+
+/* Jerarquía tipográfica común: títulos claros, lectura neutra y acentos bordó/dorados. */
+.home-page :is(h1,h2,h3,h4,h5,h6),
+.auth-page :is(h1,h2,h3,h4,h5,h6) {
+  color: #f1e5e8 !important;
+}
+.home-page :is(p,li,dd,dt),
+.auth-page :is(p,small) {
+  color: #bbaab0;
+}
+.home-page :is(label,legend,th),
+.auth-page :is(label,legend) {
+  color: #eadde1 !important;
+}
+.home-page a,
+.auth-page a {
+  color: #df9bad;
+}
+.home-page :is(button,input,select,textarea),
+.auth-page :is(button,input,select,textarea) {
+  font: inherit;
+}
+.home-page :is(.discover-eyebrow,.profile-eyebrow,.home-dashboard-eyebrow,.home-dashboard-kicker),
+.auth-page :is(.auth-eyebrow,.auth-kicker) {
+  color: #e8c77b !important;
+}
+/* Las etiquetas Premium y Gratuito mantienen el mismo lenguaje visual. */
+.home-page .premium-plan-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(190,145,157,.28) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg,#24151b,#100c0e) !important;
+  color: #e4cbd2 !important;
+  letter-spacing: .08em;
+}
+.home-page .premium-plan-chip.is-premium {
+  border-color: rgba(213,171,91,.48) !important;
+  background: linear-gradient(135deg,#392914,#17100d) !important;
+  color: #f1d58f !important;
+}
+.home-page .premium-plan-chip.is-free {
+  border-color: rgba(190,145,157,.24) !important;
+  color: #cbb8bf !important;
+}
