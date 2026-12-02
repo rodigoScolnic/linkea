@@ -26,7 +26,7 @@ function ReceivedLikes() {
       <section className="likes-history-section premium-locked-section">
         <div className="premium-lock-card">
           <span className="premium-lock-icon">✦</span>
-          <p className="discover-eyebrow">LINK​​EA PREMIUM</p>
+          <p className="discover-eyebrow">LINKEA PREMIUM</p>
           <h2>Descubrí quién está interesado en vos</h2>
           <p>Con Premium podés ver quién te dio Me gusta y empezar a conectar con nuevas oportunidades.</p>
           <button type="button" className="opportunity-primary-button" onClick={() => navigate("/home/plan")}>Conocer Premium</button>
