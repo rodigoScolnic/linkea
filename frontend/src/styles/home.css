@@ -3831,3 +3831,40 @@ body:has(.home-page) {
   color: #e8c56f !important;
   text-shadow: 0 0 12px rgba(232, 197, 111, .2) !important;
 }
+
+
+/* Etiqueta Premium unificada: mismo acabado en perfil y encabezado */
+.home-page .premium-plan-chip,
+.home-page .navbar-plan-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: fit-content !important;
+  min-height: 28px !important;
+  margin-top: 11px;
+  padding: 5px 12px !important;
+  border: 1px solid rgba(190,145,157,.28) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg,#21191c,#120e10) !important;
+  color: #d8c2c9 !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  letter-spacing: .7px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 5px 14px rgba(0,0,0,.2) !important;
+}
+.home-page .navbar-plan-badge { margin-top: 0 !important; }
+.home-page .premium-plan-chip.is-premium,
+.home-page .navbar-plan-badge.is-premium {
+  border-color: rgba(225,190,112,.62) !important;
+  background: linear-gradient(115deg,#6a4c1d 0%,#3d2c13 48%,#6a4c1d 100%) !important;
+  color: #f5dfa5 !important;
+  text-shadow: 0 0 10px rgba(232,197,111,.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255,235,184,.16), 0 0 16px rgba(190,145,55,.1), 0 5px 14px rgba(0,0,0,.2) !important;
+}
+.home-page .navbar-plan-badge.is-free {
+  border-color: rgba(190,145,157,.25) !important;
+  background: linear-gradient(135deg,#21191c,#120e10) !important;
+  color: #bcaab0 !important;
+}
