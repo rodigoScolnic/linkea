@@ -65,6 +65,9 @@ async function syncPreapproval(preapprovalId) {
   const periodEnd = (status === "CANCELED" && existing?.currentPeriodEnd)
     || (preapproval.next_payment_date ? new Date(preapproval.next_payment_date) : null)
     || periodEndFrom(preapproval);
+  const keepPaidPeriod = status === "CANCELED"
+    && Boolean(existing?.currentPeriodEnd && existing.currentPeriodEnd > new Date())
+    && (existing.status === "ACTIVE" || (existing.status === "CANCELED" && existing.cancelAtPeriodEnd));
 
   await prisma.subscription.upsert({
     where: { userId },
@@ -76,7 +79,7 @@ async function syncPreapproval(preapprovalId) {
       providerSubscriptionId: preapproval.id,
       currentPeriodStart: preapproval.date_created ? new Date(preapproval.date_created) : new Date(),
       currentPeriodEnd: periodEnd,
-      cancelAtPeriodEnd: status === "CANCELED" && periodEnd > new Date()
+      cancelAtPeriodEnd: keepPaidPeriod
     },
     update: {
       plan,
@@ -85,7 +88,7 @@ async function syncPreapproval(preapprovalId) {
       providerSubscriptionId: preapproval.id,
       currentPeriodStart: preapproval.date_created ? new Date(preapproval.date_created) : undefined,
       currentPeriodEnd: periodEnd,
-      cancelAtPeriodEnd: status === "CANCELED" && periodEnd > new Date()
+      cancelAtPeriodEnd: keepPaidPeriod
     }
   });
 }
