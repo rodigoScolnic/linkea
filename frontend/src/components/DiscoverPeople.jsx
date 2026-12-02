@@ -190,7 +190,7 @@ function DiscoverPeople() {
         <div>
           <p className="discover-eyebrow">Explorá la comunidad</p>
           <h2>Descubrir</h2>
-          <p className="discover-subtitle">Encontrá artistas e instituciones para conectar dentro de Linkea.</p>
+          <p className="discover-subtitle">Encontrá artistas e instituciones para conectar.</p>
         </div>
         {!loading && !error && <span className="discover-count">{people.length} {people.length === 1 ? (category === "TALENT" ? "talento" : "institución") : (category === "TALENT" ? "talentos" : "instituciones")}</span>}
       </div>
@@ -293,7 +293,7 @@ function DiscoverPeople() {
       ) : error ? (
         <p className="discover-status discover-error" role="alert">{error}</p>
       ) : people.length === 0 ? (
-        <div className="discover-message"><h3>{category === "TALENT" ? "No encontramos talentos con esos filtros" : "Todavía no hay instituciones para mostrar"}</h3><p>{category === "TALENT" ? "Probá cambiar los criterios o limpiar los filtros para ver más artistas." : "Cuando haya instituciones registradas en Linkea, vas a poder descubrirlas desde acá."}</p></div>
+        <div className="discover-message"><h3>{category === "TALENT" ? "No encontramos talentos con esos filtros" : "Todavía no hay instituciones para mostrar"}</h3><p>{category === "TALENT" ? "Probá cambiar los criterios o limpiar los filtros para ver más artistas." : "Cuando haya instituciones registradas, vas a poder descubrirlas desde acá."}</p></div>
       ) : (
         <div className="discover-grid">
           {people.map((person) => {
@@ -381,7 +381,7 @@ function DiscoverPeople() {
             <div className="premium-limit-icon" aria-hidden="true">♥</div>
             <p className="discover-eyebrow">Límite diario alcanzado</p>
             <h2 id="daily-limit-title">¡Por hoy ya diste todos tus likes!</h2>
-            <p>Tu plan gratuito permite enviar 5 Me gusta por día. Podés volver mañana o pasar a Linkea Premium para enviar hasta 20.</p>
+            <p>Tu plan gratuito permite enviar 5 Me gusta por día. Podés volver mañana o pasar a Premium para enviar hasta 20.</p>
             <div className="premium-limit-actions">
               <button type="button" className="premium-limit-upgrade" onClick={() => { setDailyLimitModalOpen(false); navigate("/home/plan"); }}>Conocer Premium</button>
               <button type="button" className="premium-limit-dismiss" onClick={() => setDailyLimitModalOpen(false)}>Entendido</button>
@@ -413,7 +413,7 @@ function DiscoverPeople() {
             ) : (
               <>
                 <ProfileMediaCarousel cover={selectedPerson.institutionProfile?.logoUrl} media={selectedPerson.institutionProfile?.media || []} alt={`Logo de ${selectedPerson.institutionProfile?.name || selectedPerson.username}`} />
-                <p className="discover-eyebrow">Institución de Linkea</p>
+                <p className="discover-eyebrow">Institución</p>
                 <h2 id="discover-modal-title">{selectedPerson.institutionProfile?.name || selectedPerson.username}</h2>
                 <p className="discover-username">@{selectedPerson.username}</p>
                 {selectedPerson.institutionProfile?.type && <p className="discover-vocal-register">{selectedPerson.institutionProfile.type}</p>}
