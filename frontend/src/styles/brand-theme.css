@@ -724,3 +724,90 @@ body { color: var(--linkea-text); }
 .home-page .hero .profile-gallery-quota {
   color: #e0b5c1 !important;
 }
+
+
+/* Normalización de superficies heredadas: identidad negro + bordó en toda la app. */
+.home-page :is(
+  .profile-preview,.institution-welcome-card,.institution-favorite-card,
+  .professional-panel,.professional-invitation-card,.professional-conversation-list,
+  .professional-message-list,.professional-message,.professional-chat-heading button,
+  .professional-invite-form,.professional-invite-form input,.professional-invite-form textarea,
+  .opportunity-form,.opportunity-filters,.opportunity-card,.opportunity-applications,
+  .opportunity-form input,.opportunity-form select,.opportunity-form textarea,
+  .opportunity-filters input,.opportunity-filters select,.opportunity-secondary-button,
+  .notification-item,.notification-item-button,.notification-heading > button,
+  .messages-layout,.messages-sidebar,.messages-chat,.messages-thread,.messages-composer,
+  .messages-composer input,.messages-bubble,.messages-load-older,
+  .premium-management-card,.premium-lock-card,.premium-usage-card,
+  .public-profile-card,.profile-preview-expanded .profile-edit-form
+) {
+  color: var(--linkea-text);
+  background-color: var(--linkea-surface) !important;
+  border-color: var(--linkea-line) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.22);
+}
+.home-page :is(
+  .profile-preview,.institution-welcome-card,.institution-favorite-card,
+  .professional-panel,.professional-invitation-card,.professional-conversation-list,
+  .professional-message-list,.professional-message,.professional-invite-form,
+  .opportunity-form,.opportunity-filters,.opportunity-card,.opportunity-applications,
+  .notification-item,.notification-item-button,.premium-management-card,
+  .premium-lock-card,.public-profile-card
+) :is(h1,h2,h3,h4,strong,label,p,small,span) {
+  color: inherit;
+}
+.home-page :is(
+  .profile-edit-form input,.profile-edit-form select,.profile-edit-form textarea,
+  .professional-invite-form input,.professional-invite-form textarea,
+  .opportunity-form input,.opportunity-form select,.opportunity-form textarea,
+  .opportunity-filters input,.opportunity-filters select,
+  .messages-composer input
+) {
+  color: var(--linkea-text) !important;
+  background: #090708 !important;
+  border-color: var(--linkea-line) !important;
+}
+.home-page :is(
+  .discover-filter-clear,.profile-edit-actions button + button,
+  .professional-invitation-actions button + button,.professional-invite-actions button + button,
+  .opportunity-secondary-button,.opportunity-application-actions .opportunity-secondary-button
+) {
+  color: #e4cbd2 !important;
+  background: #1a1114 !important;
+  border-color: rgba(163,38,72,.38) !important;
+}
+.home-page :is(.professional-status,.opportunity-type,.opportunity-status,.opportunity-tags span) {
+  color: #e5cbd2 !important;
+  background: rgba(128,0,32,.22) !important;
+  border-color: rgba(163,38,72,.3) !important;
+}
+.home-page :is(.professional-notice,.opportunity-applied,.professional-status.status-accepted) {
+  color: #ead9b7 !important;
+  background: rgba(142,104,43,.14) !important;
+  border-color: rgba(213,171,91,.28) !important;
+}
+.home-page .professional-status.status-rejected {
+  color: #edb8c5 !important;
+  background: rgba(128,0,32,.2) !important;
+}
+.home-page :is(.institution-favorite-card > button:last-child,.institution-favorite-button.is-saved) {
+  color: #f1d58f !important;
+  background: rgba(142,104,43,.13) !important;
+  border-color: rgba(213,171,91,.32) !important;
+}
+.home-page :is(.profile-gallery-item,.discover-card-photo,.profile-gallery-item button) {
+  background: #100c0e !important;
+  border-color: var(--linkea-line) !important;
+}
+.home-page .premium-management-section > h1,
+.home-page .premium-management-card h2 {
+  color: var(--linkea-text) !important;
+}
+.home-page :is(.discover-category-switch button.is-active,.discover-like-button) {
+  color: #f0dce2 !important;
+  background: #32111c !important;
+  border-color: rgba(163,38,72,.42) !important;
+}
+.home-page :is(.discover-filter-clear:hover,.opportunity-secondary-button:hover) {
+  background: #2a1119 !important;
+}
