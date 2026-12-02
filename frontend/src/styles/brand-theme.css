@@ -817,3 +817,48 @@ body { color: var(--linkea-text); }
 .home-page :is(.discover-filter-clear:hover,.opportunity-secondary-button:hover) {
   background: #2a1119 !important;
 }
+
+
+/* Iconografía de Mi plan: pictogramas SVG consistentes y legibles */
+.home-page .premium-management-section .premium-benefits-grid {
+  gap: 12px !important;
+}
+.home-page .premium-management-section .premium-benefit-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 58px;
+  padding: 12px 14px !important;
+  border: 1px solid rgba(163,38,72,.3) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg,rgba(48,18,29,.82),rgba(23,14,18,.94)) !important;
+  color: #eadde1 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+}
+.home-page .premium-management-section .premium-benefit-icon {
+  display: block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  color: #e8c56f;
+  filter: drop-shadow(0 0 5px rgba(232,197,111,.18));
+}
+.home-page .premium-management-section .premium-benefit-item > span {
+  display: block;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+@media (max-width: 520px) {
+  .home-page .premium-management-section .premium-benefit-item {
+    min-height: 54px;
+    padding: 10px 12px !important;
+  }
+}
