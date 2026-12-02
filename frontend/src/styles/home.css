@@ -3608,3 +3608,30 @@ body:has(.home-page) {
     row-gap: 22px !important;
   }
 }
+
+
+/* Corrección definitiva de separación: tarjetas de Mis likes y Likes recibidos */
+.likes-history-section .likes-history-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)) !important;
+  gap: 36px !important;
+  padding: 10px !important;
+  box-sizing: border-box;
+}
+.likes-history-section .likes-history-grid > .likes-tinder-card {
+  margin: 0 !important;
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .likes-history-section .likes-history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    padding: 8px !important;
+  }
+}
+@media (max-width: 480px) {
+  .likes-history-section .likes-history-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 22px !important;
+  }
+}
