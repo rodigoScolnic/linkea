@@ -105,7 +105,7 @@ const Hero = ({ user }) => {
             </div>
           </section> }
           {profile.city && <p className="profile-city">{profile.city}</p>}
-          {profile.vocalRegister && <p className="profile-vocal-register">Registro vocal: <strong>{profile.vocalRegister}</strong></p>}
+          {profile.vocalRegister && <div className="profile-vocal-register"><span className="profile-vocal-register-icon" aria-hidden="true">♫</span><span className="profile-vocal-register-copy"><small>REGISTRO VOCAL</small><strong>{profile.vocalRegister}</strong></span><span className="profile-vocal-register-sparkle" aria-hidden="true">✦</span></div>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
           {profile.gender && <p className="profile-meta-line">Género: {profile.gender}</p>}
           {profile.experience && <p className="profile-meta-line">Experiencia: {profile.experience}</p>}
