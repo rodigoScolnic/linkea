@@ -75,7 +75,7 @@ body {
     width: 300px;
     max-width: 85vw;
     background: none;
-    border: 2px solid cornflowerblue;
+    border: 2px solid #8f1d3d;
     border-radius: 10px;
     height: 40px;
     padding: 0 10px;
@@ -86,7 +86,7 @@ body {
     width: 300px;
     max-width: 85vw;
     border: none;
-    background-color: cornflowerblue;
+    background-color: #8f1d3d;
     border-radius: 10px;
     transition: all .5s;
     color: white;
@@ -102,7 +102,7 @@ body {
 
 .auth-form form input::placeholder {
     text-align: center;
-    color: rgba(100, 148, 237, 0.8);
+    color: rgba(190, 90, 120, 0.8);
     font-weight: bold;
 }
 
@@ -124,9 +124,9 @@ body {
 }
 
 .auth-form p a {
-    color: cornflowerblue;
+    color: #8f1d3d;
     text-decoration: none;
-    border: 1px solid cornflowerblue;
+    border: 1px solid #8f1d3d;
     padding: 0 5px;
     border-radius: 5px;
 }
@@ -153,14 +153,14 @@ body {
     border: 0;
     padding: 0;
     background: transparent;
-    color: cornflowerblue;
+    color: #8f1d3d;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
 }
 
 .auth-form .register-trigger {
-    border: 1px solid cornflowerblue;
+    border: 1px solid #8f1d3d;
     border-radius: 5px;
     padding: 2px 7px;
 }
@@ -185,7 +185,7 @@ body {
     max-height: min(90vh, 760px);
     overflow-y: auto;
     padding: 38px 34px 30px;
-    border: 1px solid rgba(100, 148, 237, .55);
+    border: 1px solid rgba(163, 38, 72, .55);
     border-radius: 20px;
     background: linear-gradient(145deg, rgba(20, 30, 54, .98), rgba(9, 15, 31, .98));
     box-shadow: 0 24px 80px rgba(0, 0, 0, .48), 0 0 28px rgba(100, 148, 237, .12);
@@ -210,8 +210,8 @@ body {
 }
 
 .register-modal-close:hover {
-    background: cornflowerblue;
-    border-color: cornflowerblue;
+    background: #8f1d3d;
+    border-color: #8f1d3d;
 }
 
 .register-modal h2 {
@@ -237,7 +237,7 @@ body {
     width: 100%;
     height: 44px;
     padding: 0 14px;
-    border: 1px solid rgba(100, 148, 237, .65);
+    border: 1px solid rgba(163, 38, 72, .65);
     border-radius: 9px;
     outline: none;
     background: rgba(255, 255, 255, .045);
@@ -248,7 +248,7 @@ body {
 }
 
 .register-modal-form input::placeholder {
-    color: rgba(190, 207, 241, .68);
+    color: rgba(220,190,200,.68);
 }
 
 .register-modal-form input:focus {
@@ -262,7 +262,7 @@ body {
     margin-top: 4px;
     border: 0;
     border-radius: 9px;
-    background: cornflowerblue;
+    background: #8f1d3d;
     color: white;
     font: inherit;
     font-weight: 800;
@@ -271,7 +271,7 @@ body {
 }
 
 .register-modal-form > button:hover:not(:disabled) {
-    background: #5279c8;
+    background: #68152e;
     transform: translateY(-1px);
 }
 
@@ -334,7 +334,7 @@ body {
 }
 
 .auth-form .guest-button:hover {
-    border-color: cornflowerblue;
+    border-color: #8f1d3d;
     background: rgba(100, 148, 237, .2);
     transform: translateY(-1px);
 }
@@ -348,10 +348,10 @@ body {
     width: 100%;
     min-height: 44px;
     padding: 0 14px;
-    border: 1px solid rgba(100, 148, 237, .65);
+    border: 1px solid rgba(163, 38, 72, .65);
     border-radius: 9px;
     outline: none;
-    background: #17223d;
+    background: #100b0d;
     color: white;
     font: inherit;
     font-size: 13px;
@@ -376,7 +376,7 @@ body {
   position: fixed;
   z-index: 0;
   inset: 0;
-  background: linear-gradient(135deg, rgba(8,15,34,.52), rgba(14,25,51,.3) 48%, rgba(8,14,30,.68));
+  background: linear-gradient(135deg, rgba(20,10,13,.52), rgba(25,10,15,.3) 48%, rgba(10,5,7,.68));
   content: "";
 }
 .auth-container {
@@ -406,25 +406,25 @@ body {
 .auth-form form input {
   width: 100%;
   height: 46px;
-  border: 1px solid rgba(176,198,245,.6);
+  border: 1px solid rgba(163,38,72,.55);
   background: rgba(255,255,255,.07);
   color: #fff;
   font: inherit;
   font-size: 14px;
   transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
 }
-.auth-form form input::placeholder { color: rgba(235,241,255,.72); font-weight: 500; }
+.auth-form form input::placeholder { color: rgba(235,220,225,.72); font-weight: 500; }
 .auth-form form input:focus {
-  border-color: #9bb8ff;
+  border-color: #bd4968;
   background: rgba(255,255,255,.11);
-  box-shadow: 0 0 0 3px rgba(120,158,239,.18);
+  box-shadow: 0 0 0 3px rgba(128,0,32,.2);
 }
 .auth-form form button {
   width: 100%;
   min-height: 46px;
-  background: linear-gradient(110deg, #7098eb, #5279c8);
+  background: linear-gradient(110deg, #98213f, #68152e);
   font-size: 14px;
-  box-shadow: 0 8px 20px rgba(66,102,180,.26);
+  box-shadow: 0 8px 20px rgba(128,0,32,.26);
 }
 .auth-form form button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 .auth-form p { line-height: 1.6; }
@@ -446,20 +446,20 @@ body {
 
 /* Selector de tipo de cuenta */
 .account-type-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0 0 17px; }
-.account-type-option { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; padding: 13px 8px; border: 1px solid rgba(176,198,245,.28); border-radius: 13px; background: rgba(255,255,255,.045); color: rgba(255,255,255,.78); font: inherit; cursor: pointer; transition: .2s ease; }
-.account-type-option:hover { border-color: rgba(143,174,244,.75); background: rgba(100,148,237,.1); }
-.account-type-option.active { border-color: #83a8f5; background: rgba(100,148,237,.18); color: #fff; box-shadow: 0 0 0 2px rgba(100,148,237,.12); }
+.account-type-option { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; padding: 13px 8px; border: 1px solid rgba(163,38,72,.3); border-radius: 13px; background: rgba(255,255,255,.045); color: rgba(255,255,255,.78); font: inherit; cursor: pointer; transition: .2s ease; }
+.account-type-option:hover { border-color: rgba(190,90,120,.75); background: rgba(128,0,32,.12); }
+.account-type-option.active { border-color: #a32648; background: rgba(128,0,32,.2); color: #fff; box-shadow: 0 0 0 2px rgba(128,0,32,.16); }
 .account-type-option strong { font-size: 12px; }
-.account-type-option small { color: rgba(235,241,255,.62); font-size: 10px; text-align: center; }
-.account-type-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: rgba(130,164,239,.16); color: #a9c2ff; font-size: 20px; }
+.account-type-option small { color: rgba(220,190,200,.62); font-size: 10px; text-align: center; }
+.account-type-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: rgba(130,164,239,.16); color: #d98da1; font-size: 20px; }
 
 
 /* Contraseñas visibles a demanda y marca Linkea */
-.auth-password-field{position:relative;display:flex;align-items:center;width:100%}.auth-password-field input{padding-right:76px!important}.auth-password-toggle{position:absolute;right:10px;border:0;background:transparent;color:#a9c2ff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}.register-password-field{width:100%}.auth-wordmark{position:relative;z-index:1;color:#fff;font-size:clamp(64px,11vw,112px);font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 12px 28px rgba(0,0,0,.24)}.auth-wordmark::first-letter{color:#91b0ff}
+.auth-password-field{position:relative;display:flex;align-items:center;width:100%}.auth-password-field input{padding-right:76px!important}.auth-password-toggle{position:absolute;right:10px;border:0;background:transparent;color:#d98da1;font:inherit;font-size:11px;font-weight:800;cursor:pointer}.register-password-field{width:100%}.auth-wordmark{position:relative;z-index:1;color:#fff;font-size:clamp(64px,11vw,112px);font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 12px 28px rgba(0,0,0,.24)}.auth-wordmark::first-letter{color:#c45a76}
 
-.match-modal-backdrop{z-index:45}.match-celebration-modal{position:relative;width:min(100%,430px);padding:38px 28px 30px;border:1px solid #dce6ff;border-radius:24px;background:#fff;text-align:center;box-shadow:0 28px 90px rgba(15,30,65,.3);animation:registerModalIn .25s ease}.match-celebration-modal h2{margin:8px 0 20px;color:#263653;font-size:34px}.match-celebration-modal>p:not(.discover-eyebrow){color:#69758b;line-height:1.6}.match-avatars{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 22px}.match-avatars img{width:104px;height:104px;border:4px solid #edf2ff;border-radius:50%;object-fit:cover}.match-avatars span{color:#e45d82;font-size:30px}.match-modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}.match-modal-actions button{padding:12px 18px;border:0;border-radius:11px;background:#6388df;color:#fff;font:inherit;font-weight:800;cursor:pointer}.match-modal-actions .match-modal-secondary{border:1px solid #dce4f4;background:#fff;color:#53617a}
+.match-modal-backdrop{z-index:45}.match-celebration-modal{position:relative;width:min(100%,430px);padding:38px 28px 30px;border:1px solid #dce6ff;border-radius:24px;background:#fff;text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.3);animation:registerModalIn .25s ease}.match-celebration-modal h2{margin:8px 0 20px;color:#f4eff0;font-size:34px}.match-celebration-modal>p:not(.discover-eyebrow){color:#69758b;line-height:1.6}.match-avatars{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 22px}.match-avatars img{width:104px;height:104px;border:4px solid #2b1119;border-radius:50%;object-fit:cover}.match-avatars span{color:#e45d82;font-size:30px}.match-modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}.match-modal-actions button{padding:12px 18px;border:0;border-radius:11px;background:#800020;color:#fff;font:inherit;font-weight:800;cursor:pointer}.match-modal-actions .match-modal-secondary{border:1px solid #dce4f4;background:#fff;color:#53617a}
 
-.auth-form form .auth-password-toggle{width:auto;max-width:none;height:auto;min-height:0;padding:0;background:transparent;box-shadow:none;font-size:11px;color:#a9c2ff}
+.auth-form form .auth-password-toggle{width:auto;max-width:none;height:auto;min-height:0;padding:0;background:transparent;box-shadow:none;font-size:11px;color:#d98da1}
 
 
 /* Alineación de los campos del inicio de sesión */
