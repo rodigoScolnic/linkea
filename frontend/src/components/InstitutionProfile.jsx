@@ -94,7 +94,7 @@ function InstitutionProfile() {
   return (
     <section className="institution-profile-editor">
       <header className="institution-profile-editor-heading">
-        <span className="institution-welcome-eyebrow">LINKEA · INSTITUCIONES</span>
+        <span className="institution-welcome-eyebrow">INSTITUCIONES</span>
         <h1>Tu perfil institucional</h1>
         <p>Presentá tu organización para que artistas y profesionales conozcan tu trabajo.</p>
       </header>
