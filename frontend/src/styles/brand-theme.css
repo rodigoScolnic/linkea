@@ -609,9 +609,15 @@ body { color: var(--linkea-text); }
 .home-page .messages-page .messages-matches-heading strong { color: #eadde1 !important; }
 .home-page .messages-page .messages-matches-heading span { color: #e8c56f !important; }
 .home-page .messages-page .messages-match-item span { color: #d9c5cc !important; }
+.home-page .messages-page .messages-match-item img {
+  box-sizing: border-box;
+  border-radius: 50% !important;
+  outline: none !important;
+}
 .home-page .messages-page .messages-match-item.active img {
-  outline: 2px solid #d2a958;
-  outline-offset: 3px;
+  border: 2px solid #d2a958 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(210,169,88,.28) !important;
 }
 .home-page .messages-page .messages-back-button,
 .home-page .messages-page .messages-load-older {
