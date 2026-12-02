@@ -331,7 +331,26 @@ body { color: var(--linkea-text); }
 .home-page .home-dashboard-hero h1,
 .home-page .home-dashboard-section-heading h2,
 .home-page .home-dashboard-panel-heading h3 { color: #f0dfe4 !important; }
-.home-page .home-dashboard-hero h1 em { color: #c45a76 !important; }
+.home-page .home-dashboard-hero h1 em,
+.home-page .home-dashboard-eyebrow,
+.home-page .home-dashboard-art-label {
+  color: #e8c77b !important;
+  background: linear-gradient(105deg, #8e682b 0%, #e8c77b 22%, #fff1bd 42%, #c99a43 58%, #f7dfa0 76%, #9a7131 100%);
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 18px rgba(224,184,103,.13);
+  animation: linkea-gold-shimmer 7s ease-in-out infinite;
+}
+.home-page .home-dashboard-hero h1 em {
+  font-style: normal;
+  font-weight: 800;
+}
+@keyframes linkea-gold-shimmer {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
 .home-page .home-dashboard-hero-copy > p,
 .home-page .home-dashboard-panel-heading p,
 .home-page .home-dashboard-period,
