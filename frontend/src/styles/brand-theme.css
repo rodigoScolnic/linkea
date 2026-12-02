@@ -314,3 +314,86 @@ body { color: var(--linkea-text); }
   display: none !important;
   opacity: 0 !important;
 }
+
+/* Home dashboard: eliminar la paleta azul heredada y unificar con negro + bordo */
+.home-page .home-dashboard {
+  color: #d8c0c7 !important;
+}
+.home-page .home-dashboard-hero {
+  border-color: rgba(163,38,72,.42) !important;
+  background:
+    radial-gradient(ellipse at 78% 48%, rgba(128,0,32,.24), transparent 38%),
+    linear-gradient(115deg, #080808 0%, #16090e 58%, #090909 100%) !important;
+  box-shadow: 0 22px 65px rgba(0,0,0,.34), inset 0 0 45px rgba(128,0,32,.08) !important;
+}
+.home-page .home-dashboard-eyebrow,
+.home-page .home-dashboard-kicker { color: #c45a76 !important; }
+.home-page .home-dashboard-hero h1,
+.home-page .home-dashboard-section-heading h2,
+.home-page .home-dashboard-panel-heading h3 { color: #f0dfe4 !important; }
+.home-page .home-dashboard-hero h1 em { color: #c45a76 !important; }
+.home-page .home-dashboard-hero-copy > p,
+.home-page .home-dashboard-panel-heading p,
+.home-page .home-dashboard-period,
+.home-page .home-dashboard-person-copy small,
+.home-page .home-dashboard-interest small,
+.home-page .home-dashboard-opportunity-count small,
+.home-page .home-dashboard-loading { color: #b99aa4 !important; }
+.home-page .home-dashboard-actions button { border-color: #8f1d3d !important; }
+.home-page .home-dashboard-primary {
+  color: #fff !important;
+  background: linear-gradient(120deg,#98213f,#690019) !important;
+}
+.home-page .home-dashboard-secondary {
+  color: #e5cbd2 !important;
+  background: rgba(128,0,32,.16) !important;
+}
+.home-page .home-dashboard-hero-art {
+  border-color: rgba(163,38,72,.35) !important;
+  background: radial-gradient(circle, rgba(128,0,32,.28) 0 23%, rgba(128,0,32,.12) 24% 48%, rgba(0,0,0,.08) 49%) !important;
+}
+.home-page .home-dashboard-art-orbit {
+  border-color: rgba(190,75,108,.42) !important;
+  box-shadow: 0 0 0 22px rgba(128,0,32,.10), 0 0 0 44px rgba(128,0,32,.06) !important;
+}
+.home-page .home-dashboard-art-note,
+.home-page .home-dashboard-art-label { color: #d16b86 !important; }
+.home-page .home-dashboard-panel {
+  border-color: rgba(190,145,157,.18) !important;
+  background: #141112 !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.24) !important;
+}
+.home-page .home-dashboard-panel-heading > button,
+.home-page .home-dashboard-talent:hover .home-dashboard-person-copy strong,
+.home-page .home-dashboard-opportunity:hover .home-dashboard-person-copy strong,
+.home-page .home-dashboard-interest,
+.home-page .home-dashboard-opportunity-count { color: #d16b86 !important; }
+.home-page .home-dashboard-talent,
+.home-page .home-dashboard-institution,
+.home-page .home-dashboard-opportunity { border-top-color: rgba(190,145,157,.14) !important; }
+.home-page .home-dashboard-person-copy strong,
+.home-page .home-dashboard-register strong,
+.home-page .home-dashboard-empty strong { color: #ead8de !important; }
+.home-page .home-dashboard-rank,
+.home-page .home-dashboard-institution-rank,
+.home-page .home-dashboard-register > div:first-child span { color: #a98c96 !important; }
+.home-page .home-dashboard-talent > img,
+.home-page .home-dashboard-institution > img {
+  border-color: rgba(190,145,157,.25) !important;
+  background: #21191c !important;
+}
+.home-page .home-dashboard-empty {
+  border-color: rgba(163,38,72,.32) !important;
+  background: #100d0e !important;
+}
+.home-page .home-dashboard-empty p { color: #b99aa4 !important; }
+.home-page .home-dashboard-register-track { background: #30272a !important; }
+.home-page .home-dashboard-register-track span {
+  background: linear-gradient(90deg,#650019,#b13a5a) !important;
+}
+.home-page .home-dashboard-opportunity-icon {
+  background: rgba(128,0,32,.2) !important;
+  color: #e19aad !important;
+}
+.home-page .home-dashboard-opportunity-arrow { color: #d16b86 !important; }
+
