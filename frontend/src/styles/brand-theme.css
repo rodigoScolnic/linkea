@@ -991,3 +991,22 @@ button, input, select, textarea { font-family: inherit !important; }
   .home-page .discover-category-switch > button { flex: 1; padding-inline: 10px !important; }
 }
 
+/* Contador de perfiles en Descubrir: sin fondo blanco heredado. */
+.home-page .discover-heading .discover-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 34px !important;
+  padding: 7px 13px !important;
+  border: 1px solid rgba(163,38,72,.38) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg,rgba(128,0,32,.24),#171012) !important;
+  color: #e5c6a0 !important;
+  font-family: "Manrope",sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  letter-spacing: .2px !important;
+  white-space: nowrap !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.18) !important;
+}
+
