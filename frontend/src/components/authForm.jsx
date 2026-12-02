@@ -97,7 +97,7 @@ const AuthForm = () => {
           <section className="register-modal" role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
             <button className="register-modal-close" type="button" aria-label="Cerrar registro" onClick={closeRegister} disabled={submitting}>×</button>
             <h2 id="register-modal-title">Creá tu cuenta</h2>
-            <p className="register-modal-description">Elegí cómo querés formar parte de Linkea.</p>
+            <p className="register-modal-description">Elegí cómo querés formar parte.</p>
 
             <div className="account-type-options" role="group" aria-label="Tipo de cuenta">
               <button type="button" className={accountType === "TALENT" ? "account-type-option active" : "account-type-option"} onClick={() => { setAccountType("TALENT"); setError(""); }}>
