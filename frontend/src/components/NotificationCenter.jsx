@@ -90,7 +90,7 @@ function NotificationCenter() {
   return (
     <section className="notification-center" id="notificaciones">
       <div className="notification-heading">
-        <div><p className="discover-eyebrow">ACTIVIDAD</p><h2>Notificaciones {unreadCount > 0 && <span>{unreadCount}</span>}</h2><p>Enterate de las novedades de tu actividad en Linkea.</p></div>
+        <div><p className="discover-eyebrow">ACTIVIDAD</p><h2>Notificaciones {unreadCount > 0 && <span>{unreadCount}</span>}</h2><p>Enterate de las novedades de tu actividad.</p></div>
         {unreadCount > 0 && <button type="button" onClick={markAllRead}>Marcar todas como leídas</button>}
       </div>
       {error && <p className="discover-status discover-error" role="alert">{error}</p>}
