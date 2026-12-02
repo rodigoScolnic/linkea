@@ -2476,7 +2476,8 @@ body:has(.home-page) {
 .likes-history-grid {
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   align-items: stretch;
-  gap: 22px;
+  column-gap: 30px;
+  row-gap: 30px;
 }
 .likes-tinder-card {
   position: relative;
@@ -2603,7 +2604,7 @@ body:has(.home-page) {
   border-radius: 20px;
 }
 @media (max-width: 768px) {
-  .likes-history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .likes-history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 22px; }
   .likes-tinder-card { min-height: 290px; border-radius: 15px; }
   .likes-tinder-card .likes-history-card-content { padding: 15px 12px 13px; }
   .likes-tinder-card .likes-history-card-content h3 { font-size: 16px; }
