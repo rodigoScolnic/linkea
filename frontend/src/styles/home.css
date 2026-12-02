@@ -3781,3 +3781,39 @@ body:has(.home-page) {
   .discover-filter-drawer { padding: 23px 20px; }
   .discover-filter-toolbar { margin: 14px 0 17px; }
 }
+
+/* Ajustes visuales de Mi cuenta > Mi plan: paleta oscura y acentos dorados */
+.premium-management-section .premium-management-card {
+  border-color: rgba(163, 38, 72, .42);
+  background: linear-gradient(145deg, #171013 0%, #100d0e 100%);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .28);
+}
+.premium-management-section .premium-management-top h2 {
+  color: #f3e8eb;
+}
+.premium-management-section .premium-management-card > p {
+  color: #c0adb3;
+}
+.premium-management-section .premium-period-label {
+  border-top-color: rgba(190, 145, 157, .2);
+}
+.premium-management-section .premium-benefits-grid span {
+  border-color: rgba(163, 38, 72, .28);
+  background: rgba(43, 17, 25, .58);
+  color: #e2cbd2;
+}
+.premium-management-section .premium-management-actions {
+  border-top-color: rgba(190, 145, 157, .2);
+}
+.premium-management-section .premium-payment-note {
+  color: #b99fa7;
+}
+.premium-plan-chip.is-premium {
+  border-color: rgba(225, 190, 112, .58);
+  background: linear-gradient(135deg, #5a431d 0%, #342713 100%);
+  color: #f2d58b;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 184, .12), 0 3px 12px rgba(190, 145, 55, .12);
+}
+.premium-management-section .premium-management-sparkle {
+  color: #e8c56f;
+}
