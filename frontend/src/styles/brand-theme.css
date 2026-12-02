@@ -1010,3 +1010,42 @@ button, input, select, textarea { font-family: inherit !important; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.18) !important;
 }
 
+
+/* Checkout Premium y gestión de renovación de Mercado Pago. */
+.home-page .premium-management-section .premium-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 8px 0 14px;
+}
+.home-page .premium-management-section .premium-price-line strong {
+  color: #f1d58f !important;
+  font-size: 25px;
+  letter-spacing: -.04em;
+}
+.home-page .premium-management-section .premium-price-line span {
+  color: #bbaab0 !important;
+  font-size: 12px;
+}
+.home-page .premium-management-section .premium-payment-feedback {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(190,145,157,.22);
+  border-radius: 10px;
+  background: #171012;
+  color: #e8dce0 !important;
+  font-size: 12px;
+}
+.home-page .premium-management-section .premium-payment-feedback.is-error {
+  border-color: rgba(190,70,90,.4);
+  color: #f0aebc !important;
+}
+.home-page .premium-management-section .premium-payment-feedback.is-success {
+  border-color: rgba(213,171,91,.38);
+  color: #f1d58f !important;
+}
+.home-page .premium-management-section .premium-management-actions button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
