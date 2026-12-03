@@ -40,7 +40,7 @@ enum ApplicationStatus {
   REJECTED
 }
 
-enum NotificationType {
+enum VerificationStatus {\n  NOT_REQUESTED\n  PENDING\n  APPROVED\n  REJECTED\n}\n\nenum EmailActionPurpose {\n  VERIFY_EMAIL\n  RESET_PASSWORD\n}\n\nenum ReportStatus {\n  OPEN\n  REVIEWING\n  RESOLVED\n  DISMISSED\n}\n\nenum NotificationType {
   NEW_OPPORTUNITY
   NEW_APPLICATION
   APPLICATION_UPDATE
@@ -268,3 +268,4 @@ model Subscription {
 
   @@index([status, currentPeriodEnd])
 }
+\nmodel EmailActionToken {\n  id String @id @default(uuid())\n  userId String\n  tokenHash String @unique\n  purpose EmailActionPurpose\n  expiresAt DateTime\n  usedAt DateTime?\n  createdAt DateTime @default(now())\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade)\n  @@index([userId, purpose, expiresAt])\n}\n\nmodel ProfileView {\n  id String @id @default(uuid())\n  ownerId String\n  viewerId String?\n  viewedAt DateTime @default(now())\n  owner User @relation("ProfileViewOwner", fields: [ownerId], references: [id], onDelete: Cascade)\n  viewer User? @relation("ProfileViewViewer", fields: [viewerId], references: [id], onDelete: SetNull)\n  @@index([ownerId, viewedAt])\n  @@index([ownerId, viewerId, viewedAt])\n}\n\nmodel UserReport {\n  id String @id @default(uuid())\n  authorId String\n  targetId String\n  reason String @db.VarChar(80)\n  details String? @db.VarChar(1500)\n  status ReportStatus @default(OPEN)\n  adminNote String? @db.VarChar(1000)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  author User @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: Cascade)\n  target User @relation("ReportTarget", fields: [targetId], references: [id], onDelete: Cascade)\n  @@index([status, createdAt])\n  @@index([targetId, createdAt])\n}\n
