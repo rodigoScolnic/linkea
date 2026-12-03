@@ -32,6 +32,7 @@ export const homeApi = {
 export const subscriptionApi = {
   me: (token) => apiRequest("/api/subscription/me", { token }),
   checkout: (token) => apiRequest("/api/subscription/checkout", { method: "POST", token }),
+  confirmReturn: (token, preapprovalId) => apiRequest("/api/subscription/confirm-return", { method: "POST", token, body: { preapprovalId } }),
   cancel: (token) => apiRequest("/api/subscription/cancel", { method: "POST", token }),
 };
 
