@@ -51,6 +51,10 @@ const AuthForm = () => {
       navigate("/home", { replace: true });
     } catch (requestError) {
       setError(requestError.message || "No se pudo iniciar sesión.");
+      if (requestError.code === "EMAIL_NOT_VERIFIED") {
+        setRecoveryEmail(identifier.includes("@") ? identifier.trim() : "");
+        setAccountNotice("Tu correo todavía no está verificado. Ingresá el email de tu cuenta y reenviamos el enlace.");
+      }
     } finally {
       setSubmitting(false);
     }
