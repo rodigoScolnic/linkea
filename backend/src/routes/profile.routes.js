@@ -11,7 +11,8 @@ const router = Router();
 const genders = ["Masculino", "Femenino", "Prefiero no contestar"];
 const experiences = ["Estudiante", "Amateur", "Semiprofesional", "Profesional"];
 const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const videoTypes = { "video/mp4": "mp4", "video/webm": "webm" };\nconst audioTypes = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/webm": "weba" };
+const videoTypes = { "video/mp4": "mp4", "video/webm": "webm" };
+const audioTypes = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/webm": "weba" };
 const profileSchema = z.object({
   displayName: z.string().min(2).max(60),
   vocalRegister: z.enum(VOCAL_REGISTERS).nullable().optional(),
@@ -25,7 +26,22 @@ const profileSchema = z.object({
   repertoire: z.array(z.string().trim().min(1).max(120)).max(100).optional()
 });
 
-router.get("/stats", requireAuth, async (req, res, next) => {\n  try {\n    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);\n    const [totalViews, recentViews, uniqueViewers, receivedLikes, matches, applications] = await Promise.all([\n      prisma.profileView.count({ where: { ownerId: req.user.id } }),\n      prisma.profileView.count({ where: { ownerId: req.user.id, viewedAt: { gte: since } } }),\n      prisma.profileView.findMany({ where: { ownerId: req.user.id, viewedAt: { gte: since }, viewerId: { not: null } }, distinct: ["viewerId"], select: { viewerId: true } }),\n      prisma.like.count({ where: { toUserId: req.user.id } }),\n      prisma.match.count({ where: { OR: [{ userAId: req.user.id }, { userBId: req.user.id }] } }),\n      prisma.application.count({ where: { talentId: req.user.id } })\n    ]);\n    res.json({ stats: { totalViews, recentViews, uniqueViewers: uniqueViewers.length, receivedLikes, matches, applications } });\n  } catch (error) { next(error); }\n});\n\nrouter.get("/", requireAuth, async (req, res, next) => {
+router.get("/stats", requireAuth, async (req, res, next) => {
+  try {
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [totalViews, recentViews, uniqueViewers, receivedLikes, matches, applications] = await Promise.all([
+      prisma.profileView.count({ where: { ownerId: req.user.id } }),
+      prisma.profileView.count({ where: { ownerId: req.user.id, viewedAt: { gte: since } } }),
+      prisma.profileView.findMany({ where: { ownerId: req.user.id, viewedAt: { gte: since }, viewerId: { not: null } }, distinct: ["viewerId"], select: { viewerId: true } }),
+      prisma.like.count({ where: { toUserId: req.user.id } }),
+      prisma.match.count({ where: { OR: [{ userAId: req.user.id }, { userBId: req.user.id }] } }),
+      prisma.application.count({ where: { talentId: req.user.id } })
+    ]);
+    res.json({ stats: { totalViews, recentViews, uniqueViewers: uniqueViewers.length, receivedLikes, matches, applications } });
+  } catch (error) { next(error); }
+});
+
+router.get("/", requireAuth, async (req, res, next) => {
   try {
     const profile = await prisma.profile.findUnique({
       where: { userId: req.user.id },
