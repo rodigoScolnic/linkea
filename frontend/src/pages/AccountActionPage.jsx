@@ -6,7 +6,7 @@ export default function AccountActionPage({ mode }) {
   const [params] = useSearchParams();
   const token = params.get("token") || "";
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState("loading");
+  const [status, setStatus] = useState(mode === "verify" ? "loading" : "idle");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
