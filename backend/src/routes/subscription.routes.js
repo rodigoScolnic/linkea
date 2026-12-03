@@ -202,7 +202,7 @@ router.post("/cancel", requireAuth, async (req, res, next) => {
 
     await mercadoPagoRequest(
       `/preapproval/${encodeURIComponent(subscription.providerSubscriptionId)}`,
-      { method: "PUT", body: { status: "canceled" } }
+      { method: "PUT", body: { status: "cancelled" } }
     );
     const hasPaidPeriod = Boolean(
       subscription.currentPeriodEnd
