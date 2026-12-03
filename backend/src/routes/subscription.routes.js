@@ -55,6 +55,65 @@ router.get("/me", requireAuth, async (req, res, next) => {
   }
 });
 
+// Reconcile the provider state when Mercado Pago returns the customer to Linkea.
+// The ID must match the subscription already created for this authenticated user.
+router.post("/confirm-return", requireAuth, async (req, res, next) => {
+  try {
+    const preapprovalId = String(req.body?.preapprovalId || "").trim();
+    if (!preapprovalId) return res.status(400).json({ error: "Falta el identificador de la suscripción." });
+
+    const [user, existing] = await Promise.all([
+      prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, accountType: true } }),
+      prisma.subscription.findUnique({ where: { userId: req.user.id } })
+    ]);
+    if (!user) return res.status(404).json({ error: "Usuario no encontrado." });
+    if (!existing || existing.provider !== "MERCADO_PAGO" || existing.providerSubscriptionId !== preapprovalId) {
+      return res.status(409).json({ error: "La suscripción recibida no coincide con la iniciada desde esta cuenta." });
+    }
+
+    const preapproval = await mercadoPagoRequest(`/preapproval/${encodeURIComponent(preapprovalId)}`);
+    if (preapproval.id !== preapprovalId || preapproval.external_reference !== user.id) {
+      return res.status(403).json({ error: "Mercado Pago devolvió una suscripción que no pertenece a esta cuenta." });
+    }
+
+    const status = preapproval.status === "authorized"
+      ? "ACTIVE"
+      : ["cancelled", "canceled"].includes(preapproval.status)
+        ? "CANCELED"
+        : "PAST_DUE";
+    const nextPayment = preapproval.next_payment_date ? new Date(preapproval.next_payment_date) : null;
+    const existingEnd = existing.currentPeriodEnd ? new Date(existing.currentPeriodEnd) : null;
+    const fallbackEnd = new Date(preapproval.date_created || Date.now());
+    fallbackEnd.setDate(fallbackEnd.getDate() + 30);
+    const currentPeriodEnd = status === "CANCELED" && existingEnd
+      ? existingEnd
+      : nextPayment && !Number.isNaN(nextPayment.getTime())
+        ? nextPayment
+        : existingEnd || fallbackEnd;
+    const cancelAtPeriodEnd = status === "CANCELED"
+      && Boolean(existingEnd && existingEnd > new Date())
+      && (existing.status === "ACTIVE" || existing.cancelAtPeriodEnd);
+
+    const updated = await prisma.subscription.update({
+      where: { userId: user.id },
+      data: {
+        plan: user.accountType === "TALENT" ? "TALENT_PREMIUM" : "INSTITUTION_PREMIUM",
+        status,
+        currentPeriodStart: preapproval.date_created ? new Date(preapproval.date_created) : (existing.currentPeriodStart || new Date()),
+        currentPeriodEnd,
+        cancelAtPeriodEnd
+      }
+    });
+
+    return res.json({
+      message: status === "ACTIVE" ? "Suscripción confirmada." : "Mercado Pago todavía no confirmó la autorización.",
+      subscription: { ...buildEntitlements(user, updated), provider: updated.provider }
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // Creates a recurring monthly subscription. Premium remains locked until MP confirms it.
 router.post("/checkout", requireAuth, async (req, res, next) => {
   try {
@@ -98,7 +157,8 @@ router.post("/checkout", requireAuth, async (req, res, next) => {
           transaction_amount: price,
           currency_id: "ARS"
         },
-        back_url: `${frontendUrl}/home?payment=return`,
+        // Mercado Pago appends preapproval_id; use the root URL to avoid a second question mark and SPA deep-link 404s.
+        back_url: `${frontendUrl}/`,
         notification_url: `${apiUrl}/api/webhooks/mercadopago`
       }
     });
