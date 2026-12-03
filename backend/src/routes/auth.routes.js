@@ -85,13 +85,13 @@ router.get("/me", requireAuth, async (req, res, next) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
       select: {
-        id: true, email: true, username: true, accountType: true, createdAt: true,
+        id: true, email: true, username: true, accountType: true, createdAt: true, emailVerifiedAt: true,
         profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
         institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
     if (!user) return res.status(404).json({ error: "Usuario no encontrado." });
-    res.json({ user });
+    res.json({ user: { ...user, isAdmin: (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).includes(user.email.toLowerCase()) } });
   } catch (error) { next(error); }
 });
 
