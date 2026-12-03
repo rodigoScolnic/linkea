@@ -33,7 +33,7 @@ export default function AccountActionPage({ mode }) {
       <h1>{mode === "verify" ? "Verificá tu correo" : "Elegí una nueva contraseña"}</h1>
       {mode === "reset" && status !== "success" ? <>{!token && <p className="account-action-error">El enlace no es válido. Solicitá uno nuevo desde el inicio de sesión.</p>}<form onSubmit={submit}>
         <label>Nueva contraseña<input type="password" minLength="8" maxLength="72" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-        <button type="submit" disabled={status === "loading" || !token}>{status === "loading" ? "Guardando..." : "Actualizar contraseña"}</button>
+        {status === "error" && <p className="account-action-error">{message}</p>}<button type="submit" disabled={status === "loading" || !token}>{status === "loading" ? "Guardando..." : "Actualizar contraseña"}</button>
       </form></> : <p className={status === "error" ? "account-action-error" : "account-action-message"}>{status === "loading" ? "Estamos validando el enlace..." : message}</p>}
       <Link to="/">Volver a Linkea</Link>
     </section>
