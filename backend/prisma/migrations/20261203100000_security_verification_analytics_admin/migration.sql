@@ -1,7 +1,7 @@
 CREATE TYPE "VerificationStatus" AS ENUM ('NOT_REQUESTED','PENDING','APPROVED','REJECTED');
 CREATE TYPE "EmailActionPurpose" AS ENUM ('VERIFY_EMAIL','RESET_PASSWORD');
 CREATE TYPE "ReportStatus" AS ENUM ('OPEN','REVIEWING','RESOLVED','DISMISSED');
-ALTER TABLE "User" ADD COLUMN "emailVerifiedAt" TIMESTAMP(3), ADD COLUMN "suspendedAt" TIMESTAMP(3), ADD COLUMN "suspensionReason" VARCHAR(500);
+ALTER TABLE "User" ADD COLUMN "emailVerifiedAt" TIMESTAMP(3), ADD COLUMN "suspendedAt" TIMESTAMP(3), ADD COLUMN "suspensionReason" VARCHAR(500), ADD COLUMN "passwordChangedAt" TIMESTAMP(3);
 UPDATE "User" SET "emailVerifiedAt" = NOW() WHERE "emailVerifiedAt" IS NULL;
 ALTER TABLE "InstitutionProfile" ADD COLUMN "verificationStatus" "VerificationStatus" NOT NULL DEFAULT 'NOT_REQUESTED', ADD COLUMN "verificationMessage" VARCHAR(1000), ADD COLUMN "verificationWebsite" TEXT, ADD COLUMN "verificationRequestedAt" TIMESTAMP(3), ADD COLUMN "verificationReviewedAt" TIMESTAMP(3), ADD COLUMN "verificationNote" VARCHAR(1000);
 UPDATE "InstitutionProfile" SET "verificationStatus" = 'APPROVED' WHERE "isVerified" = true;
