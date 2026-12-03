@@ -22,7 +22,20 @@ router.post("/verification/request", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.post("/verification/resend", async (req, res, next) => {\n  try {\n    const { email } = z.object({ email: z.string().email().max(254) }).parse(req.body);\n    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });\n    if (user && !user.emailVerifiedAt) {\n      const token = await issueEmailActionToken(user.id, "VERIFY_EMAIL");\n      const url = actionUrl("/verify-email", token);\n      await sendActionEmail({ to: user.email, subject: "Verificá tu correo en Linkea", html: `<p>Confirmá tu correo para activar tu cuenta.</p><p><a href="${url}">Verificar mi correo</a></p>` });\n    }\n    res.json({ success: true, message: "Si la cuenta necesita verificación, enviamos un nuevo enlace." });\n  } catch (error) { next(error); }\n});\n\nrouter.post("/verification/confirm", async (req, res, next) => {
+router.post("/verification/resend", async (req, res, next) => {
+  try {
+    const { email } = z.object({ email: z.string().email().max(254) }).parse(req.body);
+    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+    if (user && !user.emailVerifiedAt) {
+      const token = await issueEmailActionToken(user.id, "VERIFY_EMAIL");
+      const url = actionUrl("/verify-email", token);
+      await sendActionEmail({ to: user.email, subject: "Verificá tu correo en Linkea", html: `<p>Confirmá tu correo para activar tu cuenta.</p><p><a href="${url}">Verificar mi correo</a></p>` });
+    }
+    res.json({ success: true, message: "Si la cuenta necesita verificación, enviamos un nuevo enlace." });
+  } catch (error) { next(error); }
+});
+
+router.post("/verification/confirm", async (req, res, next) => {
   try {
     const { token } = z.object({ token: z.string().min(20) }).parse(req.body);
     const action = await prisma.emailActionToken.findUnique({ where: { tokenHash: hashToken(token) } });
