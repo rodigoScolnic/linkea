@@ -31,7 +31,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
 app.get("/api/health", (req, res) => res.json({ status: "ok", service: "Linkea API" }));
 app.use("/api/auth", authRoutes);
-app.use("/api/account", accountRoutes);
+app.use("/api/account", rateLimit({ windowMs: 15 * 60 * 1000, limit: 8 }), accountRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/institution-profile", institutionProfileRoutes);
