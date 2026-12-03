@@ -138,7 +138,8 @@ function Navbar() {
     ...(!isGuest ? [{
       id: "opportunities",
       label: "Oportunidades",
-      links: [{ to: "/home/oportunidades", label: isInstitution ? "Mis convocatorias" : "Explorar oportunidades" }]
+      links: [{ to: "/home/oportunidades", label: isInstitution ? "Mis convocatorias" : "Explorar oportunidades" },
+        ...(!isInstitution ? [{ to: "/home/postulaciones", label: "Historial de postulaciones" }] : [])]
     }, {
       id: "communication",
       label: "Comunicación",
@@ -147,6 +148,7 @@ function Navbar() {
         { to: "/home/notificaciones", label: "Notificaciones", notifications: true }
       ]
     }] : []),
+    ...(user?.isAdmin ? [{ id: "admin", label: "Administración", links: [{ to: "/home/admin", label: "Panel de administración" }] }] : []),
     {
       id: "account",
       label: "Mi cuenta",
