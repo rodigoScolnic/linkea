@@ -5,6 +5,7 @@ import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/HomePage";
 import AccountActionPage from "./pages/AccountActionPage";
 import "./styles/brand-theme.css";
+import "./styles/feature-panels.css";
 
 function App() {
   return (
