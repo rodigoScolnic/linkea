@@ -26,7 +26,7 @@ function InstitutionProfile() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [verificationMessage, setVerificationMessage] = useState(institution.verificationMessage || "");
-  const [verificationWebsite, setVerificationWebsite] = useState(institution.website || "");
+  const [verificationWebsite, setVerificationWebsite] = useState(institution.verificationWebsite || institution.website || "");
   const [requestingVerification, setRequestingVerification] = useState(false);
 
   function updateField(event) {
