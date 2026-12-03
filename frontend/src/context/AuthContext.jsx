@@ -73,9 +73,9 @@ export function AuthProvider({ children }) {
   }
 
   async function register(userData) {
-    const response = await authApi.register(userData);
-    saveSession(response);
-    return response.user;
+    // Registration deliberately does not create a session: the account must
+    // verify its email and then sign in with the normal login flow.
+    return authApi.register(userData);
   }
 
   function enterGuest() {
