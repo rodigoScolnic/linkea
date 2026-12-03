@@ -117,11 +117,12 @@ router.get("/:id", requireAuth, async (req, res, next) => {
         id: true,
         username: true,
         accountType: true,
+        suspendedAt: true,
         profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
         institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
-    if (!user || (user.accountType === "TALENT" && !user.profile) || (user.accountType === "INSTITUTION" && !user.institutionProfile)) {
+    if (!user || user.suspendedAt || (user.accountType === "TALENT" && !user.profile) || (user.accountType === "INSTITUTION" && !user.institutionProfile)) {
       return res.status(404).json({ error: "No encontramos ese perfil." });
     }
     if (id !== req.user.id) await prisma.profileView.create({ data: { ownerId: id, viewerId: req.user.id } });
