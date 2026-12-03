@@ -56,13 +56,21 @@ export function initializeSocket(server) {
     }
   });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
       if (!token) return next(new Error("No autorizado."));
       const payload = jwt.verify(token, process.env.JWT_SECRET);
       if (!payload.sub) return next(new Error("Sesión inválida."));
-      socket.data.userId = payload.sub;
+      const user = await prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: { id: true, suspendedAt: true, passwordChangedAt: true }
+      });
+      if (!user || user.suspendedAt) return next(new Error("La cuenta no está habilitada para conectarse."));
+      if (user.passwordChangedAt && payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+        return next(new Error("La sesión venció. Iniciá sesión nuevamente."));
+      }
+      socket.data.userId = user.id;
       next();
     } catch {
       next(new Error("La sesión no es válida o venció."));
@@ -122,11 +130,11 @@ export function initializeSocket(server) {
         if (!recipientId) return acknowledge({ ok: false, error: "No se pudo identificar al destinatario." });
 
         const senderResult = await getUserEntitlements(userId);
-        const recipient = await prisma.user.findUnique({
-          where: { id: recipientId },
-          select: { id: true, accountType: true }
-        });
-        if (!senderResult || !recipient) {
+        const [sender, recipient] = await Promise.all([
+          prisma.user.findUnique({ where: { id: userId }, select: { id: true, suspendedAt: true } }),
+          prisma.user.findUnique({ where: { id: recipientId }, select: { id: true, accountType: true, suspendedAt: true } })
+        ]);
+        if (!senderResult || !sender || sender.suspendedAt || !recipient || recipient.suspendedAt) {
           return acknowledge({ ok: false, error: "No se pudo validar a los participantes." });
         }
 

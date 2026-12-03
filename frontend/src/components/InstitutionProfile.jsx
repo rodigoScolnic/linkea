@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { institutionProfileApi } from "../services/api";
+import { institutionProfileApi, accountApi } from "../services/api";
 import genericUser from "../assets/images/genericUser.png";
 
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
@@ -25,6 +25,9 @@ function InstitutionProfile() {
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [verificationMessage, setVerificationMessage] = useState(institution.verificationMessage || "");
+  const [verificationWebsite, setVerificationWebsite] = useState(institution.verificationWebsite || institution.website || "");
+  const [requestingVerification, setRequestingVerification] = useState(false);
 
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -52,6 +55,13 @@ function InstitutionProfile() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function requestVerification(event) {
+    event.preventDefault(); setRequestingVerification(true); setError(""); setNotice("");
+    try { await accountApi.requestVerification(token, verificationMessage, verificationWebsite || null); await refreshUser(); setNotice("Solicitud enviada. El equipo de Linkea la revisará."); }
+    catch (err) { setError(err.message || "No pudimos enviar la solicitud."); }
+    finally { setRequestingVerification(false); }
   }
 
   async function uploadLogo(event) {
@@ -99,6 +109,11 @@ function InstitutionProfile() {
         <p>Presentá tu organización para que artistas y profesionales conozcan tu trabajo.</p>
       </header>
 
+      <section className="institution-verification-box">
+        <div><strong>{institution.isVerified ? "Institución verificada" : institution.verificationStatus === "PENDING" ? "Verificación en revisión" : institution.verificationStatus === "REJECTED" ? "Solicitud rechazada" : "Verificá tu institución"}</strong><p>{institution.isVerified ? "Tu perfil muestra la insignia de institución verificada." : institution.verificationStatus === "PENDING" ? "Ya recibimos tu solicitud. Te avisaremos cuando haya una resolución." : institution.verificationNote || "Completá los datos y contanos cómo podemos comprobar la identidad de tu organización."}</p></div>
+        {!institution.isVerified && institution.verificationStatus !== "PENDING" && <form onSubmit={requestVerification}><label>Sitio web institucional<input type="url" value={verificationWebsite} onChange={e=>setVerificationWebsite(e.target.value)} placeholder="https://..." /></label><label>Información para verificar<textarea value={verificationMessage} onChange={e=>setVerificationMessage(e.target.value)} minLength={20} maxLength={1000} required placeholder="Contanos dónde podemos corroborar la actividad de la institución..." /></label><button type="submit" disabled={requestingVerification}>{requestingVerification ? "Enviando..." : "Solicitar verificación"}</button></form>}
+      </section>
+
       <div className="institution-profile-editor-layout">
         <aside className="institution-profile-preview">
           <img src={institution.logoUrl || genericUser} alt={`Logo de ${institution.name || "tu institución"}`} />
@@ -112,7 +127,8 @@ function InstitutionProfile() {
             {uploadingLogo ? "Subiendo logo..." : institution.logoUrl ? "Cambiar logo" : "Agregar logo"}
           </button>
           <input ref={logoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadLogo} hidden />
-          <small>JPG, PNG o WEBP · máximo 5 MB</small>\n          <div className="institution-media-manager"><h3>Fotos y videos del perfil</h3><button type="button" onClick={() => mediaInputRef.current?.click()} disabled={uploadingMedia}>{uploadingMedia ? "Subiendo..." : "Agregar foto o video"}</button><input ref={mediaInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={uploadMedia} hidden /><div className="institution-media-list">{(institution.media || []).map((item) => <div key={item.id}>{item.type === "video" ? <video src={item.url} controls /> : <img src={item.url} alt={item.fileName || "Foto institucional"} />}<button type="button" onClick={() => deleteMedia(item.id)}>Eliminar</button></div>)}</div></div>
+          <small>JPG, PNG o WEBP · máximo 5 MB</small>
+          <div className="institution-media-manager"><h3>Fotos y videos del perfil</h3><button type="button" onClick={() => mediaInputRef.current?.click()} disabled={uploadingMedia}>{uploadingMedia ? "Subiendo..." : "Agregar foto o video"}</button><input ref={mediaInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={uploadMedia} hidden /><div className="institution-media-list">{(institution.media || []).map((item) => <div key={item.id}>{item.type === "video" ? <video src={item.url} controls /> : <img src={item.url} alt={item.fileName || "Foto institucional"} />}<button type="button" onClick={() => deleteMedia(item.id)}>Eliminar</button></div>)}</div></div>
         </aside>
 
         <form className="institution-profile-form" onSubmit={saveProfile}>

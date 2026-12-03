@@ -13,6 +13,8 @@ import ReceivedLikes from "../components/ReceivedLikes";
 import PremiumPlanPage from "./PremiumPlanPage";
 import PublicProfilePage from "./PublicProfilePage";
 import InstitutionProfile from "../components/InstitutionProfile";
+import ApplicationHistory from "../components/ApplicationHistory";
+import AdminPanel from "../components/AdminPanel";
 import { useAuth } from "../context/AuthContext";
 import "../styles/home.css";
 
@@ -40,6 +42,8 @@ const HomePage = () => {
           {!isGuest && <Route path="contactos" element={<ProfessionalHub />} />}
           {!isGuest && <Route path="mensajes" element={<MessagesPage />} />}
           {!isGuest && <Route path="oportunidades" element={<OpportunityHub />} />}
+          {!isGuest && !isInstitution && <Route path="postulaciones" element={<ApplicationHistory />} />}
+          {!isGuest && user?.isAdmin && <Route path="admin" element={<AdminPanel />} />}
           {!isGuest && <Route path="notificaciones" element={<NotificationCenter />} />}
           <Route path="*" element={<Navigate to="inicio" replace />} />
         </Routes>

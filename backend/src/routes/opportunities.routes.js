@@ -121,6 +121,18 @@ router.put("/:id", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get("/applications/mine", requireAuth, async (req, res, next) => {
+  try {
+    if (await accountType(req.user.id) !== "TALENT") return res.status(403).json({ error: "El historial de postulaciones es exclusivo para talentos." });
+    const applications = await prisma.application.findMany({
+      where: { talentId: req.user.id },
+      include: { opportunity: { include: { institution: { select: { id: true, username: true, institutionProfile: { select: { name: true, logoUrl: true, isVerified: true } } } } } },
+      orderBy: { createdAt: "desc" }, take: 200
+    });
+    res.json({ applications });
+  } catch (error) { next(error); }
+});
+
 router.get("/:id/applications", requireAuth, async (req, res, next) => {
   try {
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);

@@ -25,6 +25,22 @@ export async function apiRequest(path, { method = "GET", token, body } = {}) {
   return data;
 }
 
+export const accountApi = {
+  requestVerification: (token, message, website) => apiRequest("/api/institution-profile/verification", { method: "POST", token, body: { message, website } }),
+  profileStats: (token) => apiRequest("/api/profile/stats", { token }),
+  report: (token, payload) => apiRequest("/api/account/reports", { method: "POST", token, body: payload }),
+};
+
+export const adminApi = {
+  overview: (token) => apiRequest("/api/admin/overview", { token }),
+  institutions: (token, status = "PENDING") => apiRequest(`/api/admin/institutions?status=${encodeURIComponent(status)}`, { token }),
+  verifyInstitution: (token, id, decision, note) => apiRequest(`/api/admin/institutions/${encodeURIComponent(id)}/verification`, { method: "PATCH", token, body: { decision, note } }),
+  users: (token, q = "") => apiRequest(`/api/admin/users?q=${encodeURIComponent(q)}`, { token }),
+  suspendUser: (token, id, suspended, reason) => apiRequest(`/api/admin/users/${encodeURIComponent(id)}/suspension`, { method: "PATCH", token, body: { suspended, reason } }),
+  reports: (token) => apiRequest("/api/admin/reports", { token }),
+  updateReport: (token, id, status, adminNote) => apiRequest(`/api/admin/reports/${encodeURIComponent(id)}`, { method: "PATCH", token, body: { status, adminNote } }),
+};
+
 export const homeApi = {
   overview: (token) => apiRequest("/api/home/overview", { token }),
 };
@@ -42,6 +58,10 @@ export const authApi = {
   register: (userData) =>
     apiRequest("/api/auth/register", { method: "POST", body: userData }),
   me: (token) => apiRequest("/api/auth/me", { token }),
+  resendVerification: (email) => apiRequest("/api/account/verification/resend", { method: "POST", body: { email } }),
+  forgotPassword: (email) => apiRequest("/api/account/password/forgot", { method: "POST", body: { email } }),
+  confirmVerification: (token) => apiRequest("/api/account/verification/confirm", { method: "POST", body: { token } }),
+  resetPassword: (token, password) => apiRequest("/api/account/password/reset", { method: "POST", body: { token, password } }),
 };
 
 export const institutionProfileApi = {
@@ -175,6 +195,7 @@ export const opportunitiesApi = {
   applications: (token, opportunityId) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications`, { token }),
   updateApplication: (token, opportunityId, applicationId, status) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications/${encodeURIComponent(applicationId)}`, { method: "PATCH", token, body: { status } }),
   updateStatus: (token, opportunityId, status) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/status`, { method: "PATCH", token, body: { status } }),
+  myApplications: (token) => apiRequest("/api/opportunities/applications/mine", { token }),
 };
 
 export const notificationsApi = {

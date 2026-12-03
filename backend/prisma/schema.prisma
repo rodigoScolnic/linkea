@@ -40,6 +40,25 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum VerificationStatus {
+  NOT_REQUESTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EmailActionPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
 enum NotificationType {
   NEW_OPPORTUNITY
   NEW_APPLICATION
@@ -53,9 +72,13 @@ model User {
   email String @unique
   username String @unique
   passwordHash String
+  passwordChangedAt DateTime?
   accountType AccountType @default(TALENT)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  emailVerifiedAt DateTime?
+  suspendedAt DateTime?
+  suspensionReason String? @db.VarChar(500)
   profile Profile?
   subscription Subscription?
   institutionProfile InstitutionProfile?
@@ -72,6 +95,11 @@ model User {
   applications Application[] @relation("TalentApplications")
   notificationsReceived Notification[] @relation("NotificationRecipient")
   notificationsSent Notification[] @relation("NotificationActor")
+  emailActionTokens EmailActionToken[]
+  profileViewsAsViewer ProfileView[] @relation("ProfileViewViewer")
+  profileViewsReceived ProfileView[] @relation("ProfileViewOwner")
+  reportsMade UserReport[] @relation("ReportAuthor")
+  reportsAgainst UserReport[] @relation("ReportTarget")
 }
 model Profile {
   id String @id @default(uuid())
@@ -104,6 +132,12 @@ model InstitutionProfile {
   logoUrl String?
   specialties String[] @default([])
   isVerified Boolean @default(false)
+  verificationStatus VerificationStatus @default(NOT_REQUESTED)
+  verificationMessage String? @db.VarChar(1000)
+  verificationWebsite String?
+  verificationRequestedAt DateTime?
+  verificationReviewedAt DateTime?
+  verificationNote String? @db.VarChar(1000)
   media InstitutionMedia[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -267,4 +301,43 @@ model Subscription {
   user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, currentPeriodEnd])
+}
+
+model EmailActionToken {
+  id String @id @default(uuid())
+  userId String
+  tokenHash String @unique
+  purpose EmailActionPurpose
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose, expiresAt])
+}
+
+model ProfileView {
+  id String @id @default(uuid())
+  ownerId String
+  viewerId String?
+  viewedAt DateTime @default(now())
+  owner User @relation("ProfileViewOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  viewer User? @relation("ProfileViewViewer", fields: [viewerId], references: [id], onDelete: SetNull)
+  @@index([ownerId, viewedAt])
+  @@index([ownerId, viewerId, viewedAt])
+}
+
+model UserReport {
+  id String @id @default(uuid())
+  authorId String
+  targetId String
+  reason String @db.VarChar(80)
+  details String? @db.VarChar(1500)
+  status ReportStatus @default(OPEN)
+  adminNote String? @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author User @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  target User @relation("ReportTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  @@index([status, createdAt])
+  @@index([targetId, createdAt])
 }

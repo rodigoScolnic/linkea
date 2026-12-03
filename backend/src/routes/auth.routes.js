@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
+import { actionUrl, issueEmailActionToken, sendActionEmail } from "../services/email.service.js";
 
 const router = Router();
 const vocalRegisters = VOCAL_REGISTERS;
@@ -32,7 +33,7 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({ identifier: z.string().min(1), password: z.string().min(1) });
 const tokenFor = user => jwt.sign({}, process.env.JWT_SECRET, { subject: user.id, expiresIn: process.env.JWT_EXPIRES_IN || "7d" });
-const safeUser = ({ passwordHash, ...user }) => user;
+const safeUser = ({ passwordHash, ...user }) => ({ ...user, isAdmin: (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).includes(String(user.email || "").toLowerCase()) });
 
 const userIncludes = {
   profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
@@ -55,7 +56,10 @@ router.post("/register", async (req, res, next) => {
       },
       include: userIncludes
     });
-    res.status(201).json({ user: safeUser(user), token: tokenFor(user) });
+    const actionToken = await issueEmailActionToken(user.id, "VERIFY_EMAIL");
+    const verificationUrl = actionUrl("/verify-email", actionToken);
+    const emailSent = await sendActionEmail({ to: user.email, subject: "Verificá tu correo en Linkea", html: `<p>¡Bienvenido/a a Linkea!</p><p>Confirmá tu correo para activar tu cuenta.</p><p><a href="${verificationUrl}">Verificar mi correo</a></p><p>El enlace vence en 24 horas.</p>` });
+    res.status(201).json({ user: safeUser(user), requiresEmailVerification: true, emailSent });
   } catch (error) { next(error); }
 });
 
@@ -70,6 +74,8 @@ router.post("/login", async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return res.status(401).json({ error: "Usuario o contraseña incorrectos." });
     }
+    if (user.suspendedAt) return res.status(403).json({ error: "Tu cuenta está suspendida. Contactá al equipo de Linkea." });
+    if (!user.emailVerifiedAt) return res.status(403).json({ code: "EMAIL_NOT_VERIFIED", error: "Verificá tu correo antes de iniciar sesión." });
     res.json({ user: safeUser(user), token: tokenFor(user) });
   } catch (error) { next(error); }
 });
@@ -79,13 +85,13 @@ router.get("/me", requireAuth, async (req, res, next) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
       select: {
-        id: true, email: true, username: true, accountType: true, createdAt: true,
+        id: true, email: true, username: true, accountType: true, createdAt: true, emailVerifiedAt: true,
         profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
         institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
     if (!user) return res.status(404).json({ error: "Usuario no encontrado." });
-    res.json({ user });
+    res.json({ user: { ...user, isAdmin: (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).includes(user.email.toLowerCase()) } });
   } catch (error) { next(error); }
 });
 

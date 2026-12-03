@@ -37,7 +37,7 @@ function ProfileMediaCarousel({ cover, media = [], alt = "Contenido del perfil" 
     onPointerUpCapture={handlePointerUp}
     onPointerCancelCapture={handlePointerCancel}
   >
-    {active.type === "video" ? <video key={active.id} src={active.url} controls playsInline preload="metadata" /> : <img key={active.id} src={active.url} alt={active.fileName || alt} draggable="false" />}
+    {active.type === "video" ? <video key={active.id} src={active.url} controls playsInline preload="metadata" /> : active.type === "audio" ? <div className="profile-media-audio"><span>♫</span><strong>{active.fileName || "Muestra vocal"}</strong><audio key={active.id} src={active.url} controls preload="metadata" /></div> : <img key={active.id} src={active.url} alt={active.fileName || alt} draggable="false" />}
     {items.length > 1 && <><button type="button" className="profile-media-arrow previous" onClick={() => move(-1)} aria-label="Contenido anterior">‹</button><button type="button" className="profile-media-arrow next" onClick={() => move(1)} aria-label="Contenido siguiente">›</button><div className="profile-media-indicators">{items.map((item, index) => <button key={item.id} type="button" className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={`Ver elemento ${index + 1}`} />)}</div><span className="profile-media-count">{activeIndex + 1}/{items.length}</span></>}
   </div>;
 }
