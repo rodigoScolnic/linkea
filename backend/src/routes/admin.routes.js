@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireAdmin } from "../middleware/admin.js";
+import { getIO } from "../realtime.js";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -81,6 +82,7 @@ router.patch("/users/:id/suspension", async (req, res, next) => {
       data: { suspendedAt: data.suspended ? new Date() : null, suspensionReason: data.suspended ? (data.reason || "Cuenta suspendida por administración.") : null },
       select: { id: true, username: true, email: true, suspendedAt: true, suspensionReason: true }
     });
+    if (data.suspended) getIO()?.in(`user:${user.id}`).disconnectSockets(true);
     res.json({ user });
   } catch (error) { next(error); }
 });
