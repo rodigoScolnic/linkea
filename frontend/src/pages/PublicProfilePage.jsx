@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { discoveryApi, invitationsApi } from "../services/api";
+import { discoveryApi, invitationsApi, accountApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import ProfileMediaCarousel from "../components/ProfileMediaCarousel";
 
@@ -18,6 +18,7 @@ function PublicProfilePage() {
   const [inviteError, setInviteError] = useState("");
   const [inviteNotice, setInviteNotice] = useState("");
   const [sendingInvite, setSendingInvite] = useState(false);
+  const [reportNotice, setReportNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -36,6 +37,13 @@ function PublicProfilePage() {
     loadProfile();
     return () => { active = false; };
   }, [token, id]);
+
+  async function reportProfile() {
+    const details = window.prompt("Contanos brevemente por qué querés denunciar este perfil:");
+    if (details === null) return;
+    try { await accountApi.report(token, { targetId: person.id, reason: "Otro", details }); setReportNotice("Recibimos tu denuncia. El equipo de Linkea la revisará."); }
+    catch (err) { setReportNotice(err.message || "No pudimos enviar la denuncia."); }
+  }
 
   async function sendInvitation(event) {
     event.preventDefault();
@@ -73,7 +81,7 @@ function PublicProfilePage() {
       <article className="public-profile-card">
         <div className="public-profile-details">
           <ProfileMediaCarousel cover={isInstitution ? institution.logoUrl : profile.photoUrl} media={media} alt={`Foto de ${name}`} />
-          <h1>{name}</h1>
+          <h1>{name} {isInstitution && institution.isVerified && <span className="institution-verified-badge" title="Institución verificada">✓ Verificada</span>}</h1>
           <p className="discover-username">@{person.username}</p>
           {isInstitution ? (
             <>
@@ -114,6 +122,7 @@ function PublicProfilePage() {
           )}
         </div>
 
+        <div className="public-profile-report"><button type="button" onClick={reportProfile}>Denunciar perfil</button>{reportNotice && <small role="status">{reportNotice}</small>}</div>
       </article>
     </section>
   );
