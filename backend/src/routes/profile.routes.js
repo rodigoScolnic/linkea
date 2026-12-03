@@ -91,8 +91,9 @@ async function uploadToStorage(req, res, next, kind) {
 
       if (entitlementResult.user.accountType === "TALENT") {
         const isVideo = contentType.startsWith("video/");
-        const mediaType = isVideo ? "video" : "image";
-        const limit = isVideo
+        const isAudio = contentType.startsWith("audio/");
+        const mediaType = isAudio ? "audio" : isVideo ? "video" : "image";
+        const limit = isAudio ? 5 : isVideo
           ? entitlementResult.entitlements.limits.videos
           : entitlementResult.entitlements.limits.photos;
         const used = await prisma.profileMedia.count({
@@ -101,8 +102,8 @@ async function uploadToStorage(req, res, next, kind) {
 
         if (used >= limit) {
           return res.status(429).json({
-            code: isVideo ? "VIDEO_LIMIT" : "PHOTO_LIMIT",
-            error: isVideo
+            code: isAudio ? "AUDIO_LIMIT" : isVideo ? "VIDEO_LIMIT" : "PHOTO_LIMIT",
+            error: isAudio ? `Tu plan permite hasta ${limit} audios en el portfolio.` : isVideo
               ? `Tu plan permite hasta ${limit} video(s) en el portfolio. Pasate a Premium para subir hasta 5.`
               : `Tu plan permite hasta ${limit} foto(s) en el portfolio. Pasate a Premium para subir hasta 10.`,
             limit,
