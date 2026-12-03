@@ -39,7 +39,16 @@ async function requireInstitution(userId) {
   });
 }
 
-router.post("/verification", requireAuth, async (req, res, next) => {\n  try {\n    if (!await requireInstitution(req.user.id)) return res.status(403).json({ error: "Esta sección es exclusiva para instituciones." });\n    const data = z.object({ message: z.string().trim().min(20).max(1000), website: z.string().url().max(255).optional().nullable() }).parse(req.body);\n    const institutionProfile = await prisma.institutionProfile.update({ where: { userId: req.user.id }, data: { verificationStatus: "PENDING", verificationMessage: data.message, verificationWebsite: data.website || null, verificationRequestedAt: new Date(), verificationReviewedAt: null, verificationNote: null, isVerified: false } });\n    res.status(201).json({ institutionProfile });\n  } catch (error) { next(error); }\n});\n\nrouter.get("/", requireAuth, async (req, res, next) => {
+router.post("/verification", requireAuth, async (req, res, next) => {
+  try {
+    if (!await requireInstitution(req.user.id)) return res.status(403).json({ error: "Esta sección es exclusiva para instituciones." });
+    const data = z.object({ message: z.string().trim().min(20).max(1000), website: z.string().url().max(255).optional().nullable() }).parse(req.body);
+    const institutionProfile = await prisma.institutionProfile.update({ where: { userId: req.user.id }, data: { verificationStatus: "PENDING", verificationMessage: data.message, verificationWebsite: data.website || null, verificationRequestedAt: new Date(), verificationReviewedAt: null, verificationNote: null, isVerified: false } });
+    res.status(201).json({ institutionProfile });
+  } catch (error) { next(error); }
+});
+
+router.get("/", requireAuth, async (req, res, next) => {
   try {
     if (!await requireInstitution(req.user.id)) return res.status(403).json({ error: "Esta sección es exclusiva para instituciones." });
     const institutionProfile = await prisma.institutionProfile.findUnique({ where: { userId: req.user.id }, include: { media: { orderBy: { createdAt: "desc" } } } });
