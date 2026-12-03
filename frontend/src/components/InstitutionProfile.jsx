@@ -127,7 +127,8 @@ function InstitutionProfile() {
             {uploadingLogo ? "Subiendo logo..." : institution.logoUrl ? "Cambiar logo" : "Agregar logo"}
           </button>
           <input ref={logoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadLogo} hidden />
-          <small>JPG, PNG o WEBP · máximo 5 MB</small>\n          <div className="institution-media-manager"><h3>Fotos y videos del perfil</h3><button type="button" onClick={() => mediaInputRef.current?.click()} disabled={uploadingMedia}>{uploadingMedia ? "Subiendo..." : "Agregar foto o video"}</button><input ref={mediaInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={uploadMedia} hidden /><div className="institution-media-list">{(institution.media || []).map((item) => <div key={item.id}>{item.type === "video" ? <video src={item.url} controls /> : <img src={item.url} alt={item.fileName || "Foto institucional"} />}<button type="button" onClick={() => deleteMedia(item.id)}>Eliminar</button></div>)}</div></div>
+          <small>JPG, PNG o WEBP · máximo 5 MB</small>
+          <div className="institution-media-manager"><h3>Fotos y videos del perfil</h3><button type="button" onClick={() => mediaInputRef.current?.click()} disabled={uploadingMedia}>{uploadingMedia ? "Subiendo..." : "Agregar foto o video"}</button><input ref={mediaInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={uploadMedia} hidden /><div className="institution-media-list">{(institution.media || []).map((item) => <div key={item.id}>{item.type === "video" ? <video src={item.url} controls /> : <img src={item.url} alt={item.fileName || "Foto institucional"} />}<button type="button" onClick={() => deleteMedia(item.id)}>Eliminar</button></div>)}</div></div>
         </aside>
 
         <form className="institution-profile-form" onSubmit={saveProfile}>
