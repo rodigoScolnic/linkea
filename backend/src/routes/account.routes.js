@@ -70,7 +70,7 @@ router.post("/password/reset", async (req, res, next) => {
     if (!action || action.purpose !== "RESET_PASSWORD" || action.usedAt || action.expiresAt < new Date()) return res.status(400).json({ error: "El enlace no es válido o venció. Solicitá uno nuevo." });
     const passwordHash = await bcrypt.hash(password, 12);
     await prisma.$transaction([
-      prisma.user.update({ where: { id: action.userId }, data: { passwordHash } }),
+      prisma.user.update({ where: { id: action.userId }, data: { passwordHash, passwordChangedAt: new Date() } }),
       prisma.emailActionToken.update({ where: { id: action.id }, data: { usedAt: new Date() } }),
       prisma.emailActionToken.updateMany({ where: { userId: action.userId, purpose: "RESET_PASSWORD", usedAt: null }, data: { usedAt: new Date() } })
     ]);
