@@ -11,7 +11,7 @@ const router = Router();
 const genders = ["Masculino", "Femenino", "Prefiero no contestar"];
 const experiences = ["Estudiante", "Amateur", "Semiprofesional", "Profesional"];
 const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const videoTypes = { "video/mp4": "mp4", "video/webm": "webm" };
+const videoTypes = { "video/mp4": "mp4", "video/webm": "webm" };\nconst audioTypes = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/webm": "weba" };
 const profileSchema = z.object({
   displayName: z.string().min(2).max(60),
   vocalRegister: z.enum(VOCAL_REGISTERS).nullable().optional(),
@@ -25,7 +25,7 @@ const profileSchema = z.object({
   repertoire: z.array(z.string().trim().min(1).max(120)).max(100).optional()
 });
 
-router.get("/", requireAuth, async (req, res, next) => {
+router.get("/stats", requireAuth, async (req, res, next) => {\n  try {\n    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);\n    const [totalViews, recentViews, uniqueViewers, receivedLikes, matches, applications] = await Promise.all([\n      prisma.profileView.count({ where: { ownerId: req.user.id } }),\n      prisma.profileView.count({ where: { ownerId: req.user.id, viewedAt: { gte: since } } }),\n      prisma.profileView.findMany({ where: { ownerId: req.user.id, viewedAt: { gte: since }, viewerId: { not: null } }, distinct: ["viewerId"], select: { viewerId: true } }),\n      prisma.like.count({ where: { toUserId: req.user.id } }),\n      prisma.match.count({ where: { OR: [{ userAId: req.user.id }, { userBId: req.user.id }] } }),\n      prisma.application.count({ where: { talentId: req.user.id } })\n    ]);\n    res.json({ stats: { totalViews, recentViews, uniqueViewers: uniqueViewers.length, receivedLikes, matches, applications } });\n  } catch (error) { next(error); }\n});\n\nrouter.get("/", requireAuth, async (req, res, next) => {
   try {
     const profile = await prisma.profile.findUnique({
       where: { userId: req.user.id },
@@ -61,10 +61,10 @@ router.put("/", requireAuth, async (req, res, next) => {
 async function uploadToStorage(req, res, next, kind) {
   try {
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
-    const types = kind === "photo" ? imageTypes : { ...imageTypes, ...videoTypes };
+    const types = kind === "photo" ? imageTypes : { ...imageTypes, ...videoTypes, ...audioTypes };
     const extension = types[contentType];
     if (!extension || !Buffer.isBuffer(req.body) || req.body.length === 0) {
-      return res.status(400).json({ error: kind === "photo" ? "Seleccioná una imagen JPG, PNG o WEBP." : "Formato no válido. Usá JPG, PNG, WEBP, MP4 o WEBM." });
+      return res.status(400).json({ error: kind === "photo" ? "Seleccioná una imagen JPG, PNG o WEBP." : "Formato no válido. Usá JPG, PNG, WEBP, MP4, WEBM o audio MP3, M4A, WAV, OGG." });
     }
     // The avatar endpoint (/photo) is a single profile-picture slot.
     // Portfolio quotas apply to uploaded media items (/media).
@@ -127,7 +127,7 @@ async function uploadToStorage(req, res, next, kind) {
       update: {}
     });
     const media = await prisma.profileMedia.create({
-      data: { profileId: profile.id, url, type: contentType.startsWith("video/") ? "video" : "image", fileName: req.headers["x-file-name"] || null }
+      data: { profileId: profile.id, url, type: contentType.startsWith("video/") ? "video" : contentType.startsWith("audio/") ? "audio" : "image", fileName: req.headers["x-file-name"] || null }
     });
     return res.status(201).json({ media });
   } catch (error) {
@@ -137,7 +137,7 @@ async function uploadToStorage(req, res, next, kind) {
 }
 
 router.put("/photo", requireAuth, express.raw({ type: [...Object.keys(imageTypes)], limit: "5mb" }), (req, res, next) => uploadToStorage(req, res, next, "photo"));
-router.post("/media", requireAuth, express.raw({ type: [...Object.keys(imageTypes), ...Object.keys(videoTypes)], limit: "50mb" }), (req, res, next) => uploadToStorage(req, res, next, "media"));
+router.post("/media", requireAuth, express.raw({ type: [...Object.keys(imageTypes), ...Object.keys(videoTypes), ...Object.keys(audioTypes)], limit: "50mb" }), (req, res, next) => uploadToStorage(req, res, next, "media"));
 
 router.delete("/media/:id", requireAuth, async (req, res, next) => {
   try {
