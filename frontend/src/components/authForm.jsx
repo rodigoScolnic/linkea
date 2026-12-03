@@ -71,9 +71,9 @@ const AuthForm = () => {
         : { institutionName: institutionName.trim(), institutionType })
     };
     try {
-      await register(userData);
+      const registration = await register(userData);
       closeRegister();
-      setAccountNotice("Creamos tu cuenta. Revisá tu correo y confirmá el enlace para poder iniciar sesión.");
+      setAccountNotice(registration.emailSent ? "Creamos tu cuenta. Revisá tu correo y confirmá el enlace para poder iniciar sesión." : "Creamos tu cuenta, pero todavía no está configurado el envío de correos. El equipo de Linkea debe completar esa configuración.");
       setRecoveryEmail(email.trim());
     } catch (requestError) {
       setError(requestError.message || "No se pudo crear la cuenta.");
@@ -94,7 +94,7 @@ const AuthForm = () => {
         {error && <p className="auth-error" role="alert">{error}</p>}
         {accountNotice && <div className="auth-account-notice"><p>{accountNotice}</p><button type="button" onClick={async () => { try { await authApi.resendVerification(recoveryEmail); setAccountNotice("Si la cuenta necesita verificación, enviamos un nuevo enlace."); } catch (err) { setAccountNotice(err.message); } }}>Reenviar verificación</button></div>}
         <button className="register-trigger" type="button" onClick={() => { setForgotOpen((open) => !open); setRecoveryNotice(""); }}>¿Olvidaste tu contraseña?</button>
-        {forgotOpen && <form className="auth-recovery-form" onSubmit={async (event) => { event.preventDefault(); setRecoveryNotice(""); try { const result = await authApi.forgotPassword(recoveryEmail || identifier); setRecoveryNotice(result.message || "Si el correo está registrado, recibirás un enlace."); } catch (err) { setRecoveryNotice(err.message); } }}><input type="email" value={recoveryEmail || identifier} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="Tu correo electrónico" required /><button type="submit">Enviar enlace</button>{recoveryNotice && <small role="status">{recoveryNotice}</small>}</form>}
+        {forgotOpen && <form className="auth-recovery-form" onSubmit={async (event) => { event.preventDefault(); setRecoveryNotice(""); try { const result = await authApi.forgotPassword(recoveryEmail || identifier); setRecoveryNotice(result.message || "Si el correo está registrado, recibirás un enlace."); } catch (err) { setRecoveryNotice(err.message); } }}><input type="email" value={recoveryEmail} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="Tu correo electrónico" required /><button type="submit">Enviar enlace</button>{recoveryNotice && <small role="status">{recoveryNotice}</small>}</form>}
         <p>Si no tenés cuenta{" "}
           <button className="register-trigger" type="button" onClick={() => { setError(""); setIsRegisterOpen(true); }}>Registrate</button>
         </p>
