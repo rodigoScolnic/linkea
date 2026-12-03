@@ -29,15 +29,16 @@ const profileSchema = z.object({
 router.get("/stats", requireAuth, async (req, res, next) => {
   try {
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const [totalViews, recentViews, uniqueViewers, receivedLikes, matches, applications] = await Promise.all([
+    const [totalViews, recentViews, uniqueViewers, institutionVisitors, receivedLikes, matches, applications] = await Promise.all([
       prisma.profileView.count({ where: { ownerId: req.user.id } }),
       prisma.profileView.count({ where: { ownerId: req.user.id, viewedAt: { gte: since } } }),
       prisma.profileView.findMany({ where: { ownerId: req.user.id, viewedAt: { gte: since }, viewerId: { not: null } }, distinct: ["viewerId"], select: { viewerId: true } }),
+      prisma.profileView.findMany({ where: { ownerId: req.user.id, viewer: { is: { accountType: "INSTITUTION" } } }, distinct: ["viewerId"], select: { viewerId: true } }),
       prisma.like.count({ where: { toUserId: req.user.id } }),
       prisma.match.count({ where: { OR: [{ userAId: req.user.id }, { userBId: req.user.id }] } }),
       prisma.application.count({ where: { talentId: req.user.id } })
     ]);
-    res.json({ stats: { totalViews, recentViews, uniqueViewers: uniqueViewers.length, receivedLikes, matches, applications } });
+    res.json({ stats: { totalViews, recentViews, uniqueViewers: uniqueViewers.length, institutionVisitors: institutionVisitors.length, receivedLikes, matches, applications } });
   } catch (error) { next(error); }
 });
 
