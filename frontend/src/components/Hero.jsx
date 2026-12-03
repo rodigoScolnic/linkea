@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gUser from "../assets/images/genericUser.png";
 import { useAuth } from "../context/AuthContext";
-import { profileApi } from "../services/api";
+import { profileApi, accountApi } from "../services/api";
 import { useNavigate } from "react-router";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
@@ -21,9 +21,14 @@ const Hero = ({ user }) => {
   const [form, setForm] = useState(emptyForm);
   const [deletingMedia, setDeletingMedia] = useState("");
   const [galleryPage, setGalleryPage] = useState(0);
+  const [profileStats, setProfileStats] = useState(null);
 
   useEffect(() => {
     if (isTalent && token) refreshSubscription().catch(() => {});
+  }, [token, isTalent]);
+
+  useEffect(() => {
+    if (isTalent && token) accountApi.profileStats(token).then((data) => setProfileStats(data.stats)).catch(() => {});
   }, [token, isTalent]);
 
   if (!user) return (
@@ -72,8 +77,8 @@ const Hero = ({ user }) => {
 
   async function handleMediaChange(event) {
     const selected = Array.from(event.target.files || []); event.target.value = ""; if (!selected.length) return;
-    const valid = selected.filter((file) => (["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"].includes(file.type)) && file.size <= 50 * 1024 * 1024);
-    setMediaError(valid.length !== selected.length ? "Se aceptan JPG, PNG, WEBP, MP4 y WEBM de hasta 50 MB cada uno." : "");
+    const valid = selected.filter((file) => (["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "audio/mpeg", "audio/mp4", "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm"].includes(file.type)) && file.size <= 50 * 1024 * 1024);
+    setMediaError(valid.length !== selected.length ? "Se aceptan imágenes, videos y audios MP3, M4A, WAV, OGG o WEBM de hasta 50 MB." : "");
     if (!valid.length) return;
     setUploadingMedia(true);
     try { for (const file of valid) await profileApi.uploadMedia(token, file); await refreshUser(); await refreshSubscription(); }
@@ -112,7 +117,8 @@ const Hero = ({ user }) => {
           {profile.languages?.length > 0 && <p className="profile-meta-line">Idiomas: {profile.languages.join(", ")}</p>}
           {profile.repertoire?.length > 0 && <div className="profile-extra-list"><strong>Repertorio</strong><p>{profile.repertoire.join(" · ")}</p></div>}
           {profile.interests?.length > 0 && <div className="profile-interests">{profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
-          <div className="profile-details"><span>Correo</span><p>{user.email}</p></div>
+          <div className="profile-details"><span>Correo</span><p>{user.email} {user.emailVerifiedAt && <small className="email-verified-label">· Verificado</small>}</p></div>
+          {profileStats && <section className="profile-stats-card"><div><strong>{profileStats.totalViews}</strong><span>Visitas al perfil</span></div><div><strong>{profileStats.recentViews}</strong><span>Últimos 30 días</span></div><div><strong>{profileStats.receivedLikes}</strong><span>Likes recibidos</span></div><div><strong>{profileStats.applications}</strong><span>Postulaciones</span></div></section>}
           <button type="button" className="profile-edit-button" onClick={startEditing}>Editar mi perfil</button>
           {profileNotice && <p className="profile-success" role="status">{profileNotice}</p>}
           {profileError && !editing && <p className="profile-photo-error" role="alert">{profileError}</p>}
@@ -134,16 +140,16 @@ const Hero = ({ user }) => {
         </form>}
 
         <section className="profile-gallery">
-          <div className="profile-gallery-heading"><div><h2>Mi galería</h2><p>Compartí fotos y videos de tu trabajo artístico.</p>{isTalent && limits && <p className="profile-gallery-quota">{(subscription.usage?.photos ?? media.filter((item) => item.type !== "video").length)}/{limits.photos} fotos · {(subscription.usage?.videos ?? media.filter((item) => item.type === "video").length)}/{limits.videos} videos utilizados</p>}</div>
+          <div className="profile-gallery-heading"><div><h2>Mi galería</h2><p>Compartí fotos, videos y muestras de audio de tu trabajo artístico.</p>{isTalent && limits && <p className="profile-gallery-quota">{(subscription.usage?.photos ?? media.filter((item) => item.type !== "video").length)}/{limits.photos} fotos · {(subscription.usage?.videos ?? media.filter((item) => item.type === "video").length)}/{limits.videos} videos utilizados</p>}</div>
             <button type="button" className="profile-photo-button" onClick={() => mediaInputRef.current?.click()} disabled={uploadingMedia}>{uploadingMedia ? "Subiendo..." : "Agregar archivos"}</button>
-            <input ref={mediaInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple onChange={handleMediaChange} />
+            <input ref={mediaInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg,audio/webm" multiple onChange={handleMediaChange} />
           </div>
-          <p className="profile-gallery-hint">JPG, PNG, WEBP, MP4 o WEBM. Hasta 50 MB por archivo.</p>
+          <p className="profile-gallery-hint">JPG, PNG, WEBP, MP4, WEBM, MP3, M4A, WAV u OGG. Hasta 50 MB por archivo.</p>
           {mediaError && <p className="profile-photo-error" role="alert">{mediaError}</p>}
           {media.length ? <div className="profile-gallery-grid">{visibleMedia.map((item) => <div className="profile-gallery-item" key={item.id}>
-            {item.type === "video" ? <video src={item.url} controls preload="metadata" /> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}
+            {item.type === "video" ? <video src={item.url} controls preload="metadata" /> : item.type === "audio" ? <div className="profile-audio-item"><span>♫</span><strong>{item.fileName || "Muestra vocal"}</strong><audio src={item.url} controls preload="metadata" /></div> : <img src={item.url} alt={item.fileName || "Imagen de la galería"} loading="lazy" />}
             <button type="button" onClick={() => removeMedia(item)} disabled={deletingMedia === item.id}>{deletingMedia === item.id ? "Eliminando..." : "Eliminar"}</button>
-          </div>)}</div> : <p className="profile-gallery-empty">Todavía no agregaste fotos ni videos.</p>}
+          </div>)}</div> : <p className="profile-gallery-empty">Todavía no agregaste contenido a tu portfolio.</p>}
           {media.length > galleryPageSize && <div className="profile-gallery-pagination">
             <button type="button" onClick={() => setGalleryPage((page) => Math.max(0, page - 1))} disabled={galleryPage === 0}>Anterior</button>
             <span>{galleryPage + 1} / {galleryPageCount}</span>
