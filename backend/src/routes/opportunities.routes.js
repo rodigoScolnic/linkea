@@ -126,7 +126,7 @@ router.get("/applications/mine", requireAuth, async (req, res, next) => {
     if (await accountType(req.user.id) !== "TALENT") return res.status(403).json({ error: "El historial de postulaciones es exclusivo para talentos." });
     const applications = await prisma.application.findMany({
       where: { talentId: req.user.id },
-      include: { opportunity: { include: { institution: { select: { id: true, username: true, institutionProfile: { select: { name: true, logoUrl: true, isVerified: true } } } } } },
+      include: { opportunity: { include: { institution: { select: { id: true, username: true, institutionProfile: { select: { name: true, logoUrl: true, isVerified: true } } } } } } },
       orderBy: { createdAt: "desc" }, take: 200
     });
     res.json({ applications });
