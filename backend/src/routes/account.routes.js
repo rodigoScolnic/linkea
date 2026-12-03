@@ -56,8 +56,7 @@ router.post("/password/forgot", async (req, res, next) => {
     if (user) {
       const token = await issueEmailActionToken(user.id, "RESET_PASSWORD");
       const url = actionUrl("/reset-password", token);
-      const sent = await sendActionEmail({ to: user.email, subject: "Restablecé tu contraseña de Linkea", html: `<p>Recibimos un pedido para cambiar tu contraseña.</p><p><a href="${url}">Crear una nueva contraseña</a></p><p>El enlace vence en una hora. Si no fuiste vos, ignorá este mensaje.</p>` });
-      if (!sent) return res.status(503).json({ error: "No está configurado el envío de correos. Contactá al equipo de Linkea." });
+      await sendActionEmail({ to: user.email, subject: "Restablecé tu contraseña de Linkea", html: `<p>Recibimos un pedido para cambiar tu contraseña.</p><p><a href="${url}">Crear una nueva contraseña</a></p><p>El enlace vence en una hora. Si no fuiste vos, ignorá este mensaje.</p>` });
     }
     res.json({ success: true, message: "Si el correo está registrado, vas a recibir un enlace para restablecer la contraseña." });
   } catch (error) { next(error); }
