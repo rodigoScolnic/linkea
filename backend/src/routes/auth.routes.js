@@ -32,7 +32,7 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({ identifier: z.string().min(1), password: z.string().min(1) });
 const tokenFor = user => jwt.sign({}, process.env.JWT_SECRET, { subject: user.id, expiresIn: process.env.JWT_EXPIRES_IN || "7d" });
-const safeUser = ({ passwordHash, ...user }) => user;
+const safeUser = ({ passwordHash, ...user }) => ({ ...user, isAdmin: (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).includes(String(user.email || "").toLowerCase()) });
 
 const userIncludes = {
   profile: { include: { media: { orderBy: { createdAt: "desc" } } } },
