@@ -29,6 +29,7 @@ export const accountApi = {
   requestVerification: (token, message, website) => apiRequest("/api/institution-profile/verification", { method: "POST", token, body: { message, website } }),
   profileStats: (token) => apiRequest("/api/profile/stats", { token }),
   report: (token, payload) => apiRequest("/api/account/reports", { method: "POST", token, body: payload }),
+  block: (token, targetId) => apiRequest("/api/account/blocks", { method: "POST", token, body: { targetId } }),
 };
 
 export const adminApi = {
