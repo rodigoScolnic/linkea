@@ -4,8 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { profileApi, accountApi } from "../services/api";
 import { useNavigate } from "react-router";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
+import { TALENT_INTERESTS } from "../constants/talentInterests";
 
-const emptyForm = { displayName: "", bio: "", city: "", vocalRegister: "", gender: "", languages: "", experience: "", repertoire: "", interests: "" };
+const emptyForm = { displayName: "", bio: "", city: "", vocalRegister: "", gender: "", languages: "", experience: "", repertoire: "", interests: [] };
 const splitList = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
 
 const Hero = ({ user }) => {
@@ -55,11 +56,16 @@ const Hero = ({ user }) => {
       displayName: profile.displayName || user.username || "", bio: profile.bio || "", city: profile.city || "",
       vocalRegister: profile.vocalRegister || "", gender: profile.gender || "",
       languages: (profile.languages || []).join(", "), experience: profile.experience || "",
-      repertoire: (profile.repertoire || []).join(", "), interests: (profile.interests || []).join(", ")
+      repertoire: (profile.repertoire || []).join(", "), interests: (profile.interests || []).filter((item) => TALENT_INTERESTS.includes(item))
     });
     setProfileError(""); setProfileNotice(""); setEditing(true);
   }
   function updateField(event) { setForm((current) => ({ ...current, [event.target.name]: event.target.value })); }
+  function toggleInterest(interest) {
+    setForm((current) => ({ ...current, interests: current.interests.includes(interest)
+      ? current.interests.filter((item) => item !== interest)
+      : current.interests.length < 5 ? [...current.interests, interest] : current.interests }));
+  }
 
   async function saveProfile(event) {
     event.preventDefault(); setProfileError(""); setProfileNotice("");
@@ -68,7 +74,7 @@ const Hero = ({ user }) => {
         displayName: form.displayName.trim(), bio: form.bio.trim() || null, city: form.city.trim() || null,
         vocalRegister: form.vocalRegister || null, gender: form.gender || null,
         languages: splitList(form.languages), experience: form.experience || null,
-        repertoire: splitList(form.repertoire), interests: splitList(form.interests)
+        repertoire: splitList(form.repertoire), interests: form.interests
       });
       await refreshUser(); setEditing(false); setProfileNotice("Tu perfil se actualizó correctamente.");
     } catch (error) { setProfileError(error.message || "No pudimos guardar los cambios."); }
@@ -116,7 +122,7 @@ const Hero = ({ user }) => {
           {profile.experience && <p className="profile-meta-line">Experiencia: {profile.experience}</p>}
           {profile.languages?.length > 0 && <p className="profile-meta-line">Idiomas: {profile.languages.join(", ")}</p>}
           {profile.repertoire?.length > 0 && <div className="profile-extra-list"><strong>Repertorio</strong><p>{profile.repertoire.join(" · ")}</p></div>}
-          {profile.interests?.length > 0 && <div className="profile-interests">{profile.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
+          {profile.interests?.filter((interest) => TALENT_INTERESTS.includes(interest)).length > 0 && <div className="profile-interests">{profile.interests.filter((interest) => TALENT_INTERESTS.includes(interest)).map((interest) => <span key={interest}>{interest}</span>)}</div>}
           <div className="profile-details"><span>Correo</span><p>{user.email} {user.emailVerifiedAt && <small className="email-verified-label">· Verificado</small>}</p></div>
           {profileStats && <section className="profile-stats-card"><div><strong>{profileStats.totalViews}</strong><span>Visitas al perfil</span></div><div><strong>{profileStats.recentViews}</strong><span>Últimos 30 días</span></div><div><strong>{profileStats.institutionVisitors}</strong><span>Instituciones interesadas</span></div><div><strong>{profileStats.receivedLikes}</strong><span>Likes recibidos</span></div><div><strong>{profileStats.matches}</strong><span>Conexiones</span></div><div><strong>{profileStats.applications}</strong><span>Postulaciones</span></div></section>}
           <button type="button" className="profile-edit-button" onClick={startEditing}>Editar mi perfil</button>
@@ -134,7 +140,7 @@ const Hero = ({ user }) => {
           <label>Idiomas <span>(separados por coma)</span><input name="languages" value={form.languages} onChange={updateField} placeholder="Español, Italiano, Inglés" /></label>
           <label>Experiencia<select name="experience" value={form.experience} onChange={updateField}><option value="">Sin especificar</option>{["Estudiante","Amateur","Semiprofesional","Profesional"].map((v) => <option key={v}>{v}</option>)}</select></label>
           <label>Repertorio <span>(separá las obras por coma)</span><textarea name="repertoire" value={form.repertoire} onChange={updateField} rows="3" placeholder="La Traviata, Don Giovanni..." /></label>
-          <label>Intereses <span>(separados por coma)</span><input name="interests" value={form.interests} onChange={updateField} /></label>
+          <fieldset className="profile-interest-picker"><legend>Intereses artísticos <span>(elegí hasta 5)</span></legend><div className="profile-interest-options">{TALENT_INTERESTS.map((interest) => <label className={`profile-interest-option ${form.interests.includes(interest) ? "is-selected" : ""}`} key={interest}><input type="checkbox" checked={form.interests.includes(interest)} onChange={() => toggleInterest(interest)} disabled={!form.interests.includes(interest) && form.interests.length >= 5} /><span>{interest}</span></label>)}</div><small>{form.interests.length} de 5 seleccionados</small></fieldset>
           {profileError && <p className="profile-photo-error" role="alert">{profileError}</p>}
           <div className="profile-edit-actions"><button type="submit">Guardar cambios</button><button type="button" onClick={() => setEditing(false)}>Cancelar</button></div>
         </form>}
