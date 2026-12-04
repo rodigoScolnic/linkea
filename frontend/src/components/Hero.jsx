@@ -42,6 +42,7 @@ const Hero = ({ user }) => {
   );
 
   const profile = user.profile || {};
+  const legacyInterests = (profile.interests || []).filter((item) => !TALENT_INTERESTS.includes(item));
   const isPremium = Boolean(subscription?.isPremium);
   const limits = subscription?.limits;
 
@@ -140,7 +141,7 @@ const Hero = ({ user }) => {
           <label>Idiomas <span>(separados por coma)</span><input name="languages" value={form.languages} onChange={updateField} placeholder="Español, Italiano, Inglés" /></label>
           <label>Experiencia<select name="experience" value={form.experience} onChange={updateField}><option value="">Sin especificar</option>{["Estudiante","Amateur","Semiprofesional","Profesional"].map((v) => <option key={v}>{v}</option>)}</select></label>
           <label>Repertorio <span>(separá las obras por coma)</span><textarea name="repertoire" value={form.repertoire} onChange={updateField} rows="3" placeholder="La Traviata, Don Giovanni..." /></label>
-          <fieldset className="profile-interest-picker"><legend>Intereses artísticos <span>(elegí hasta 5)</span></legend><div className="profile-interest-options">{TALENT_INTERESTS.map((interest) => <label className={`profile-interest-option ${form.interests.includes(interest) ? "is-selected" : ""}`} key={interest}><input type="checkbox" checked={form.interests.includes(interest)} onChange={() => toggleInterest(interest)} disabled={!form.interests.includes(interest) && form.interests.length >= 5} /><span>{interest}</span></label>)}</div><small>{form.interests.length} de 5 seleccionados</small></fieldset>
+          <fieldset className="profile-interest-picker"><legend>Intereses artísticos <span>(elegí hasta 5)</span></legend><div className="profile-interest-options">{TALENT_INTERESTS.map((interest) => <label className={`profile-interest-option ${form.interests.includes(interest) ? "is-selected" : ""}`} key={interest}><input type="checkbox" checked={form.interests.includes(interest)} onChange={() => toggleInterest(interest)} disabled={!form.interests.includes(interest) && form.interests.length >= 5} /><span>{interest}</span></label>)}</div><small>{form.interests.length} de 5 seleccionados</small>{legacyInterests.length > 0 && <p className="profile-interest-legacy-note">Las etiquetas anteriores que no estén en esta lista dejarán de mostrarse y se reemplazarán por las categorías que elijas al guardar.</p>}</fieldset>
           {profileError && <p className="profile-photo-error" role="alert">{profileError}</p>}
           <div className="profile-edit-actions"><button type="submit">Guardar cambios</button><button type="button" onClick={() => setEditing(false)}>Cancelar</button></div>
         </form>}
