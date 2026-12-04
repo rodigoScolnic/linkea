@@ -3,9 +3,11 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
+import { TALENT_INTERESTS } from "../constants/talent-interests.js";
 
 const router = Router();
 const vocalRegisters = VOCAL_REGISTERS;
+const visibleTalent = (user) => user?.profile ? { ...user, profile: { ...user.profile, interests: (user.profile.interests || []).filter((item) => TALENT_INTERESTS.includes(item)) } } : user;
 
 router.get("/", requireAuth, async (req, res, next) => {
   try {
@@ -108,7 +110,7 @@ router.get("/", requireAuth, async (req, res, next) => {
       orderBy: { createdAt: "desc" }
     });
     const hasMore = foundUsers.length > take;
-    const users = hasMore ? foundUsers.slice(0, take) : foundUsers;
+    const users = (hasMore ? foundUsers.slice(0, take) : foundUsers).map(visibleTalent);
     res.json({ users, hasMore });
   } catch (error) { next(error); }
 });
@@ -133,7 +135,7 @@ router.get("/:id", requireAuth, async (req, res, next) => {
       return res.status(404).json({ error: "No encontramos ese perfil." });
     }
     if (id !== req.user.id) await prisma.profileView.create({ data: { ownerId: id, viewerId: req.user.id } });
-    res.json({ user });
+    res.json({ user: visibleTalent(user) });
   } catch (error) { next(error); }
 });
 
