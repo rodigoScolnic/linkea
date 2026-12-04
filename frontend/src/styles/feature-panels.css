@@ -41,3 +41,5 @@
 
 /* Talent profile: controlled artistic-interest selector */
 .profile-interest-picker{min-width:0;margin:0;padding:14px;border:1px solid #54303a;border-radius:12px;background:#151014}.profile-interest-picker legend{padding:0 6px;color:#f4e9ec;font-size:13px;font-weight:750}.profile-interest-picker legend span{color:#b8a8ae;font-size:11px;font-weight:500}.profile-interest-options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.profile-interest-option{display:inline-flex!important;grid-template-columns:none!important;align-items:center;gap:7px!important;padding:8px 11px;border:1px solid #52303a;border-radius:20px;background:#21171c;color:#d9cbd0!important;font-size:11px!important;cursor:pointer}.profile-interest-option input{width:14px;min-height:14px;margin:0;accent-color:#e8c56f}.profile-interest-option.is-selected{border-color:#b18b43;background:#35291c;color:#f4dfaa!important}.profile-interest-option:has(input:disabled){opacity:.45;cursor:not-allowed}.profile-interest-picker>small{color:#b8a8ae;font-size:10px}
+
+.profile-interest-legacy-note{margin:8px 0 0;color:#d9bd7a;font-size:10px;line-height:1.5}
