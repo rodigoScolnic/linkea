@@ -65,7 +65,15 @@ router.get("/", requireAuth, async (req, res, next) => {
       }
     });
 
-    const withUnread = await Promise.all(conversations.map(async (conversation) => ({
+    const visibleConversations = await Promise.all(conversations.map(async (conversation) => {
+      const otherId = getOtherParticipant(conversation, req.user.id);
+      const blocked = otherId && await prisma.userBlock.findFirst({
+        where: { OR: [{ blockerId: req.user.id, blockedId: otherId }, { blockerId: otherId, blockedId: req.user.id }] },
+        select: { id: true }
+      });
+      return blocked ? null : conversation;
+    }));
+    const withUnread = await Promise.all(visibleConversations.filter(Boolean).map(async (conversation) => ({
       ...conversation,
       unreadCount: await prisma.message.count({
         where: {
