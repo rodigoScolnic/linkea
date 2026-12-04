@@ -19,6 +19,9 @@ function PublicProfilePage() {
   const [inviteNotice, setInviteNotice] = useState("");
   const [sendingInvite, setSendingInvite] = useState(false);
   const [reportNotice, setReportNotice] = useState("");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [blockNotice, setBlockNotice] = useState("");
+  const [blocking, setBlocking] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -43,6 +46,22 @@ function PublicProfilePage() {
     if (details === null) return;
     try { await accountApi.report(token, { targetId: person.id, reason: "Otro", details }); setReportNotice("Recibimos tu denuncia. El equipo de Linkea la revisará."); }
     catch (err) { setReportNotice(err.message || "No pudimos enviar la denuncia."); }
+  }
+
+  async function blockProfile() {
+    if (!person || blocking) return;
+    if (!window.confirm(`¿Querés bloquear a @${person.username}? Dejará de aparecerte en Descubrir y no podrás abrir su perfil.`)) return;
+    setBlocking(true);
+    setBlockNotice("");
+    try {
+      await accountApi.block(token, person.id);
+      setBlockNotice("Cuenta bloqueada. Ya no aparecerá en tus búsquedas.");
+      setProfileMenuOpen(false);
+    } catch (err) {
+      setBlockNotice(err.message || "No pudimos bloquear esta cuenta.");
+    } finally {
+      setBlocking(false);
+    }
   }
 
   async function sendInvitation(event) {
@@ -76,7 +95,7 @@ function PublicProfilePage() {
     <section className="public-profile-page">
       <div className="public-profile-heading">
         <button className="public-profile-back" type="button" onClick={() => navigate(-1)}>← Volver</button>
-        <span className="discover-eyebrow">PERFIL</span>
+        <div className="public-profile-heading-actions"><span className="discover-eyebrow">PERFIL</span>{user && user.id !== person?.id && <div className="public-profile-menu-wrap"><button type="button" className="public-profile-menu-trigger" aria-label="Más opciones del perfil" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)}>···</button>{profileMenuOpen && <div className="public-profile-menu" role="menu"><button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); reportProfile(); }}>Denunciar perfil</button><button type="button" role="menuitem" className="is-danger" disabled={blocking} onClick={blockProfile}>{blocking ? "Bloqueando..." : "Bloquear cuenta"}</button></div>}</div>}</div>
       </div>
       <article className="public-profile-card">
         <div className="public-profile-details">
@@ -122,7 +141,7 @@ function PublicProfilePage() {
           )}
         </div>
 
-        <div className="public-profile-report"><button type="button" onClick={reportProfile}>Denunciar perfil</button>{reportNotice && <small role="status">{reportNotice}</small>}</div>
+        {(reportNotice || blockNotice) && <div className="public-profile-feedback" role="status">{blockNotice || reportNotice}</div>}
       </article>
     </section>
   );
