@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { discoveryApi, favoritesApi, invitationsApi, likesApi } from "../services/api";
+import { accountApi, discoveryApi, favoritesApi, invitationsApi, likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.png";
 import ProfileMediaCarousel from "./ProfileMediaCarousel";
@@ -35,6 +35,9 @@ function DiscoverPeople() {
   const [inviteMessage, setInviteMessage] = useState("");
   const [inviteError, setInviteError] = useState("");
   const [sendingInvite, setSendingInvite] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [profileActionNotice, setProfileActionNotice] = useState("");
+  const [blockingProfile, setBlockingProfile] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -157,6 +160,36 @@ function DiscoverPeople() {
       setInviteError(err.message || "No pudimos enviar la invitación.");
     } finally {
       setSendingInvite(false);
+    }
+  }
+
+  async function reportSelectedProfile() {
+    if (!selectedPerson) return;
+    const details = window.prompt("Contanos brevemente por qué querés denunciar este perfil:");
+    if (details === null) return;
+    try {
+      await accountApi.report(token, { targetId: selectedPerson.id, reason: "Otro", details });
+      setProfileActionNotice("Recibimos tu denuncia. El equipo de Linkea la revisará.");
+      setProfileMenuOpen(false);
+    } catch (err) {
+      setProfileActionNotice(err.message || "No pudimos enviar la denuncia.");
+    }
+  }
+
+  async function blockSelectedProfile() {
+    if (!selectedPerson || blockingProfile) return;
+    if (!window.confirm(`¿Querés bloquear a @${selectedPerson.username}? Dejará de aparecerte en Descubrir y no podrás abrir su perfil.`)) return;
+    setBlockingProfile(true);
+    try {
+      await accountApi.block(token, selectedPerson.id);
+      setPeople((current) => current.filter((person) => person.id !== selectedPerson.id));
+      setSelectedPerson(null);
+      setProfileMenuOpen(false);
+      setProfileActionNotice("Cuenta bloqueada. Ya no aparecerá en tus búsquedas.");
+    } catch (err) {
+      setProfileActionNotice(err.message || "No pudimos bloquear esta cuenta.");
+    } finally {
+      setBlockingProfile(false);
     }
   }
 
@@ -394,6 +427,14 @@ function DiscoverPeople() {
         <div className="discover-modal-backdrop" role="presentation" onClick={() => { setSelectedPerson(null); setInviteOpen(false); setInviteError(""); }}>
           <section className="discover-modal" role="dialog" aria-modal="true" aria-labelledby="discover-modal-title" onClick={(event) => event.stopPropagation()}>
             <button className="discover-modal-close" type="button" onClick={() => { setSelectedPerson(null); setInviteOpen(false); setInviteError(""); }} aria-label="Cerrar">×</button>
+            {user && user.id !== selectedPerson.id && <div className="discover-modal-profile-menu-wrap">
+              <button type="button" className="public-profile-menu-trigger" aria-label="Más opciones del perfil" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)}>···</button>
+              {profileMenuOpen && <div className="public-profile-menu" role="menu">
+                <button type="button" role="menuitem" onClick={reportSelectedProfile}>Denunciar perfil</button>
+                <button type="button" role="menuitem" className="is-danger" disabled={blockingProfile} onClick={blockSelectedProfile}>{blockingProfile ? "Bloqueando..." : "Bloquear cuenta"}</button>
+              </div>}
+            </div>}
+            {profileActionNotice && <p className="public-profile-feedback" role="status">{profileActionNotice}</p>}
             {category === "TALENT" ? (
               <>
                 <ProfileMediaCarousel cover={selectedPerson.profile?.photoUrl} media={selectedPerson.profile?.media || []} alt={`Foto de ${selectedPerson.profile?.displayName || selectedPerson.username}`} />
