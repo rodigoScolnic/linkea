@@ -17,6 +17,10 @@ router.get("/", requireAuth, async (req, res, next) => {
     });
     if (!currentUser) return res.status(404).json({ error: "Usuario no encontrado." });
     const category = req.query.category === "INSTITUTION" ? "INSTITUTION" : "TALENT";
+    const blockFilter = { NOT: { OR: [
+      { blocksMade: { some: { blockedId: req.user.id } } },
+      { blocksReceived: { some: { blockerId: req.user.id } } }
+    ] } };
     const isInstitution = currentUser.accountType === "INSTITUTION";
     const { vocalRegister, city } = req.query;
 
@@ -26,6 +30,7 @@ router.get("/", requireAuth, async (req, res, next) => {
       const foundInstitutions = await prisma.user.findMany({
         where: {
           id: { not: req.user.id },
+          ...blockFilter,
           accountType: "INSTITUTION",
           suspendedAt: null,
           institutionProfile: { is: institutionWhere }
@@ -85,6 +90,7 @@ router.get("/", requireAuth, async (req, res, next) => {
     const foundUsers = await prisma.user.findMany({
       where: {
         id: { not: req.user.id },
+        ...blockFilter,
         accountType: "TALENT",
         suspendedAt: null,
         ...(isInstitution ? {} : {
@@ -122,7 +128,8 @@ router.get("/:id", requireAuth, async (req, res, next) => {
         institutionProfile: { include: { media: { orderBy: { createdAt: "desc" } } } }
       }
     });
-    if (!user || user.suspendedAt || (user.accountType === "TALENT" && !user.profile) || (user.accountType === "INSTITUTION" && !user.institutionProfile)) {
+    const blocked = id !== req.user.id ? await prisma.userBlock.findFirst({ where: { OR: [{ blockerId: req.user.id, blockedId: id }, { blockerId: id, blockedId: req.user.id }] } }) : null;
+    if (!user || blocked || user.suspendedAt || (user.accountType === "TALENT" && !user.profile) || (user.accountType === "INSTITUTION" && !user.institutionProfile)) {
       return res.status(404).json({ error: "No encontramos ese perfil." });
     }
     if (id !== req.user.id) await prisma.profileView.create({ data: { ownerId: id, viewerId: req.user.id } });
