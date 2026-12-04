@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { discoveryApi, invitationsApi, accountApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import ProfileMediaCarousel from "../components/ProfileMediaCarousel";
+import { TALENT_INTERESTS } from "../constants/talentInterests";
 
 function PublicProfilePage() {
   const { id } = useParams();
@@ -119,7 +120,7 @@ function PublicProfilePage() {
               {profile.experience && <p className="public-profile-meta">Experiencia: {profile.experience}</p>}
               {profile.languages?.length > 0 && <p className="public-profile-meta">Idiomas: {profile.languages.join(", ")}</p>}
               {profile.repertoire?.length > 0 && <div className="public-profile-meta"><strong>Repertorio</strong><p>{profile.repertoire.join(" · ")}</p></div>}
-              {profile.interests?.length > 0 && <div className="discover-interests">{profile.interests.map((item) => <span key={item}>{item}</span>)}</div>}
+              {profile.interests?.filter((item) => TALENT_INTERESTS.includes(item)).length > 0 && <div className="discover-interests">{profile.interests.filter((item) => TALENT_INTERESTS.includes(item)).map((item) => <span key={item}>{item}</span>)}</div>}
               {isInstitutionViewer && !isInstitution && (
                 <div className="public-profile-invitation">
                   {inviteNotice && <p className="professional-notice">{inviteNotice}</p>}
