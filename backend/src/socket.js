@@ -13,13 +13,19 @@ const participantFilter = (userId) => ({
 });
 
 async function getConversationForUser(conversationId, userId) {
-  return prisma.conversation.findFirst({
+  const conversation = await prisma.conversation.findFirst({
     where: { id: conversationId, ...participantFilter(userId) },
     include: {
       match: { select: { userAId: true, userBId: true } },
       invitation: { select: { institutionId: true, talentId: true } }
     }
   });
+  if (!conversation) return null;
+  const otherId = getOtherParticipant(conversation, userId);
+  if (otherId && await prisma.userBlock.findFirst({
+    where: { OR: [{ blockerId: userId, blockedId: otherId }, { blockerId: otherId, blockedId: userId }] }
+  })) return null;
+  return conversation;
 }
 
 function getOtherParticipant(conversation, userId) {
