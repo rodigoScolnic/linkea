@@ -6,6 +6,7 @@ import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { getUserEntitlements } from "../services/user-entitlements.js";
 import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
+import { TALENT_INTERESTS } from "../constants/talent-interests.js";
 
 const router = Router();
 const genders = ["Masculino", "Femenino", "Prefiero no contestar"];
@@ -19,7 +20,7 @@ const profileSchema = z.object({
   bio: z.string().max(500).nullable().optional(),
   city: z.string().max(100).nullable().optional(),
   birthDate: z.string().datetime().nullable().optional(),
-  interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
+  interests: z.array(z.enum(TALENT_INTERESTS)).max(5).optional(),
   gender: z.enum(genders).nullable().optional(),
   languages: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   experience: z.enum(experiences).nullable().optional(),
