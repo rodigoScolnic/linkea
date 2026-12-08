@@ -6,7 +6,7 @@ Backend REST: Node.js, Express, Prisma 7 y PostgreSQL.
 - Una base PostgreSQL accesible desde tu equipo
 
 ## Instalación
-1. Copiar `.env.example` a `.env` y completar `DATABASE_URL` y `JWT_SECRET`.
+1. Copiar `.env.example` a `.env` y completar `DATABASE_URL`, `DIRECT_URL` y `JWT_SECRET`. `DATABASE_URL` puede usar el pooler de Supabase; `DIRECT_URL` debe apuntar a una conexión PostgreSQL directa o a un pooler en modo sesión compatible con migraciones.
 2. Ejecutar `npm install`.
 3. Ejecutar `npm run db:generate`.
 4. Ejecutar `npm run db:migrate -- --name init`.
