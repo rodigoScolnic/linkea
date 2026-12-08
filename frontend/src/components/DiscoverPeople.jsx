@@ -7,6 +7,7 @@ import ProfileMediaCarousel from "./ProfileMediaCarousel";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
 const initialFilters = { vocalRegister: "", minAge: "", maxAge: "", city: "" };
+const RENDER_TIMESTAMP = Date.now();
 
 function DiscoverPeople() {
   const { token, isGuest, user } = useAuth();
@@ -337,7 +338,7 @@ function DiscoverPeople() {
             const imageUrl = isTalent ? profile.photoUrl : institution.logoUrl;
             const city = isTalent ? profile.city : institution.city;
             const isLiking = likingIds.includes(person.id);
-            const age = profile.birthDate ? Math.floor((Date.now() - new Date(profile.birthDate).getTime()) / 31557600000) : null;
+            const age = profile.birthDate ? Math.floor((RENDER_TIMESTAMP - new Date(profile.birthDate).getTime()) / 31557600000) : null;
             return (
               <article className={`discover-card discover-tinder-card ${!isTalent ? "discover-institution-card" : ""}`} key={person.id}>
                 <button
