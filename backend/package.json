@@ -30,5 +30,10 @@
   "devDependencies": {
     "nodemon": "^3.1.10",
     "prisma": "^7.0.0"
+  },
+  "overrides": {
+    "ws": "8.23.1",
+    "engine.io": "6.6.13",
+    "cross-spawn": "7.1.2"
   }
 }
