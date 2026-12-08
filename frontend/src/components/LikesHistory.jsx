@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import genericUser from "../assets/images/genericUser.png";
+import genericUser from "../assets/images/genericUser.svg";
 import ProfileMediaCarousel from "./ProfileMediaCarousel";
 
 function LikesHistory() {
