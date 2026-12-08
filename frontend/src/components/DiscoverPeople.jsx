@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { accountApi, discoveryApi, favoritesApi, invitationsApi, likesApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import genericUser from "../assets/images/genericUser.png";
+import genericUser from "../assets/images/genericUser.svg";
 import ProfileMediaCarousel from "./ProfileMediaCarousel";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 
