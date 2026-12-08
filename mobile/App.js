@@ -66,7 +66,7 @@ function HomeScreen(){
 }
 
 function DiscoverScreen(){
- const {token,user}=useAuth();const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
+ const {token,user}=useAuth();const nav=useNavigation();const [city,setCity]=useState("");const [vocal,setVocal]=useState("");const [minAge,setMinAge]=useState("");const [maxAge,setMaxAge]=useState("");const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
  const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.list(token,category,0,{city,vocalRegister:vocal,minAge,maxAge});setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,city,vocal,minAge,maxAge]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const act=async(id)=>{setActing(id);try{if(user?.accountType==="INSTITUTION")await apiRequest("/api/favorites/"+encodeURIComponent(id),{method:"POST",token});else await discoveryApi.like(token,id);setItems(a=>a.filter(x=>x.id!==id));Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");}catch(e){Alert.alert("No se pudo completar",e.message);}finally{setActing("");}};
