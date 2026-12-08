@@ -91,6 +91,7 @@ try {
       where: { username },
       update: {
         email,
+        emailVerifiedAt: new Date(),
         accountType: "TALENT",
         profile: {
           upsert: {
@@ -100,7 +101,7 @@ try {
         }
       },
       create: {
-        email, username, passwordHash, accountType: "TALENT",
+        email, username, passwordHash, accountType: "TALENT", emailVerifiedAt: new Date(),
         profile: { create: { displayName, vocalRegister: registers[i % registers.length] } }
       }
     });
@@ -122,7 +123,7 @@ try {
         languages: languages[i % languages.length],
         experience: experiences[i % experiences.length],
         repertoire: repertoire[i % repertoire.length],
-        interests: ["Ópera","Teatro","Música de cámara"],
+        interests: ["Ópera","Teatro musical","Música de cámara"],
         photoUrl
       }
     });
@@ -139,6 +140,7 @@ try {
       where: { username },
       update: {
         email,
+        emailVerifiedAt: new Date(),
         accountType: "INSTITUTION",
         institutionProfile: {
           upsert: {
@@ -148,7 +150,7 @@ try {
         }
       },
       create: {
-        email, username, passwordHash, accountType: "INSTITUTION",
+        email, username, passwordHash, accountType: "INSTITUTION", emailVerifiedAt: new Date(),
         institutionProfile: { create: { name, type } }
       }
     });
