@@ -5,7 +5,6 @@ import logoMark from "../assets/images/logo.png";
 import "./AppIntro.css";
 
 function AppIntro() {
-  const [visible, setVisible] = useState(true);
   const [introFinished, setIntroFinished] = useState(false);
   const reduceMotion = useReducedMotion();
   const { loading } = useAuth();
@@ -18,13 +17,9 @@ function AppIntro() {
     return () => window.clearTimeout(timeout);
   }, [reduceMotion]);
 
-  useEffect(() => {
-    if (introFinished && !loading) setVisible(false);
-  }, [introFinished, loading]);
-
   return (
     <AnimatePresence>
-      {visible && (
+      {!(introFinished && !loading) && (
         <motion.div
           className="app-intro"
           role="status"
