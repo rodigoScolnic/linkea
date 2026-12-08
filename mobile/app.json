@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Linkea",
+    "slug": "linkea",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "linkea",
+    "splash": {
+      "backgroundColor": "#090909"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.linkea.app"
+    },
+    "android": {
+      "package": "com.linkea.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#090909"
+      }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
