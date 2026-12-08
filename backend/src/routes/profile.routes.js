@@ -7,6 +7,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { getUserEntitlements } from "../services/user-entitlements.js";
 import { VOCAL_REGISTERS } from "../constants/vocal-registers.js";
 import { TALENT_INTERESTS } from "../constants/talent-interests.js";
+import { hasValidFileSignature } from "../utils/file-signature.js";
 
 const router = Router();
 const genders = ["Masculino", "Femenino", "Prefiero no contestar"];
@@ -81,7 +82,7 @@ async function uploadToStorage(req, res, next, kind) {
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
     const types = kind === "photo" ? imageTypes : { ...imageTypes, ...videoTypes, ...audioTypes };
     const extension = types[contentType];
-    if (!extension || !Buffer.isBuffer(req.body) || req.body.length === 0) {
+    if (!extension || !Buffer.isBuffer(req.body) || req.body.length === 0 || !hasValidFileSignature(contentType, req.body)) {
       return res.status(400).json({ error: kind === "photo" ? "Seleccioná una imagen JPG, PNG o WEBP." : "Formato no válido. Usá JPG, PNG, WEBP, MP4, WEBM o audio MP3, M4A, WAV, OGG." });
     }
     // The avatar endpoint (/photo) is a single profile-picture slot.
