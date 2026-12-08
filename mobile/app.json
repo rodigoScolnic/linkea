@@ -19,8 +19,6 @@
         "backgroundColor": "#090909"
       }
     },
-    "plugins": [
-      "expo-secure-store"
-    ]
+    "plugins": []
   }
 }
