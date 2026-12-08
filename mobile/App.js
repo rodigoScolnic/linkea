@@ -137,7 +137,7 @@ function ProfileScreen(){
 }
 
 function NotificationsScreen(){
- const {token}=useAuth();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
+ const {token}=useAuth();const nav=useNavigation();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const r=await notificationsApi.list(token);setItems(r.notifications||[]);}catch(e){Alert.alert("Notificaciones",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const mark=async()=>{try{await notificationsApi.markAllRead(token);await load();}catch(e){Alert.alert("Notificaciones",e.message);}};
