@@ -1103,3 +1103,35 @@ button, input, select, textarea { font-family: inherit !important; }
     padding: 11px 12px !important;
   }
 }
+
+
+/* Dropdowns del menú: eliminar el panel blanco heredado y usar la paleta oscura */
+.home-page .navbar .nav-links .nav-submenu {
+  background: #171113 !important;
+  border: 1px solid rgba(190, 145, 157, .24) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .48) !important;
+}
+.home-page .navbar .nav-links .nav-submenu a {
+  background: transparent !important;
+  color: #d8cdd0 !important;
+  border-radius: 8px;
+}
+.home-page .navbar .nav-links .nav-submenu a:hover,
+.home-page .navbar .nav-links .nav-submenu a.active,
+.home-page .navbar .nav-links .nav-submenu a[aria-current="page"] {
+  background: #3a101e !important;
+  color: #fff1f4 !important;
+}
+@media (max-width: 768px) {
+  .home-page .navbar .nav-links .nav-submenu {
+    background: transparent !important;
+    border: 0 !important;
+    border-left: 2px solid rgba(190, 145, 157, .28) !important;
+    box-shadow: none !important;
+  }
+  .home-page .navbar .nav-links .nav-submenu a:hover,
+  .home-page .navbar .nav-links .nav-submenu a.active,
+  .home-page .navbar .nav-links .nav-submenu a[aria-current="page"] {
+    background: #3a101e !important;
+  }
+}
