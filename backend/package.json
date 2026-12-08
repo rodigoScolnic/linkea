@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon server.js",
+    "dev": "node --watch server.js",
     "start": "node server.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -28,12 +28,12 @@
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10",
     "prisma": "^7.0.0"
   },
   "overrides": {
     "ws": "8.23.1",
     "engine.io": "6.6.13",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "effect": "3.22.1"
   }
 }
