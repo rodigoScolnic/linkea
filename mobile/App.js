@@ -1,5 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from "react";
-import {ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
+import {ActivityIndicator, Alert, Image, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {NavigationContainer, useFocusEffect, useNavigation} from "@react-navigation/native";
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
@@ -23,8 +23,8 @@ function AuthProvider({children}){
 const useAuth=()=>useContext(AuthContext);
 function Btn({title,onPress,secondary=false,disabled=false}){return <Pressable onPress={onPress} disabled={disabled} style={[s.btn,secondary&&s.btn2,disabled&&{opacity:.45}]}><Text style={[s.btnText,secondary&&{color:C.soft}]}>{title}</Text></Pressable>;}
 function Input({label,value,onChangeText,placeholder,secureTextEntry,keyboardType,autoCapitalize="none",multiline=false}){return <View style={{gap:6,marginTop:5}}>{label?<Text style={s.label}>{label}</Text>:null}<TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#786e71" secureTextEntry={secureTextEntry} keyboardType={keyboardType} autoCapitalize={autoCapitalize} multiline={multiline} style={[s.input,multiline&&{minHeight:80,textAlignVertical:"top"}]}/></View>;}
-function Chips({items,value,onChange}){return <View style={s.chips}>{items.map(x=><Pressable key={x} onPress={()=>onChange(x)} style={[s.chip,value===x&&s.chipActive]}><Text style={{color:value===x?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{x}</Text></Pressable>)}</View>;}
-function Page({children,refreshing,onRefresh}){return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">{children}</ScrollView>;}
+function Chips({items,value,onChange}){return <View style={s.chips}>{items.map(item=>{const x=typeof item==="string"?item:item.value;const label=typeof item==="string"?item:item.label;return <Pressable key={x} onPress={()=>onChange(x)} style={[s.chip,value===x&&s.chipActive]}><Text style={{color:value===x?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{label}</Text></Pressable>;})}</View>;}
+function Page({children,refreshing,onRefresh}){return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" refreshControl={onRefresh?<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={C.soft}/>:undefined}>{children}</ScrollView>;}
 function Title({eyebrow,title,subtitle}){return <View style={{marginBottom:12}}><Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text><Text style={s.title}>{title}</Text>{subtitle?<Text style={s.muted}>{subtitle}</Text>:null}</View>;}
 function Card({children,style}){return <View style={[s.card,style]}>{children}</View>;}
 function Empty({children}){return <Card><Text style={s.muted}>{children}</Text></Card>;}
@@ -40,7 +40,7 @@ function AuthScreen(){
  <View style={s.logo}><Text style={{color:"#fff",fontSize:34}}>♫</Text></View><Text style={s.brand}>linkea</Text><Text style={s.tag}>EL ENCUENTRO ENTRE EL TALENTO Y LA ÓPERA</Text>
  <Card style={{padding:20}}><Text style={s.authTitle}>{mode==="login"?"Bienvenido/a":mode==="register"?"Creá tu cuenta":"Recuperar contraseña"}</Text>
  {mode==="login"? <><Input label="Usuario o email" value={identifier} onChangeText={setIdentifier} placeholder="Tu usuario o correo"/><Input label="Contraseña" value={password} onChangeText={setPassword} placeholder="Tu contraseña" secureTextEntry/><Btn title={busy?"Ingresando...":"Comenzar"} onPress={submit} disabled={busy||!identifier||!password}/><Btn title="¿Olvidaste tu contraseña?" secondary onPress={()=>{setMode("recovery");setEmail(identifier.includes("@")?identifier:"");}}/><Btn title="Crear una cuenta" secondary onPress={()=>setMode("register")}/></>
- :mode==="register"? <><Text style={s.label}>TIPO DE CUENTA</Text><Chips items={["TALENT","INSTITUTION"]} value={type} onChange={setType}/>
+ :mode==="register"? <><Text style={s.label}>TIPO DE CUENTA</Text><Chips items={[{label:"Talento",value:"TALENT"},{label:"Institución",value:"INSTITUTION"}]} value={type} onChange={setType}/>
  {type==="TALENT"?<><Input label="Nombre artístico o personal" value={display} onChangeText={setDisplay} placeholder="Cómo te llamás" autoCapitalize="words"/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={VOCAL} value={vocal} onChange={setVocal}/></>:<><Input label="Nombre de la institución" value={inst} onChangeText={setInst} placeholder="Nombre" autoCapitalize="words"/><Text style={s.label}>TIPO DE INSTITUCIÓN</Text><Chips items={TYPES} value={instType} onChange={setInstType}/></>}
  <Input label="Email" value={email} onChangeText={setEmail} placeholder="correo@ejemplo.com" keyboardType="email-address"/><Input label="Nombre de usuario" value={username} onChangeText={setUsername} placeholder="Elegí tu usuario"/><Input label="Contraseña (mínimo 8 caracteres)" value={pass2} onChangeText={setPass2} placeholder="Contraseña" secureTextEntry/>
  <Btn title={busy?"Creando cuenta...":"Crear cuenta"} onPress={create} disabled={busy||!email.includes("@")||username.trim().length<3||pass2.length<8||(type==="TALENT"?display.trim().length<2:inst.trim().length<2)}/><Btn title="Volver a iniciar sesión" secondary onPress={()=>setMode("login")}/></>
@@ -49,18 +49,18 @@ function AuthScreen(){
  </Card><Text style={s.footer}>© 2026 Linkea · Todos los derechos reservados</Text></ScrollView></KeyboardAvoidingView>;
 }
 
-function Avatar({name,size=48}){return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2}]}><Text style={{color:C.soft,fontWeight:"900",fontSize:size*.4}}>{String(name||"L").trim().charAt(0).toUpperCase()}</Text></View>;}
+function Avatar({name,uri,size=48}){return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2,overflow:"hidden"}]}>{uri?<Image source={{uri}} style={{width:size,height:size}}/>:<Text style={{color:C.soft,fontWeight:"900",fontSize:size*.4}}>♫</Text>}</View>;}
 function OpportunityCard({item,onApply,applying}){const name=item.institution?.institutionProfile?.name||item.institution?.username||"Institución";return <Card><Text style={s.eyebrow}>{name}</Text><Text style={s.cardTitle}>{item.title||"Convocatoria"}</Text>{item.description?<Text style={s.body}>{item.description}</Text>:null}<Text style={s.muted}>{[item.city,item.country].filter(Boolean).join(", ")||"Ubicación no indicada"}</Text>{item.deadline?<Text style={s.gold}>Cierre: {new Date(item.deadline).toLocaleDateString("es-AR")}</Text>:null}{onApply?<Btn title={applying?"Enviando...":"Postularme"} onPress={onApply} disabled={applying}/>:null}</Card>;}
 
 function HomeScreen(){
  const {token,user}=useAuth();const [data,setData]=useState(null),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{setData(await homeApi.overview(token));}catch(e){Alert.alert("Inicio",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- return <Page><Title eyebrow="Linkea · comunidad" title="Un escenario de oportunidades" subtitle="Conectá con artistas e instituciones del mundo lírico."/>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Linkea · comunidad" title="Un escenario de oportunidades" subtitle="Conectá con artistas e instituciones del mundo lírico."/>
  <View style={s.hero}><Text style={s.eyebrow}>DESCUBRÍ · CONECTÁ · CRECÉ</Text><Text style={s.heroTitle}>{user?.accountType==="TALENT"?"Tu próximo escenario puede empezar acá.":"Encontrá el talento que tu proyecto necesita."}</Text><Text style={s.body}>Una comunidad para acercar voces, instituciones y nuevas oportunidades.</Text></View>
  <View style={{flexDirection:"row",gap:10}}><Card style={{flex:1}}><Text style={s.stat}>{data?.activeOpportunitiesCount??"—"}</Text><Text style={s.muted}>Convocatorias activas</Text></Card><Card style={{flex:1}}><Text style={s.stat}>{data?.topTalents?.length??"—"}</Text><Text style={s.muted}>Talentos destacados</Text></Card></View>
  <Title eyebrow="En movimiento" title="Últimas convocatorias"/>{data?.latestOpportunities?.length?data.latestOpportunities.map(x=><OpportunityCard key={x.id} item={x}/>):<Empty>{busy?"Cargando...":"Todavía no hay convocatorias."}</Empty>}
- <Title eyebrow="Comunidad" title="Talentos destacados"/>{data?.topTalents?.map(x=><Card key={x.id} style={s.row}><Avatar name={x.profile?.displayName||x.username}/><View style={{flex:1}}><Text style={s.cardTitle}>{x.profile?.displayName||x.username}</Text><Text style={s.muted}>{x.profile?.vocalRegister||"Talento"} · {x.profile?.city||"Ubicación no indicada"}</Text></View></Card>)}
+ <Title eyebrow="Comunidad" title="Talentos destacados"/>{data?.topTalents?.map(x=><Card key={x.id} style={s.row}><Avatar name={x.profile?.displayName||x.username} uri={x.profile?.photoUrl}/><View style={{flex:1}}><Text style={s.cardTitle}>{x.profile?.displayName||x.username}</Text><Text style={s.muted}>{x.profile?.vocalRegister||"Talento"} · {x.profile?.city||"Ubicación no indicada"}</Text></View></Card>)}
  </Page>;
 }
 
@@ -69,8 +69,8 @@ function DiscoverScreen(){
  const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.list(token,category,0);setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const act=async(id)=>{setActing(id);try{if(user?.accountType==="INSTITUTION")await apiRequest("/api/favorites/"+encodeURIComponent(id),{method:"POST",token});else await discoveryApi.like(token,id);setItems(a=>a.filter(x=>x.id!==id));Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");}catch(e){Alert.alert("No se pudo completar",e.message);}finally{setActing("");}};
- return <Page><Title eyebrow="Explorá Linkea" title="Descubrir" subtitle="Conocé perfiles y encontrá nuevas conexiones."/><Chips items={["TALENT","INSTITUTION"]} value={category} onChange={setCategory}/>
- {items.map(x=>{const p=x.profile||x.institutionProfile||{},name=p.displayName||p.name||x.username;return <Card key={x.id}><View style={s.row}><Avatar name={name} size={56}/><View style={{flex:1}}><Text style={s.cardTitle}>{name}</Text><Text style={s.muted}>{[p.vocalRegister,p.type,p.city].filter(Boolean).join(" · ")||"Perfil de Linkea"}</Text></View></View>{p.bio||p.description?<Text style={s.body}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.gold}>{p.interests.slice(0,4).join(" · ")}</Text>:null}<Btn title={acting===x.id?"Enviando...":user?.accountType==="INSTITUTION"?"Agregar a favoritos":"Enviar like"} onPress={()=>act(x.id)} disabled={!!acting}/></Card>;})}
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Explorá Linkea" title="Descubrir" subtitle="Conocé perfiles y encontrá nuevas conexiones."/><Chips items={["TALENT","INSTITUTION"]} value={category} onChange={setCategory}/>
+ {items.map(x=>{const p=x.profile||x.institutionProfile||{},name=p.displayName||p.name||x.username;return <Card key={x.id}><View style={s.row}><Avatar name={name} uri={p.photoUrl||p.logoUrl} size={56}/><View style={{flex:1}}><Text style={s.cardTitle}>{name}</Text><Text style={s.muted}>{[p.vocalRegister,p.type,p.city].filter(Boolean).join(" · ")||"Perfil de Linkea"}</Text></View></View>{p.bio||p.description?<Text style={s.body}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.gold}>{p.interests.slice(0,4).join(" · ")}</Text>:null}<Btn title={acting===x.id?"Enviando...":user?.accountType==="INSTITUTION"?"Agregar a favoritos":"Enviar like"} onPress={()=>act(x.id)} disabled={!!acting}/></Card>;})}
  {!items.length&&!busy?<Empty>No encontramos perfiles en esta categoría.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
 }
 
@@ -80,8 +80,8 @@ function MessagesScreen(){
  const {token,user}=useAuth();const nav=useNavigation();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const r=await conversationsApi.list(token);setItems(r.conversations||[]);}catch(e){Alert.alert("Mensajes",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- return <Page><Title eyebrow="Conexiones" title="Mensajes" subtitle="Conversaciones con talentos e instituciones."/>
- {items.map(c=><Pressable key={c.id} onPress={()=>nav.navigate("Chat",{conversationId:c.id,title:otherTitle(c,user?.id)})}><Card style={s.row}><Avatar name={otherTitle(c,user?.id)}/><View style={{flex:1}}><Text style={s.cardTitle}>{otherTitle(c,user?.id)}</Text><Text style={s.muted} numberOfLines={1}>{c.messages?.[0]?.content||"Iniciá la conversación"}</Text></View>{c.unreadCount>0?<Text style={s.gold}>{c.unreadCount} nuevas</Text>:<Text style={s.gold}>›</Text>}</Card></Pressable>)}
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Conexiones" title="Mensajes" subtitle="Conversaciones con talentos e instituciones."/>
+ {items.map(c=><Pressable key={c.id} onPress={()=>nav.navigate("Chat",{conversationId:c.id,title:otherTitle(c,user?.id)})}><Card style={s.row}><Avatar name={otherTitle(c,user?.id)} uri={otherUser(c,user?.id)?.profile?.photoUrl||otherUser(c,user?.id)?.institutionProfile?.logoUrl}/><View style={{flex:1}}><Text style={s.cardTitle}>{otherTitle(c,user?.id)}</Text><Text style={s.muted} numberOfLines={1}>{c.messages?.[0]?.content||"Iniciá la conversación"}</Text></View>{c.unreadCount>0?<Text style={s.gold}>{c.unreadCount} nuevas</Text>:<Text style={s.gold}>›</Text>}</Card></Pressable>)}
  {!items.length&&!busy?<Empty>Todavía no tenés conversaciones. Los chats aparecen al generar una conexión o recibir una invitación.</Empty>:null}
  </Page>;
 }
@@ -99,7 +99,7 @@ function OpportunitiesScreen(){
  const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token);setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,"");Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
- return <Page><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/>
  {items.map(x=><OpportunityCard key={x.id} item={x} onApply={user?.accountType==="TALENT"?()=>apply(x.id):null} applying={acting===x.id}/>)}
  {!items.length&&!busy?<Empty>No hay convocatorias activas por ahora.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
 }
@@ -110,8 +110,8 @@ function ProfileScreen(){
  useFocusEffect(useCallback(()=>{load();refreshUser();},[load,refreshUser]));
  const premium=async()=>{try{const r=await subscriptionApi.checkout(token);const url=r?.initPoint||r?.checkoutUrl||r?.sandboxInitPoint;if(url)await Linking.openURL(url);else Alert.alert("Premium","El servidor no devolvió el enlace de pago.");}catch(e){Alert.alert("Premium",e.message);}};
  const name=profile?.displayName||profile?.name||user?.username;
- return <Page><Title eyebrow="Mi cuenta" title="Perfil" subtitle="Tu espacio personal en Linkea."/>
- <Card style={{alignItems:"center",paddingVertical:24}}><Avatar name={name} size={76}/><Text style={s.profileName}>{name}</Text><Text style={s.muted}>{user?.email}</Text><Text style={s.gold}>{user?.accountType==="INSTITUTION"?"INSTITUCIÓN":profile?.vocalRegister||"TALENTO"}</Text>{profile?.city?<Text style={s.muted}>{profile.city}</Text>:null}{profile?.bio||profile?.description?<Text style={s.body}>{profile.bio||profile.description}</Text>:null}</Card>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Mi cuenta" title="Perfil" subtitle="Tu espacio personal en Linkea."/>
+ <Card style={{alignItems:"center",paddingVertical:24}}><Avatar name={name} uri={profile?.photoUrl||profile?.logoUrl} size={76}/><Text style={s.profileName}>{name}</Text><Text style={s.muted}>{user?.email}</Text><Text style={s.gold}>{user?.accountType==="INSTITUTION"?"INSTITUCIÓN":profile?.vocalRegister||"TALENTO"}</Text>{profile?.city?<Text style={s.muted}>{profile.city}</Text>:null}{profile?.bio||profile?.description?<Text style={s.body}>{profile.bio||profile.description}</Text>:null}</Card>
  <Card><Text style={s.eyebrow}>TU PLAN</Text><Text style={s.cardTitle}>{sub?.isPremium?"Premium activo":"Plan gratuito"}</Text><Text style={s.muted}>{sub?.isPremium?"Tenés las ventajas de Premium activas.":"Desbloqueá más conexiones y herramientas para tu perfil."}</Text>{!sub?.isPremium&&user?.accountType==="TALENT"?<Btn title="Conocer Premium" onPress={premium}/>:null}</Card>
  <Btn title="Actualizar datos" secondary onPress={load} disabled={busy}/><Btn title="Cerrar sesión" secondary onPress={()=>Alert.alert("Cerrar sesión","¿Querés salir de tu cuenta?",[{text:"Cancelar",style:"cancel"},{text:"Salir",style:"destructive",onPress:logout}])}/></Page>;
 }
@@ -121,7 +121,7 @@ function NotificationsScreen(){
  const load=useCallback(async()=>{setBusy(true);try{const r=await notificationsApi.list(token);setItems(r.notifications||[]);}catch(e){Alert.alert("Notificaciones",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const mark=async()=>{try{await notificationsApi.markAllRead(token);await load();}catch(e){Alert.alert("Notificaciones",e.message);}};
- return <Page><Title eyebrow="Actividad" title="Notificaciones" subtitle="Novedades y movimientos de tu cuenta."/>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Actividad" title="Notificaciones" subtitle="Novedades y movimientos de tu cuenta."/>
  {items.some(x=>!x.readAt)?<Btn title="Marcar todas como leídas" secondary onPress={mark}/>:null}
  {items.map(x=><Card key={x.id}><Text style={s.cardTitle}>{x.title}</Text><Text style={s.body}>{x.message}</Text><Text style={s.muted}>{new Date(x.createdAt).toLocaleString("es-AR")}</Text></Card>)}
  {!items.length&&!busy?<Empty>No tenés notificaciones por ahora.</Empty>:null}</Page>;
