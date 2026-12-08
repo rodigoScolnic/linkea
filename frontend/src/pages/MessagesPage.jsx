@@ -3,7 +3,7 @@ import { io } from "socket.io-client";
 import { API_URL, conversationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useSearchParams } from "react-router";
-import genericUser from "../assets/images/genericUser.png";
+import genericUser from "../assets/images/genericUser.svg";
 
 function personFor(conversation, userId) {
   if (conversation.invitation) {
