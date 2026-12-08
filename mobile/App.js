@@ -96,7 +96,7 @@ function ChatScreen({route}){
 }
 
 function OpportunitiesScreen(){
- const {token,user}=useAuth();const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
+ const {token,user}=useAuth();const [city,setCity]=useState("");const [type,setType]=useState("");const [vocal,setVocal]=useState("");const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
  const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token,{city,type,vocalRegister:vocal});setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token,city,type,vocal]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,"");Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
