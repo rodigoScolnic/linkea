@@ -97,10 +97,10 @@ function ChatScreen({route}){
 
 function OpportunitiesScreen(){
  const {token,user}=useAuth();const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
- const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token);setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token]);
+ const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token,{city,type,vocalRegister:vocal});setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token,city,type,vocal]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,"");Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
- return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/><Card><Text style={s.eyebrow}>FILTRAR CONVOCATORIAS</Text><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Ciudad"/><Text style={s.label}>TIPO</Text><Chips items={["Todos","AUDITION","JOB","CONCERT","PRODUCTION","OTHER"]} value={type||"Todos"} onChange={v=>setType(v==="Todos"?"":v)}/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><Btn title="Aplicar filtros" onPress={load}/><Btn title="Limpiar" secondary onPress={()=>{setCity("");setType("");setVocal("");}}/></Card>
  {items.map(x=><OpportunityCard key={x.id} item={x} onApply={user?.accountType==="TALENT"?()=>apply(x.id):null} applying={acting===x.id}/>)}
  {!items.length&&!busy?<Empty>No hay convocatorias activas por ahora.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
 }
