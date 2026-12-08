@@ -6,7 +6,7 @@ import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {StatusBar} from "expo-status-bar";
 import {io} from "socket.io-client";
-import {API_URL, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken} from "./src/api";
+import {API_URL, apiRequest, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken} from "./src/api";
 
 const C={bg:"#090909",surface:"#151112",surface2:"#20191b",line:"rgba(190,145,157,.2)",burgundy:"#800020",burgundy2:"#a32648",gold:"#c9a45c",text:"#f4eff0",muted:"#aaa0a3",soft:"#d9a0af",green:"#8fbd9b",red:"#e18a91"};
 const AuthContext=createContext(null), Tabs=createBottomTabNavigator(), Stack=createNativeStackNavigator();
