@@ -19,6 +19,7 @@ function Heading({title,sub}){return <View style={{gap:4,marginBottom:8}}><Text 
 async function pickAsset(mode="media"){const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted)throw new Error("Necesitamos permiso para acceder a tus archivos.");const mediaTypes=mode==="photo"?["images"]:mode==="video"?["videos"]:["images","videos"];const result=await ImagePicker.launchImageLibraryAsync({mediaTypes,quality:.85,videoMaxDuration:180});return result.canceled?null:result.assets?.[0];}
 async function pickAudio(){const result=await DocumentPicker.getDocumentAsync({type:["audio/mpeg","audio/mp4","audio/wav","audio/x-wav","audio/ogg","audio/webm"],copyToCacheDirectory:true});return result.canceled?null:result.assets?.[0];}
 export default function WorkspaceScreen({token,user,section="profile"}){
+ const navigation=useNavigation();
  const [busy,setBusy]=useState(false),[data,setData]=useState(null),[items,setItems]=useState([]),[sub,setSub]=useState("");
  const [form,setForm]=useState({}),[verifyMessage,setVerifyMessage]=useState(""),[verifyUrl,setVerifyUrl]=useState("");
  const [query,setQuery]=useState(""),[note,setNote]=useState("");
