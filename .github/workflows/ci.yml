@@ -29,6 +29,11 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit dependency vulnerabilities
+        run: npm audit --json > npm-audit.json || true
+      - name: Print dependency audit summary
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));'
       - name: Validate Prisma schema
         run: npx prisma validate
       - name: Run backend tests
@@ -51,6 +56,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit dependency vulnerabilities
+        run: npm audit --json > npm-audit.json || true
+      - name: Print dependency audit summary
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));'
       - name: Run lint
         run: npm run lint
       - name: Build production bundle
