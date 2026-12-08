@@ -139,10 +139,10 @@ function NotificationsScreen(){
  const {token}=useAuth();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const r=await notificationsApi.list(token);setItems(r.notifications||[]);}catch(e){Alert.alert("Notificaciones",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- const mark=async()=>{try{await notificationsApi.markAllRead(token);await load();}catch(e){Alert.alert("Notificaciones",e.message);}};
+ const mark=async()=>{try{await notificationsApi.markAllRead(token);await load();}catch(e){Alert.alert("Notificaciones",e.message);}};\n const open=async item=>{try{if(!item.readAt)await notificationsApi.markRead(token,item.id);if(item.type==="CHAT_MESSAGE")nav.navigate("Principal",{screen:"Mensajes"});else if(item.type==="PROFESSIONAL_INVITATION"||item.type==="INVITATION_RESPONSE")nav.navigate("Workspace",{section:"invitations"});else if(item.type==="NEW_APPLICATION"||item.type==="APPLICATION_UPDATE")nav.navigate("Workspace",{section:"applications"});else if(item.type==="NEW_OPPORTUNITY")nav.navigate("Principal",{screen:"Convocatorias"});else if(item.type==="LIKE"||item.type==="NEW_LIKE")nav.navigate("Likes",{mode:"received"});await load();}catch(e){Alert.alert("Notificaciones",e.message);}};
  return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Actividad" title="Notificaciones" subtitle="Novedades y movimientos de tu cuenta."/>
  {items.some(x=>!x.readAt)?<Btn title="Marcar todas como leídas" secondary onPress={mark}/>:null}
- {items.map(x=><Card key={x.id}><Text style={s.cardTitle}>{x.title}</Text><Text style={s.body}>{x.message}</Text><Text style={s.muted}>{new Date(x.createdAt).toLocaleString("es-AR")}</Text></Card>)}
+ {items.map(x=><Pressable key={x.id} onPress={()=>open(x)}><Card><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><Text style={s.cardTitle}>{x.title}</Text>{!x.readAt?<Text style={s.gold}>NUEVA</Text>:null}</View><Text style={s.body}>{x.message}</Text><Text style={s.muted}>{new Date(x.createdAt).toLocaleString("es-AR")}</Text><Text style={s.gold}>Abrir novedad →</Text></Card></Pressable>)}
  {!items.length&&!busy?<Empty>No tenés notificaciones por ahora.</Empty>:null}</Page>;
 }
 
