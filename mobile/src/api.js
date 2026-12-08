@@ -58,7 +58,11 @@ export const institutionProfileApi = {
 };
 export const discoveryApi = {
   get: (token, id) => apiRequest(`/api/discover/${encodeURIComponent(id)}`, { token }),
-  list: (token, category, offset = 0) => apiRequest(`/api/discover?limit=20&offset=${offset}&category=${category}`, { token }),
+  list: (token, category, offset = 0, filters = {}) => {
+    const params = new URLSearchParams({ limit: "20", offset: String(offset), category });
+    Object.entries(filters).forEach(([key, value]) => { if (value !== "" && value != null) params.set(key, String(value)); });
+    return apiRequest(`/api/discover?${params.toString()}`, { token });
+  },
   like: (token, id) => apiRequest(`/api/likes/${encodeURIComponent(id)}`, { method: "POST", token })
 };
 export const likesApi = {
