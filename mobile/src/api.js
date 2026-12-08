@@ -48,6 +48,11 @@ export const discoveryApi = {
   list: (token, category, offset = 0) => apiRequest(`/api/discover?limit=20&offset=${offset}&category=${category}`, { token }),
   like: (token, id) => apiRequest(`/api/likes/${encodeURIComponent(id)}`, { method: "POST", token })
 };
+export const likesApi = {
+  sent: (token) => apiRequest("/api/likes", { token }),
+  received: (token) => apiRequest("/api/likes/received", { token }),
+  remove: (token, userId) => apiRequest(`/api/likes/${encodeURIComponent(userId)}`, { method: "DELETE", token })
+};
 export const conversationsApi = {
   list: (token) => apiRequest("/api/conversations", { token }),
   messages: (token, id) => apiRequest(`/api/conversations/${encodeURIComponent(id)}/messages?limit=60`, { token }),
