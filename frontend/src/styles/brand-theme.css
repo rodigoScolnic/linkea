@@ -1135,3 +1135,49 @@ button, input, select, textarea { font-family: inherit !important; }
     background: #3a101e !important;
   }
 }
+
+/* Navegación: Cerrar sesión comparte el mismo diseño que Inicio y las categorías */
+.home-page .navbar .nav-links .nav-logout-item {
+  display: flex;
+  align-items: center;
+}
+.home-page .navbar .nav-links .nav-logout-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38px !important;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #c4b9bc !important;
+  font-family: "Manrope", sans-serif !important;
+  font-size: 13px !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease !important;
+}
+.home-page .navbar .nav-links .nav-logout-button:hover,
+.home-page .navbar .nav-links .nav-logout-button:focus-visible {
+  color: #f0b7c6 !important;
+  background: var(--linkea-burgundy-soft) !important;
+  outline: none;
+}
+@media (max-width: 768px) {
+  .home-page .navbar .nav-links .nav-logout-item {
+    width: 100%;
+    padding: 5px 12px 0;
+  }
+  .home-page .navbar .nav-links .nav-logout-button {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    min-height: 42px !important;
+    padding: 11px 12px !important;
+    text-align: left;
+  }
+}
