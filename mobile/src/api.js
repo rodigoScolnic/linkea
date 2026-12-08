@@ -88,6 +88,7 @@ export const opportunitiesApi = {
 };
 export const notificationsApi = {
   list: (token) => apiRequest("/api/notifications", { token }),
+  markRead: (token, id) => apiRequest(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH", token }),
   markAllRead: (token) => apiRequest("/api/notifications/read-all", { method: "PATCH", token })
 };
 export const subscriptionApi = {
