@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { homeApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import genericUser from "../assets/images/genericUser.png";
+import genericUser from "../assets/images/genericUser.svg";
 
 function HomeDashboard() {
   const { token, isGuest, user } = useAuth();
