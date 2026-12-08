@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { hasValidFileSignature } from "../utils/file-signature.js";
 
 const router = Router();
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
@@ -74,8 +75,8 @@ router.put("/logo", requireAuth, express.raw({ type: Object.keys(imageTypes), li
     if (!await requireInstitution(req.user.id)) return res.status(403).json({ error: "Esta sección es exclusiva para instituciones." });
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
     const extension = imageTypes[contentType];
-    if (!extension || !Buffer.isBuffer(req.body) || req.body.length === 0) {
-      return res.status(400).json({ error: "Seleccioná un logo JPG, PNG o WEBP de hasta 5 MB." });
+    if (!extension || !Buffer.isBuffer(req.body) || req.body.length === 0 || !hasValidFileSignature(contentType, req.body)) {
+      return res.status(400).json({ error: "Seleccioná un logo JPG, PNG o WEBP válido de hasta 5 MB." });
     }
     const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -112,7 +113,7 @@ router.post("/media", requireAuth, express.raw({ type: Object.keys(mediaTypes), 
     if (!institution) return res.status(403).json({ error: "Esta sección es exclusiva para instituciones." });
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
     const extension = mediaTypes[contentType];
-    if (!extension || !Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "Formato no válido. Usá JPG, PNG, WEBP, MP4 o WEBM." });
+    if (!extension || !Buffer.isBuffer(req.body) || !req.body.length || !hasValidFileSignature(contentType, req.body)) return res.status(400).json({ error: "Formato no válido. Usá archivos JPG, PNG, WEBP, MP4 o WEBM válidos." });
     const isVideo = contentType.startsWith("video/");
     const type = isVideo ? "video" : "image";
     const limit = isVideo ? 5 : 10;
