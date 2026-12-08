@@ -86,7 +86,8 @@ export const notificationsApi = {
 };
 export const subscriptionApi = {
   me: (token) => apiRequest("/api/subscription/me", { token }),
-  checkout: (token) => apiRequest("/api/subscription/checkout", { method: "POST", token }),\n  cancel: (token) => apiRequest("/api/subscription/cancel", { method: "POST", token })
+  checkout: (token) => apiRequest("/api/subscription/checkout", { method: "POST", token }),
+  cancel: (token) => apiRequest("/api/subscription/cancel", { method: "POST", token })
 };
 
 async function uploadAsset(path, token, asset, method) {
