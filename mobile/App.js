@@ -154,7 +154,7 @@ function InviteScreen({route,navigation}){
  return <Page><Title eyebrow="Red profesional" title={"Invitar a "+(name||"este talento")} subtitle="Enviá una propuesta para iniciar un vínculo profesional."/><Card><Input label="Título de la invitación" value={title} onChangeText={setTitle} placeholder="Ej. Audición para producción"/><Input label="Mensaje" value={message} onChangeText={setMessage} multiline placeholder="Contale de qué se trata la propuesta..."/><Btn title={busy?"Enviando...":"Enviar invitación"} disabled={busy||title.trim().length<3||message.trim().length<10} onPress={async()=>{setBusy(true);try{await invitationsApi.create(token,{talentId:userId,title:title.trim(),message:message.trim()});Alert.alert("Invitación enviada","El talento recibirá una notificación.");navigation.goBack();}catch(e){Alert.alert("No se pudo enviar",e.message);}finally{setBusy(false);}}}/></Card></Page>;
 }
 
-function PublicProfileScreen({route}){
+function PublicProfileScreen({route,navigation}){
  const {token,user}=useAuth();const [person,setPerson]=useState(null),[busy,setBusy]=useState(false),[reportReason,setReportReason]=useState("");
  const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.get(token,route.params.userId);setPerson(r.user);}catch(e){Alert.alert("Perfil",e.message);}finally{setBusy(false);}},[token,route.params.userId]);
  useFocusEffect(useCallback(()=>{load();},[load]));
