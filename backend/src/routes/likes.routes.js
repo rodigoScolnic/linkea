@@ -85,8 +85,8 @@ router.post("/:userId", requireAuth, async (req, res, next) => {
     const userId = req.params.userId;
     if (userId === req.user.id) return res.status(400).json({ error: "No podés darte like a vos mismo." });
 
-    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
-    if (!target) return res.status(404).json({ error: "Usuario no encontrado." });
+    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, suspendedAt: true } });
+    if (!target || target.suspendedAt) return res.status(404).json({ error: "Usuario no encontrado." });
 
     const result = await prisma.$transaction(async (tx) => {
       const sender = await tx.user.findUnique({
@@ -94,6 +94,15 @@ router.post("/:userId", requireAuth, async (req, res, next) => {
         select: { id: true, accountType: true, subscription: true }
       });
       if (!sender) return { error: "Usuario no encontrado.", status: 404 };
+
+      const blocked = await tx.userBlock.findFirst({
+        where: { OR: [
+          { blockerId: req.user.id, blockedId: userId },
+          { blockerId: userId, blockedId: req.user.id }
+        ] },
+        select: { id: true }
+      });
+      if (blocked) return { error: "No podés interactuar con esta cuenta.", status: 404 };
 
       const existing = await tx.like.findUnique({
         where: { fromUserId_toUserId: { fromUserId: req.user.id, toUserId: userId } }
