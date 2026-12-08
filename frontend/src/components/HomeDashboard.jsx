@@ -31,7 +31,6 @@ function HomeDashboard() {
     return () => { active = false; };
   }, [token]);
 
-  const isInstitution = user?.accountType === "INSTITUTION";
   const maxRegisterCount = Math.max(1, ...(overview?.requestedRegisters || []).map((item) => item.count));
 
   return (
