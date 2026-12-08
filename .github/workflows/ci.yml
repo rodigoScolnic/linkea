@@ -77,6 +77,8 @@ jobs:
           git add backend/package-lock.json frontend/package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(deps): refresh verified dependency lockfiles"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo "Lockfiles already up to date."
