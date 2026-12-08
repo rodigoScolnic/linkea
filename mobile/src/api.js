@@ -42,9 +42,22 @@ export const authApi = {
 };
 
 export const homeApi = { overview: (token) => apiRequest("/api/home/overview", { token }) };
-export const profileApi = { get: (token) => apiRequest("/api/profile", { token }) };
-export const institutionProfileApi = { get: (token) => apiRequest("/api/institution-profile", { token }) };
+export const profileApi = {
+  get: (token) => apiRequest("/api/profile", { token }),
+  update: (token, profile) => apiRequest("/api/profile", { method: "PUT", token, body: profile }),
+  deleteMedia: (token, id) => apiRequest(`/api/profile/media/${encodeURIComponent(id)}`, { method: "DELETE", token }),
+  uploadPhoto: async (token, asset) => uploadAsset("/api/profile/photo", token, asset, "PUT"),
+  uploadMedia: async (token, asset) => uploadAsset("/api/profile/media", token, asset, "POST")
+};
+export const institutionProfileApi = {
+  get: (token) => apiRequest("/api/institution-profile", { token }),
+  update: (token, profile) => apiRequest("/api/institution-profile", { method: "PUT", token, body: profile }),
+  uploadLogo: async (token, asset) => uploadAsset("/api/institution-profile/logo", token, asset, "PUT"),
+  uploadMedia: async (token, asset) => uploadAsset("/api/institution-profile/media", token, asset, "POST"),
+  deleteMedia: (token, id) => apiRequest(`/api/institution-profile/media/${encodeURIComponent(id)}`, { method: "DELETE", token })
+};
 export const discoveryApi = {
+  get: (token, id) => apiRequest(`/api/discover/${encodeURIComponent(id)}`, { token }),
   list: (token, category, offset = 0) => apiRequest(`/api/discover?limit=20&offset=${offset}&category=${category}`, { token }),
   like: (token, id) => apiRequest(`/api/likes/${encodeURIComponent(id)}`, { method: "POST", token })
 };
@@ -70,4 +83,44 @@ export const notificationsApi = {
 export const subscriptionApi = {
   me: (token) => apiRequest("/api/subscription/me", { token }),
   checkout: (token) => apiRequest("/api/subscription/checkout", { method: "POST", token })
+};
+
+async function uploadAsset(path, token, asset, method) {
+  const response = await fetch(asset.uri);
+  const blob = await response.blob();
+  const contentType = asset.mimeType || blob.type || "application/octet-stream";
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": contentType };
+  if (method === "POST" && asset.fileName) headers["X-File-Name"] = encodeURIComponent(asset.fileName);
+  const result = await fetch(`${API_URL}${path}`, { method, headers, body: blob });
+  const data = await result.json().catch(() => null);
+  if (!result.ok) { const error = new Error(data?.error || "No se pudo subir el archivo."); error.code = data?.code; error.status = result.status; throw error; }
+  return data;
+}
+
+export const favoritesApi = {
+  list: (token) => apiRequest("/api/favorites", { token }),
+  add: (token, id) => apiRequest(`/api/favorites/${encodeURIComponent(id)}`, { method: "POST", token }),
+  remove: (token, id) => apiRequest(`/api/favorites/${encodeURIComponent(id)}`, { method: "DELETE", token })
+};
+export const invitationsApi = {
+  list: (token) => apiRequest("/api/invitations", { token }),
+  create: (token, data) => apiRequest("/api/invitations", { method: "POST", token, body: data }),
+  respond: (token, id, status) => apiRequest(`/api/invitations/${encodeURIComponent(id)}`, { method: "PATCH", token, body: { status } })
+};
+export const accountApi = {
+  requestVerification: (token, message, website) => apiRequest("/api/institution-profile/verification", { method: "POST", token, body: { message, website } }),
+  profileStats: (token) => apiRequest("/api/profile/stats", { token }),
+  report: (token, data) => apiRequest("/api/account/reports", { method: "POST", token, body: data }),
+  block: (token, targetId) => apiRequest("/api/blocks", { method: "POST", token, body: { targetId } }),
+  blocks: (token) => apiRequest("/api/blocks", { token }),
+  unblock: (token, targetId) => apiRequest(`/api/blocks/${encodeURIComponent(targetId)}`, { method: "DELETE", token })
+};
+export const adminApi = {
+  overview: (token) => apiRequest("/api/admin/overview", { token }),
+  institutions: (token, status = "PENDING") => apiRequest(`/api/admin/institutions?status=${encodeURIComponent(status)}`, { token }),
+  verifyInstitution: (token, id, decision, note) => apiRequest(`/api/admin/institutions/${encodeURIComponent(id)}/verification`, { method: "PATCH", token, body: { decision, note } }),
+  users: (token, q = "") => apiRequest(`/api/admin/users?q=${encodeURIComponent(q)}`, { token }),
+  suspendUser: (token, id, suspended, reason) => apiRequest(`/api/admin/users/${encodeURIComponent(id)}/suspension`, { method: "PATCH", token, body: { suspended, reason } }),
+  reports: (token) => apiRequest("/api/admin/reports", { token }),
+  updateReport: (token, id, status, adminNote) => apiRequest(`/api/admin/reports/${encodeURIComponent(id)}`, { method: "PATCH", token, body: { status, adminNote } })
 };
