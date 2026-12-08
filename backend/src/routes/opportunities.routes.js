@@ -121,6 +121,26 @@ router.put("/:id", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.delete("/:id", requireAuth, async (req, res, next) => {
+  try {
+    if (await accountType(req.user.id) !== "INSTITUTION") {
+      return res.status(403).json({ error: "Solo las instituciones pueden eliminar sus convocatorias." });
+    }
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const opportunity = await prisma.opportunity.findFirst({
+      where: { id, institutionId: req.user.id },
+      select: { id: true, status: true }
+    });
+    if (!opportunity) return res.status(404).json({ error: "Convocatoria no encontrada." });
+    const applications = await prisma.application.count({ where: { opportunityId: id } });
+    if (applications > 0) {
+      return res.status(409).json({ error: "Esta convocatoria ya recibió postulaciones. Cerrala para conservar el historial de los candidatos." });
+    }
+    await prisma.opportunity.delete({ where: { id } });
+    res.json({ success: true });
+  } catch (error) { next(error); }
+});
+
 router.get("/applications/mine", requireAuth, async (req, res, next) => {
   try {
     if (await accountType(req.user.id) !== "TALENT") return res.status(403).json({ error: "El historial de postulaciones es exclusivo para talentos." });
