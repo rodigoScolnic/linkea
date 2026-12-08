@@ -16,7 +16,7 @@ function Field({label,value,onChangeText,placeholder,multiline=false,keyboardTyp
 function Chips({items,value,onChange,multiple=false}){return <View style={s.chips}>{items.map(item=>{const active=multiple?value.includes(item):value===item;return <Pressable key={item} onPress={()=>onChange(multiple?(active?value.filter(x=>x!==item):[...value,item]):item)} style={[s.chip,active&&s.active]}><Text style={{color:active?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{item}</Text></Pressable>})}</View>}
 function Card({children}){return <View style={s.card}>{children}</View>}
 function Heading({title,sub}){return <View style={{gap:4,marginBottom:8}}><Text style={s.eyebrow}>LINKEA · HERRAMIENTAS</Text><Text style={s.title}>{title}</Text>{sub?<Text style={s.muted}>{sub}</Text>:null}</View>}
-async function pickAsset(video=false){const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted)throw new Error("Necesitamos permiso para acceder a tus archivos.");const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:video?["videos"]:["images","videos"],quality:.85,videoMaxDuration:180});return result.canceled?null:result.assets?.[0];}
+async function pickAsset(mode="media"){const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted)throw new Error("Necesitamos permiso para acceder a tus archivos.");const mediaTypes=mode==="photo"?["images"]:mode==="video"?["videos"]:["images","videos"];const result=await ImagePicker.launchImageLibraryAsync({mediaTypes,quality:.85,videoMaxDuration:180});return result.canceled?null:result.assets?.[0];}
 async function pickAudio(){const result=await DocumentPicker.getDocumentAsync({type:["audio/mpeg","audio/mp4","audio/wav","audio/x-wav","audio/ogg","audio/webm"],copyToCacheDirectory:true});return result.canceled?null:result.assets?.[0];}
 export default function WorkspaceScreen({token,user,section="profile"}){
  const [busy,setBusy]=useState(false),[data,setData]=useState(null),[items,setItems]=useState([]),[sub,setSub]=useState("");
@@ -43,7 +43,7 @@ export default function WorkspaceScreen({token,user,section="profile"}){
  useFocusEffect(useCallback(()=>{load();},[load]));
  const update=(k,v)=>setForm(f=>({...f,[k]:v}));
  const upload=async(kind)=>{
-  try{const asset=kind==="audio"?await pickAudio():await pickAsset(kind==="media");if(!asset)return;setBusy(true);if(institution){if(kind==="photo")await institutionProfileApi.uploadLogo(token,asset);else await institutionProfileApi.uploadMedia(token,asset);}else{if(kind==="photo")await profileApi.uploadPhoto(token,asset);else await profileApi.uploadMedia(token,asset);}Alert.alert("Listo","El archivo se subió correctamente.");await load();}
+  try{const asset=kind==="audio"?await pickAudio():await pickAsset(kind==="photo"?"photo":"media");if(!asset)return;setBusy(true);if(institution){if(kind==="photo")await institutionProfileApi.uploadLogo(token,asset);else await institutionProfileApi.uploadMedia(token,asset);}else{if(kind==="photo")await profileApi.uploadPhoto(token,asset);else await profileApi.uploadMedia(token,asset);}Alert.alert("Listo","El archivo se subió correctamente.");await load();}
   catch(e){Alert.alert("No se pudo subir",e.message);}finally{setBusy(false);}
  };
  const save=async()=>{
