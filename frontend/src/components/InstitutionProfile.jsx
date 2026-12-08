@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { institutionProfileApi, accountApi } from "../services/api";
-import genericUser from "../assets/images/genericUser.png";
+import genericUser from "../assets/images/genericUser.svg";
 
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
 const splitSpecialties = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
