@@ -26,7 +26,7 @@ const Hero = ({ user }) => {
 
   useEffect(() => {
     if (isTalent && token) refreshSubscription().catch(() => {});
-  }, [token, isTalent]);
+  }, [token, isTalent, refreshSubscription]);
 
   useEffect(() => {
     if (isTalent && token) accountApi.profileStats(token).then((data) => setProfileStats(data.stats)).catch(() => {});
