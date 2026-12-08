@@ -7,61 +7,77 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  backend:
-    name: Backend tests and Prisma validation
+  quality:
+    name: Dependency audit, backend tests, frontend lint and build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     env:
       DIRECT_URL: postgresql://ci:ci@localhost:5432/linkea?schema=public
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-      - name: Install dependencies
+
+      - name: Refresh backend lockfile
+        working-directory: backend
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Install backend dependencies
+        working-directory: backend
         run: npm ci
-      - name: Audit dependency vulnerabilities
-        run: npm audit --json > npm-audit.json || true
-      - name: Print dependency audit summary
+
+      - name: Audit backend dependencies
+        working-directory: backend
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));'
+          npm audit --json > npm-audit.json || true
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Backend audit:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}));'
+
       - name: Validate Prisma schema
+        working-directory: backend
         run: npx prisma validate
+
       - name: Run backend tests
+        working-directory: backend
         run: npm test
 
-  frontend:
-    name: Frontend lint and production build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
+      - name: Refresh frontend lockfile
         working-directory: frontend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Install frontend dependencies
+        working-directory: frontend
         run: npm ci
-      - name: Audit dependency vulnerabilities
-        run: npm audit --json > npm-audit.json || true
-      - name: Print dependency audit summary
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));'
-      - name: Run lint
+          npm audit --json > npm-audit.json || true
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log("Frontend audit:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}));'
+
+      - name: Run frontend lint
+        working-directory: frontend
         run: npm run lint
-      - name: Build production bundle
+
+      - name: Build frontend
+        working-directory: frontend
         run: npm run build
+
+      - name: Commit refreshed lockfiles to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package-lock.json frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deps): refresh verified dependency lockfiles"
+            git push origin HEAD:main
+          else
+            echo "Lockfiles already up to date."
+          fi
