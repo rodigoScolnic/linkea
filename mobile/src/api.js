@@ -80,6 +80,7 @@ export const opportunitiesApi = {
   list: (token, filters = {}) => { const params = new URLSearchParams(); Object.entries(filters).forEach(([key, value]) => { if (value !== "" && value != null) params.set(key, String(value)); }); return apiRequest(`/api/opportunities?${params.toString()}`, { token }); },
   create: (token, data) => apiRequest("/api/opportunities", { method: "POST", token, body: data }),
   update: (token, id, data) => apiRequest(`/api/opportunities/${encodeURIComponent(id)}`, { method: "PUT", token, body: data }),
+  remove: (token, id) => apiRequest(`/api/opportunities/${encodeURIComponent(id)}`, { method: "DELETE", token }),
   apply: (token, id, message) => apiRequest(`/api/opportunities/${encodeURIComponent(id)}/applications`, { method: "POST", token, body: { message } }),
   applications: (token, id) => apiRequest(`/api/opportunities/${encodeURIComponent(id)}/applications`, { token }),
   updateApplication: (token, opportunityId, applicationId, status) => apiRequest(`/api/opportunities/${encodeURIComponent(opportunityId)}/applications/${encodeURIComponent(applicationId)}`, { method: "PATCH", token, body: { status } }),
