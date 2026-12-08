@@ -13,7 +13,7 @@ function ReceivedLikes() {
 
   useEffect(() => {
     let active = true;
-    if (!subscription?.isPremium) { setLoading(false); return undefined; }
+    if (!subscription?.isPremium) return undefined;
     likesApi.listReceived(token)
       .then((data) => { if (active) setLikes(data.likes || []); })
       .catch((err) => { if (active) setError(err.message || "No pudimos cargar los likes recibidos."); })
