@@ -49,7 +49,7 @@ export default function WorkspaceScreen({token,user,section="profile"}){
  const save=async()=>{
   setBusy(true);try{
    if(institution){await institutionProfileApi.update(token,{...form,specialties:form.specialties.split(",").map(x=>x.trim()).filter(Boolean)});}
-   else{await profileApi.update(token,{...form,birthDate:form.birthDate?new Date(form.birthDate+"T12:00:00-03:00").toISOString():null,languages:form.languages.split(",").map(x=>x.trim()).filter(Boolean),repertoire:form.repertoire.split(",").map(x=>x.trim()).filter(Boolean)});}
+   else{await profileApi.update(token,{...form,gender:form.gender||null,experience:form.experience||null,birthDate:form.birthDate?new Date(form.birthDate+"T12:00:00-03:00").toISOString():null,languages:form.languages.split(",").map(x=>x.trim()).filter(Boolean),repertoire:form.repertoire.split(",").map(x=>x.trim()).filter(Boolean)});}
    Alert.alert("Perfil actualizado","Los cambios se guardaron correctamente.");await load();
   }catch(e){Alert.alert("No se pudo guardar",e.message);}finally{setBusy(false);}
  };
