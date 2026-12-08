@@ -6,7 +6,7 @@ import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {StatusBar} from "expo-status-bar";
 import {io} from "socket.io-client";
-import {API_URL, apiRequest, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken} from "./src/api";
+import {API_URL, apiRequest, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken, likesApi} from "./src/api";
 
 const C={bg:"#090909",surface:"#151112",surface2:"#20191b",line:"rgba(190,145,157,.2)",burgundy:"#800020",burgundy2:"#a32648",gold:"#c9a45c",text:"#f4eff0",muted:"#aaa0a3",soft:"#d9a0af",green:"#8fbd9b",red:"#e18a91"};
 const AuthContext=createContext(null), Tabs=createBottomTabNavigator(), Stack=createNativeStackNavigator();
@@ -104,8 +104,25 @@ function OpportunitiesScreen(){
  {!items.length&&!busy?<Empty>No hay convocatorias activas por ahora.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
 }
 
+
+function LikesScreen({route}){
+ const {token}=useAuth();const mode=route.params?.mode==="received"?"received":"sent";
+ const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[removing,setRemoving]=useState("");
+ const load=useCallback(async()=>{setBusy(true);try{const r=mode==="received"?await likesApi.received(token):await likesApi.sent(token);setItems(r.likes||[]);}catch(e){if(e.code==="PREMIUM_REQUIRED"||e.status===403){setItems([]);return;}Alert.alert("Me gusta",e.message);}finally{setBusy(false);}},[token,mode]);
+ useFocusEffect(useCallback(()=>{load();},[load]));
+ const remove=async(id)=>{setRemoving(id);try{await likesApi.remove(token,id);setItems(prev=>prev.filter(x=>(mode==="received"?x.fromUser?.id:x.toUser?.id)!==id));}catch(e){Alert.alert("No se pudo quitar",e.message);}finally{setRemoving("");}};
+ const premiumRequired=mode==="received"&&!busy&&items.length===0;
+ return <Page refreshing={busy} onRefresh={load}>
+  <Title eyebrow="Tus conexiones" title={mode==="received"?"Likes recibidos":"Mis likes"} subtitle={mode==="received"?"Personas e instituciones que mostraron interés en tu perfil.":"Perfiles a los que les diste Me gusta."}/>
+  {premiumRequired?<Card><Text style={s.gold}>✦ LINKEA PREMIUM</Text><Text style={s.cardTitle}>Descubrí quién está interesado en vos</Text><Text style={s.body}>Con Premium podés ver quién te dio Me gusta y empezar a conectar con nuevas oportunidades.</Text><Btn title="Conocer Premium" onPress={()=>Alert.alert("Linkea Premium","La gestión del plan está disponible desde la versión web.")}/></Card>:null}
+  {!premiumRequired&&items.map(like=>{const person=mode==="received"?like.fromUser:like.toUser;const profile=person?.profile||{};const institution=person?.institutionProfile||{};const name=institution.name||profile.displayName||person?.username||"Perfil";const photo=institution.logoUrl||profile.photoUrl;const city=institution.city||profile.city;return <Card key={like.id}><View style={s.row}><Avatar name={name} uri={photo} size={58}/><View style={{flex:1,gap:3}}><Text style={s.cardTitle}>{name}</Text><Text style={s.muted}>@{person?.username||"usuario"}</Text><Text style={s.gold}>{[person?.accountType==="INSTITUTION"?"Institución":profile.vocalRegister,city].filter(Boolean).join(" · ")}</Text><Text style={s.muted}>{mode==="received"?"Te dio Me gusta":"Like enviado"} · {new Date(like.createdAt).toLocaleDateString("es-AR")}</Text></View></View>{mode==="sent"?<Btn title={removing===person?.id?"Quitando...":"Quitar like"} secondary disabled={!!removing} onPress={()=>remove(person.id)}/>:null}</Card>;})}
+  {!busy&&!premiumRequired&&!items.length?<Empty>{mode==="received"?"Todavía no recibiste likes.":"Todavía no diste likes. Cuando marques un perfil con Me gusta, lo vas a encontrar acá."}</Empty>:null}
+  {busy?<ActivityIndicator color={C.gold}/>:null}
+ </Page>;
+}
+
 function ProfileScreen(){
- const {token,user,logout,refreshUser}=useAuth();const [profile,setProfile]=useState(null),[sub,setSub]=useState(null),[busy,setBusy]=useState(false);
+ const {token,user,logout,refreshUser}=useAuth();const nav=useNavigation();const [profile,setProfile]=useState(null),[sub,setSub]=useState(null),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const [p,sb]=await Promise.all([user?.accountType==="INSTITUTION"?institutionProfileApi.get(token):profileApi.get(token),subscriptionApi.me(token)]);setProfile(p.profile||p.institutionProfile||null);setSub(sb.subscription||null);}catch(e){Alert.alert("Perfil",e.message);}finally{setBusy(false);}},[token,user?.accountType]);
  useFocusEffect(useCallback(()=>{load();refreshUser();},[load,refreshUser]));
  const premium=async()=>{try{const r=await subscriptionApi.checkout(token);const url=r?.initPoint||r?.checkoutUrl||r?.sandboxInitPoint;if(url)await Linking.openURL(url);else Alert.alert("Premium","El servidor no devolvió el enlace de pago.");}catch(e){Alert.alert("Premium",e.message);}};
@@ -113,6 +130,7 @@ function ProfileScreen(){
  return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Mi cuenta" title="Perfil" subtitle="Tu espacio personal en Linkea."/>
  <Card style={{alignItems:"center",paddingVertical:24}}><Avatar name={name} uri={profile?.photoUrl||profile?.logoUrl} size={76}/><Text style={s.profileName}>{name}</Text><Text style={s.muted}>{user?.email}</Text><Text style={s.gold}>{user?.accountType==="INSTITUTION"?"INSTITUCIÓN":profile?.vocalRegister||"TALENTO"}</Text>{profile?.city?<Text style={s.muted}>{profile.city}</Text>:null}{profile?.bio||profile?.description?<Text style={s.body}>{profile.bio||profile.description}</Text>:null}</Card>
  <Card><Text style={s.eyebrow}>TU PLAN</Text><Text style={s.cardTitle}>{sub?.isPremium?"Premium activo":"Plan gratuito"}</Text><Text style={s.muted}>{sub?.isPremium?"Tenés las ventajas de Premium activas.":"Desbloqueá más conexiones y herramientas para tu perfil."}</Text>{!sub?.isPremium&&user?.accountType==="TALENT"?<Btn title="Conocer Premium" onPress={premium}/>:null}</Card>
+ {user?.accountType==="TALENT"?<><Btn title="♥  Mis likes enviados" secondary onPress={()=>nav.navigate("Likes",{mode:"sent"})}/><Btn title="✦  Likes recibidos" secondary onPress={()=>nav.navigate("Likes",{mode:"received"})}/></>:null}
  <Btn title="Actualizar datos" secondary onPress={load} disabled={busy}/><Btn title="Cerrar sesión" secondary onPress={()=>Alert.alert("Cerrar sesión","¿Querés salir de tu cuenta?",[{text:"Cancelar",style:"cancel"},{text:"Salir",style:"destructive",onPress:logout}])}/></Page>;
 }
 
@@ -131,7 +149,7 @@ function TabNav(){return <Tabs.Navigator screenOptions={({route})=>({headerStyle
  <Tabs.Screen name="Inicio" component={HomeScreen}/><Tabs.Screen name="Descubrir" component={DiscoverScreen}/><Tabs.Screen name="Mensajes" component={MessagesScreen}/><Tabs.Screen name="Convocatorias" component={OpportunitiesScreen}/><Tabs.Screen name="Perfil" component={ProfileScreen}/>
  </Tabs.Navigator>;}
 function Navigator(){const {token,loading}=useAuth();if(loading)return <View style={s.loading}><ActivityIndicator color={C.gold} size="large"/><Text style={s.muted}>Preparando Linkea...</Text></View>;
- return <NavigationContainer><Stack.Navigator screenOptions={{headerStyle:{backgroundColor:C.bg},headerTintColor:C.text,headerTitleStyle:{fontWeight:"800"},contentStyle:{backgroundColor:C.bg}}}>{!token?<Stack.Screen name="Acceso" component={AuthScreen} options={{headerShown:false}}/>:<><Stack.Screen name="Principal" component={TabNav} options={{headerShown:false}}/><Stack.Screen name="Avisos" component={NotificationsScreen} options={{title:"Notificaciones"}}/><Stack.Screen name="Chat" component={ChatScreen} options={({route})=>({title:route.params?.title||"Mensajes"})}/></>}</Stack.Navigator></NavigationContainer>;}
+ return <NavigationContainer><Stack.Navigator screenOptions={{headerStyle:{backgroundColor:C.bg},headerTintColor:C.text,headerTitleStyle:{fontWeight:"800"},contentStyle:{backgroundColor:C.bg}}}>{!token?<Stack.Screen name="Acceso" component={AuthScreen} options={{headerShown:false}}/>:<><Stack.Screen name="Principal" component={TabNav} options={{headerShown:false}}/><Stack.Screen name="Avisos" component={NotificationsScreen} options={{title:"Notificaciones"}}/><Stack.Screen name="Likes" component={LikesScreen} options={({route})=>({title:route.params?.mode==="received"?"Likes recibidos":"Mis likes"})}/><Stack.Screen name="Chat" component={ChatScreen} options={({route})=>({title:route.params?.title||"Mensajes"})}/></>}</Stack.Navigator></NavigationContainer>;}
 export default function App(){return <AuthProvider><StatusBar style="light" backgroundColor={C.bg}/><Navigator/></AuthProvider>;}
 
 const s=StyleSheet.create({
