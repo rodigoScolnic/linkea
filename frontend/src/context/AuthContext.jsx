@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { authApi, subscriptionApi } from "../services/api";
 
 const AuthContext = createContext(null);
@@ -51,12 +51,13 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true; };
   }, [token, isGuest]);
 
-  async function refreshSubscription() {
+  const refreshSubscription = useCallback(async () => {
     if (!token) return null;
     const response = await subscriptionApi.me(token);
-    setSubscription({ ...response.subscription, usage: response.usage, monthlyPrice: response.monthlyPrice });
-    return { ...response.subscription, usage: response.usage, monthlyPrice: response.monthlyPrice };
-  }
+    const nextSubscription = { ...response.subscription, usage: response.usage, monthlyPrice: response.monthlyPrice };
+    setSubscription(nextSubscription);
+    return nextSubscription;
+  }, [token]);
 
   function saveSession(response) {
     sessionStorage.removeItem("linkea_guest");
