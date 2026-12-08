@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from "react-router";
 import { API_URL, conversationsApi, notificationsApi, profileApi, institutionProfileApi } from "../services/api";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
-import gUser from "../assets/images/genericUser.png";
+import gUser from "../assets/images/genericUser.svg";
 import notificationSound from "../assets/notificationSound.js";
 import "../styles/home.css";
 
