@@ -13,6 +13,7 @@ import ReceivedLikes from "../components/ReceivedLikes";
 import PremiumPlanPage from "./PremiumPlanPage";
 import PublicProfilePage from "./PublicProfilePage";
 import InstitutionProfile from "../components/InstitutionProfile";
+import TalentProfile from "../components/TalentProfile";
 import ApplicationHistory from "../components/ApplicationHistory";
 import AdminPanel from "../components/AdminPanel";
 import { useAuth } from "../context/AuthContext";
@@ -32,7 +33,7 @@ const HomePage = () => {
           <Route path="inicio" element={<HomeDashboard />} />
           <Route path="perfil" element={isInstitution
             ? <InstitutionProfile />
-            : <Hero user={user} />} />
+            : <TalentProfile />} />
           <Route path="descubrir" element={<DiscoverPeople />} />
           {!isGuest && <Route path="talento/:id" element={<PublicProfilePage />} />}
           {!isGuest && (isInstitution
