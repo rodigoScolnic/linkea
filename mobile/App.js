@@ -1,5 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useRef, useState} from "react";
-import {ActivityIndicator, Alert, Image, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
+import {ActivityIndicator, Alert, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {NavigationContainer, useFocusEffect, useNavigation} from "@react-navigation/native";
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
@@ -66,13 +66,38 @@ function HomeScreen(){
 }
 
 function DiscoverScreen(){
- const {token,user}=useAuth();const nav=useNavigation();const [city,setCity]=useState("");const [vocal,setVocal]=useState("");const [minAge,setMinAge]=useState("");const [maxAge,setMaxAge]=useState("");const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
- const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.list(token,category,0,{city,vocalRegister:vocal,minAge,maxAge});setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,city,vocal,minAge,maxAge]);
+ const {token,user}=useAuth();const nav=useNavigation();
+ const [city,setCity]=useState(""),[vocal,setVocal]=useState(""),[minAge,setMinAge]=useState(""),[maxAge,setMaxAge]=useState("");
+ const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false);
+ const load=useCallback(async(overrides={})=>{const filters={city,vocalRegister:vocal,minAge,maxAge,...overrides};setBusy(true);try{const r=await discoveryApi.list(token,category,0,filters);setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,city,vocal,minAge,maxAge]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const act=async(id)=>{setActing(id);try{if(user?.accountType==="INSTITUTION")await apiRequest("/api/favorites/"+encodeURIComponent(id),{method:"POST",token});else await discoveryApi.like(token,id);setItems(a=>a.filter(x=>x.id!==id));Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");}catch(e){Alert.alert("No se pudo completar",e.message);}finally{setActing("");}};
- return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Explorá Linkea" title="Descubrir" subtitle="Conocé perfiles y encontrá nuevas conexiones."/><Chips items={["TALENT","INSTITUTION"]} value={category} onChange={setCategory}/><Card><Text style={s.eyebrow}>FILTRAR RESULTADOS</Text><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><View style={{flexDirection:"row",gap:8}}><View style={{flex:1}}><Input label="Edad mínima" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="Edad máxima" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}<Btn title="Aplicar filtros" onPress={load} /><Btn title="Limpiar filtros" secondary onPress={()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");}}/></Card>
- {items.map(x=>{const p=x.profile||x.institutionProfile||{},name=p.displayName||p.name||x.username;return <Card key={x.id}><View style={s.row}><Avatar name={name} uri={p.photoUrl||p.logoUrl} size={56}/><View style={{flex:1}}><Text style={s.cardTitle}>{name}</Text><Text style={s.muted}>{[p.vocalRegister,p.type,p.city].filter(Boolean).join(" · ")||"Perfil de Linkea"}</Text></View></View>{p.bio||p.description?<Text style={s.body}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.gold}>{p.interests.slice(0,4).join(" · ")}</Text>:null}<Btn title="Ver perfil completo" secondary onPress={()=>nav.navigate("PublicProfile",{userId:x.id})}/><Btn title={acting===x.id?"Enviando...":user?.accountType==="INSTITUTION"?"Agregar a favoritos":"Enviar like"} onPress={()=>act(x.id)} disabled={!!acting}/></Card>;})}
- {!items.length&&!busy?<Empty>No encontramos perfiles en esta categoría.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
+ const skip=()=>setItems(a=>a.slice(1));
+ const current=items[0],p=current?.profile||current?.institutionProfile||{},name=p.displayName||p.name||current?.username||"Perfil de Linkea",photo=p.photoUrl||p.logoUrl;
+ const details=[p.vocalRegister,p.type,p.city,p.country].filter(Boolean).join(" · ");
+ const clearFilters=()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");load({city:"",vocalRegister:"",minAge:"",maxAge:""});};
+ return <View style={s.discoverPage}>
+  <View style={s.discoverTop}><View><Text style={s.eyebrow}>EXPLORÁ LINKEA</Text><Text style={s.discoverHeading}>Descubrir</Text></View><Pressable onPress={()=>setFiltersOpen(true)} style={s.filterButton}><Text style={s.filterButtonText}>☷  FILTROS</Text></Pressable></View>
+  <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={setCategory}/></View>
+  <View style={s.discoverStage}>
+   {current?<View style={s.profileCard}>
+    {photo?<ImageBackground source={{uri:photo}} resizeMode="cover" style={s.profilePhoto} imageStyle={s.profilePhotoImage}>
+      <View style={s.photoShade}/>
+      <View style={s.profileInfo}>{p.isVerified?<Text style={s.verifiedTag}>✦  VERIFICADO</Text>:null}<Text style={s.profileCardName}>{name}{p.age||current.age?", "+(p.age||current.age):""}</Text>{details?<Text style={s.profileCardMeta}>{details}</Text>:null}{p.bio||p.description?<Text style={s.profileCardBio} numberOfLines={4}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.profileCardTags} numberOfLines={2}>{p.interests.slice(0,4).join("  ·  ")}</Text>:null}</View>
+    </ImageBackground>:<View style={[s.profilePhoto,s.profilePhotoFallback]}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.fallbackName}>{name}</Text>{details?<Text style={s.profileCardMeta}>{details}</Text>:null}<View style={s.profileInfo}>{p.bio||p.description?<Text style={s.profileCardBio} numberOfLines={4}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.profileCardTags}>{p.interests.slice(0,4).join("  ·  ")}</Text>:null}</View></View>}
+    <Pressable style={s.profileDetailsHit} onPress={()=>nav.navigate("PublicProfile",{userId:current.id})}><Text style={s.profileDetailsText}>VER PERFIL COMPLETO  ↗</Text></Pressable>
+   </View>:<View style={s.noProfiles}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.noProfilesTitle}>{busy?"Buscando perfiles...":"No hay más perfiles por ahora"}</Text><Text style={s.muted}>Probá cambiar los filtros o volvé más tarde.</Text><Btn title="Actualizar perfiles" onPress={load}/></View>}
+  </View>
+  <View style={s.discoverActions}><Pressable style={[s.actionCircle,s.passCircle]} onPress={skip} disabled={!current||!!acting}><Text style={s.passSymbol}>×</Text></Pressable><Pressable style={[s.actionCircle,s.likeCircle]} onPress={()=>current&&act(current.id)} disabled={!current||!!acting}><Text style={s.likeSymbol}>{acting===current?.id?"…":user?.accountType==="INSTITUTION"?"★":"♥"}</Text></Pressable></View>
+  {busy?<View style={s.discoverLoading}><ActivityIndicator color={C.gold}/></View>:null}
+  <Modal visible={filtersOpen} transparent animationType="slide" onRequestClose={()=>setFiltersOpen(false)}>
+   <View style={s.drawerRoot}><Pressable style={s.drawerBackdrop} onPress={()=>setFiltersOpen(false)}/><View style={s.filterDrawer}>
+    <View style={s.drawerHeader}><View><Text style={s.eyebrow}>PERSONALIZÁ TU BÚSQUEDA</Text><Text style={s.drawerTitle}>Filtros</Text></View><Pressable onPress={()=>setFiltersOpen(false)} style={s.drawerClose}><Text style={s.drawerCloseText}>×</Text></Pressable></View>
+    <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled"><Input label="CIUDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}</ScrollView>
+    <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={()=>{setFiltersOpen(false);load();}}/><Btn title="Limpiar filtros" secondary onPress={clearFilters}/></View>
+   </View></View>
+  </Modal>
+ </View>;
 }
 
 function otherUser(c,id){if(c.match)return c.match.userAId===id?c.match.userB:c.match.userA;if(c.invitation)return c.invitation.institutionId===id?c.invitation.talent:c.invitation.institution;return null;}
@@ -181,6 +206,48 @@ function Navigator(){const {token,loading}=useAuth();if(loading)return <View sty
 export default function App(){return <AuthProvider><StatusBar style="light" backgroundColor={C.bg}/><Navigator/></AuthProvider>;}
 
 const s=StyleSheet.create({
+
+ discoverPage:{flex:1,backgroundColor:C.bg,paddingHorizontal:14,paddingTop:12,paddingBottom:8},
+ discoverTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:4,marginBottom:3},
+ discoverHeading:{color:C.text,fontSize:27,fontWeight:"900",letterSpacing:-.6},
+ discoverCategories:{marginTop:9,marginBottom:4},
+ filterButton:{paddingHorizontal:14,paddingVertical:10,borderRadius:13,backgroundColor:"#211217",borderWidth:1,borderColor:"rgba(232,197,111,.4)"},
+ filterButtonText:{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7},
+ discoverStage:{flex:1,minHeight:260,marginTop:4},
+ profileCard:{flex:1,borderRadius:25,overflow:"hidden",borderWidth:1,borderColor:"rgba(232,197,111,.35)",backgroundColor:"#1b1115",elevation:7,shadowColor:"#000",shadowOffset:{width:0,height:7},shadowOpacity:.35,shadowRadius:15},
+ profilePhoto:{flex:1,justifyContent:"flex-end",backgroundColor:"#211217"},
+ profilePhotoImage:{borderRadius:24},
+ photoShade:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(8,5,7,.16)"},
+ profileInfo:{paddingHorizontal:21,paddingTop:50,paddingBottom:23,gap:8,backgroundColor:"rgba(8,5,7,.76)"},
+ verifiedTag:{color:C.gold,fontSize:10,fontWeight:"900",letterSpacing:1.4},
+ profileCardName:{color:"#fff",fontSize:31,fontWeight:"900",letterSpacing:-.8},
+ profileCardMeta:{color:"#f0d8df",fontSize:12,fontWeight:"700",lineHeight:19},
+ profileCardBio:{color:"#f5edef",fontSize:13,lineHeight:20},
+ profileCardTags:{color:C.gold,fontSize:11,fontWeight:"800",lineHeight:18},
+ profileDetailsHit:{position:"absolute",top:14,right:14,paddingHorizontal:12,paddingVertical:9,borderRadius:12,backgroundColor:"rgba(8,5,7,.66)",borderWidth:1,borderColor:"rgba(255,255,255,.18)"},
+ profileDetailsText:{color:"#fff",fontSize:9,fontWeight:"900",letterSpacing:.6},
+ profilePhotoFallback:{alignItems:"center",justifyContent:"center",padding:25},
+ fallbackMark:{color:C.gold,fontSize:74,fontWeight:"400"},
+ fallbackName:{color:C.text,fontSize:27,fontWeight:"900",textAlign:"center",marginTop:8},
+ noProfiles:{flex:1,alignItems:"center",justifyContent:"center",gap:12,borderWidth:1,borderColor:C.line,borderRadius:24,backgroundColor:C.surface,padding:24},
+ noProfilesTitle:{color:C.text,fontSize:19,fontWeight:"900",textAlign:"center"},
+ discoverActions:{height:82,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:30},
+ actionCircle:{width:60,height:60,borderRadius:30,alignItems:"center",justifyContent:"center",borderWidth:1.5},
+ passCircle:{backgroundColor:"#171214",borderColor:"rgba(217,141,161,.55)"},
+ likeCircle:{backgroundColor:"#451322",borderColor:"rgba(232,197,111,.7)",width:68,height:68,borderRadius:34},
+ passSymbol:{color:C.soft,fontSize:39,fontWeight:"300",lineHeight:42},
+ likeSymbol:{color:C.gold,fontSize:29,fontWeight:"900"},
+ discoverLoading:{position:"absolute",top:90,right:20,backgroundColor:"#211217",padding:10,borderRadius:18},
+ drawerRoot:{flex:1,flexDirection:"row",justifyContent:"flex-end",backgroundColor:"rgba(0,0,0,.55)"},
+ drawerBackdrop:{...StyleSheet.absoluteFillObject},
+ filterDrawer:{width:"86%",maxWidth:420,height:"100%",backgroundColor:"#100d0e",borderLeftWidth:1,borderLeftColor:"rgba(232,197,111,.28)",paddingTop:Platform.OS==="ios"?58:34,paddingHorizontal:20,paddingBottom:26},
+ drawerHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:20,borderBottomWidth:1,borderBottomColor:C.line},
+ drawerTitle:{color:C.text,fontSize:29,fontWeight:"900"},
+ drawerClose:{width:38,height:38,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:C.surface2},
+ drawerCloseText:{color:C.gold,fontSize:28,lineHeight:30},
+ drawerContent:{paddingTop:17,paddingBottom:22,gap:16},
+ drawerActions:{paddingTop:14,borderTopWidth:1,borderTopColor:C.line,gap:7},
+
  page:{flex:1,backgroundColor:C.bg},
  content:{paddingHorizontal:18,paddingTop:22,paddingBottom:48,gap:16},
  auth:{flex:1,backgroundColor:C.bg},
