@@ -41,6 +41,7 @@ function OpportunityHub() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filters, setFilters] = useState({ city: "", type: "", vocalRegister: "" });
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [appliedFilters, setAppliedFilters] = useState({ city: "", type: "", vocalRegister: "" });
   const [editingOpportunity, setEditingOpportunity] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -103,8 +104,10 @@ function OpportunityHub() {
     setForm({ title: "", description: "", type: "AUDITION", vocalRegisters: [], requirements: "", city: "", country: "", deadline: "" });
   }
 
-  function applyFilters() {
+  function applyFilters(event) {
+    event?.preventDefault();
     setAppliedFilters(filters);
+    setFiltersOpen(false);
   }
 
   function clearFilters() {
@@ -228,12 +231,31 @@ function OpportunityHub() {
       )}
 
       {!isInstitution && (
-        <div className="opportunity-filters">
-          <input aria-label="Filtrar por ciudad" placeholder="Ciudad" value={filters.city} onChange={(event) => setFilters((current) => ({ ...current, city: event.target.value }))} />
-          <select aria-label="Filtrar por tipo" value={filters.type} onChange={(event) => setFilters((current) => ({ ...current, type: event.target.value }))}><option value="">Todos los tipos</option>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          <select aria-label="Filtrar por registro vocal" value={filters.vocalRegister} onChange={(event) => setFilters((current) => ({ ...current, vocalRegister: event.target.value }))}><option value="">Todos los registros</option>{registers.map((register) => <option key={register}>{register}</option>)}</select>
-          <button type="button" onClick={applyFilters}>Filtrar</button><button type="button" className="opportunity-secondary-button" onClick={clearFilters}>Limpiar</button>
+        <div className="discover-filter-toolbar opportunity-filter-toolbar">
+          <button type="button" className={`discover-filter-toggle ${filtersOpen ? "is-open" : ""}`} onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen} aria-controls="opportunity-filter-drawer">
+            <span aria-hidden="true">☷</span> Filtrar convocatorias
+            {Object.values(appliedFilters).some(Boolean) && <span className="discover-filter-active-dot" aria-label="Filtros activos" />}
+          </button>
         </div>
+        {filtersOpen && (
+          <div className="discover-filter-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setFiltersOpen(false); }}>
+            <aside className="discover-filter-drawer" id="opportunity-filter-drawer" role="dialog" aria-modal="true" aria-labelledby="opportunity-filter-title">
+              <div className="discover-filter-drawer-header">
+                <div><p className="discover-eyebrow">PERSONALIZÁ TU BÚSQUEDA</p><h3 id="opportunity-filter-title">Filtros</h3></div>
+                <button type="button" className="discover-filter-drawer-close" onClick={() => setFiltersOpen(false)} aria-label="Cerrar filtros">×</button>
+              </div>
+              <form className="discover-filters" onSubmit={applyFilters}>
+                <div className="discover-filters-heading"><h3>Filtrar convocatorias</h3><span>Combiná ubicación, tipo y registro vocal.</span></div>
+                <div className="discover-filter-fields">
+                  <label>Ciudad o localidad<input aria-label="Filtrar por ciudad" placeholder="Ej. Buenos Aires" value={filters.city} onChange={(event) => setFilters((current) => ({ ...current, city: event.target.value }))} /></label>
+                  <label>Tipo de convocatoria<select aria-label="Filtrar por tipo" value={filters.type} onChange={(event) => setFilters((current) => ({ ...current, type: event.target.value }))}><option value="">Todos los tipos</option>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                  <label>Registro vocal<select aria-label="Filtrar por registro vocal" value={filters.vocalRegister} onChange={(event) => setFilters((current) => ({ ...current, vocalRegister: event.target.value }))}><option value="">Todos los registros</option>{registers.map((register) => <option key={register}>{register}</option>)}</select></label>
+                </div>
+                <div className="discover-filter-actions"><button type="submit" className="discover-filter-apply">Aplicar filtros</button><button type="button" className="discover-filter-clear" onClick={clearFilters}>Limpiar</button></div>
+              </form>
+            </aside>
+          </div>
+        )}
       )}
 
       {loading ? <p className="professional-empty">Cargando oportunidades...</p> : opportunities.length === 0 ? (
