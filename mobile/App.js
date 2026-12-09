@@ -29,7 +29,7 @@ function Page({children,refreshing,onRefresh}){return <ScrollView style={s.page}
 function Title({eyebrow,title,subtitle}){return <View style={{marginBottom:12}}><Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text><Text style={s.title}>{title}</Text>{subtitle?<Text style={s.muted}>{subtitle}</Text>:null}</View>;}
 function Card({children,style}){return <View style={[s.card,style]}>{children}</View>;}
 function Empty({children}){return <Card><Text style={s.muted}>{children}</Text></Card>;}
-function Bell(){const nav=useNavigation();return <Pressable accessibilityRole="button" accessibilityLabel="Abrir notificaciones" onPress={()=>nav.navigate("Avisos")} style={s.headerAction}><Text style={s.headerActionIcon}>♧</Text><View style={s.headerDot}/></Pressable>;}
+function Bell(){const nav=useNavigation();return <Pressable accessibilityRole="button" accessibilityLabel="Abrir notificaciones" onPress={()=>nav.navigate("Avisos")} style={s.headerAction}><Text style={s.headerActionIcon}>◉</Text><View style={s.headerDot}/></Pressable>;}
 
 function AuthScreen(){
  const {login}=useAuth();const [mode,setMode]=useState("login"),[type,setType]=useState("TALENT");
@@ -38,7 +38,7 @@ function AuthScreen(){
  const create=async()=>{setBusy(true);setError("");try{const data={accountType:type,email:email.trim(),username:username.trim(),password:pass2,...(type==="TALENT"?{displayName:display.trim(),vocalRegister:vocal}:{institutionName:inst.trim(),institutionType:instType})};const r=await authApi.register(data);setMode("login");setIdentifier(email.trim());setNotice(r.emailSent?"Cuenta creada. Revisá tu correo y verificá la dirección antes de ingresar.":"Cuenta creada. El equipo de Linkea debe revisar el envío de correo.");}catch(e){setError(e.message);}finally{setBusy(false);}};
  const recover=async()=>{setBusy(true);setError("");try{const r=await authApi.forgotPassword(email.trim());setNotice(r.message||"Si el correo está registrado, recibirás un enlace.");}catch(e){setError(e.message);}finally{setBusy(false);}};
  return <KeyboardAvoidingView style={s.auth} behavior={Platform.OS==="ios"?"padding":undefined}><ScrollView contentContainerStyle={s.authContent} keyboardShouldPersistTaps="handled">
- <View style={s.logo}><Text style={{color:"#fff",fontSize:34}}>♫</Text></View><Text style={s.brand}>linkea</Text><Text style={s.tag}>EL ENCUENTRO ENTRE EL TALENTO Y LA ÓPERA</Text>
+ <View style={s.logo}><Text style={{color:"#f1d58f",fontSize:42,fontWeight:"400"}}>𝄞</Text></View><Text style={s.brand}>linkea</Text><Text style={s.tag}>EL ENCUENTRO ENTRE EL TALENTO Y LA ÓPERA</Text>
  <Card style={{padding:20}}><Text style={s.authTitle}>{mode==="login"?"Bienvenido/a":mode==="register"?"Creá tu cuenta":"Recuperar contraseña"}</Text>
  {mode==="login"? <><Input label="Usuario o email" value={identifier} onChangeText={setIdentifier} placeholder="Tu usuario o correo"/><Input label="Contraseña" value={password} onChangeText={setPassword} placeholder="Tu contraseña" secureTextEntry/><Btn title={busy?"Ingresando...":"Comenzar"} onPress={submit} disabled={busy||!identifier||!password}/><Btn title="¿Olvidaste tu contraseña?" secondary onPress={()=>{setMode("recovery");setEmail(identifier.includes("@")?identifier:"");}}/><Btn title="Crear una cuenta" secondary onPress={()=>setMode("register")}/></>
  :mode==="register"? <><Text style={s.label}>TIPO DE CUENTA</Text><Chips items={[{label:"Talento",value:"TALENT"},{label:"Institución",value:"INSTITUTION"}]} value={type} onChange={setType}/>
@@ -50,7 +50,7 @@ function AuthScreen(){
  </Card><Text style={s.footer}>© 2026 Linkea · Todos los derechos reservados</Text></ScrollView></KeyboardAvoidingView>;
 }
 
-function Avatar({name,uri,size=48}){return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2,overflow:"hidden"}]}>{uri?<Image source={{uri}} style={{width:size,height:size}}/>:<Text style={{color:C.soft,fontWeight:"900",fontSize:size*.4}}>♫</Text>}</View>;}
+function Avatar({name,uri,size=48}){return <View style={[s.avatar,{width:size,height:size,borderRadius:size/2,overflow:"hidden"}]}>{uri?<Image source={{uri}} style={{width:size,height:size}}/>:<Text style={{color:C.gold,fontWeight:"900",fontSize:size*.38}}>{(name||"L").trim().charAt(0).toUpperCase()}</Text>}</View>;}
 function OpportunityCard({item,onApply,applying}){const name=item.institution?.institutionProfile?.name||item.institution?.username||"Institución";const applied=!!item.applications?.length;return <Card><Text style={s.eyebrow}>{name}</Text><Text style={s.cardTitle}>{item.title||"Convocatoria"}</Text>{item.description?<Text style={s.body}>{item.description}</Text>:null}{item.requirements?<Text style={s.muted}>Requisitos: {item.requirements}</Text>:null}<Text style={s.muted}>{[item.type,[...(item.vocalRegisters||[])].join(", "),item.city,item.country].filter(Boolean).join(" · ")||"Ubicación no indicada"}</Text>{item.deadline?<Text style={s.gold}>Cierre: {new Date(item.deadline).toLocaleDateString("es-AR")}</Text>:null}{onApply?<Btn title={applied?"Ya te postulaste":applying?"Enviando...":"Postularme"} onPress={onApply} disabled={applying||applied}/>:null}</Card>;}
 
 function HomeScreen(){
@@ -173,7 +173,7 @@ function PublicProfileScreen({route,navigation}){
  </>:<Empty>{busy?"Cargando perfil...":"No se pudo cargar este perfil."}</Empty>}</Page>;
 }
 
-function TabNav(){return <Tabs.Navigator screenOptions={({route})=>({headerStyle:{backgroundColor:C.bg},headerTintColor:C.text,headerTitle:()=> <View style={{gap:0}}><Text style={s.headerBrand}>linkea</Text><Text style={s.headerCaption}>COMUNIDAD LÍRICA</Text></View>,headerShadowVisible:false,headerRight:()=> <Bell/>,tabBarStyle:{backgroundColor:"#100d0e",borderTopColor:C.line,borderTopWidth:1,height:76,paddingTop:9,paddingBottom:10,elevation:0},tabBarActiveTintColor:C.gold,tabBarInactiveTintColor:"#82777a",tabBarLabelStyle:{fontSize:10,fontWeight:"800",marginTop:3},tabBarIcon:({color,focused})=><View style={[s.tabIcon,{backgroundColor:focused?"rgba(128,0,32,.34)":"transparent",borderColor:focused?"rgba(201,164,92,.32)":"transparent"}]}><Text style={{color,fontSize:19,fontWeight:"800"}}>{({Inicio:"⌂",Descubrir:"⌕",Mensajes:"▤",Convocatorias:"♫",Perfil:"◉"})[route.name]}</Text></View>})}>
+function TabNav(){return <Tabs.Navigator screenOptions={({route})=>({headerStyle:{backgroundColor:C.bg},headerTintColor:C.text,headerTitle:()=> <View style={{gap:0}}><Text style={s.headerBrand}>linkea</Text><Text style={s.headerCaption}>COMUNIDAD LÍRICA</Text></View>,headerShadowVisible:false,headerRight:()=> <Bell/>,tabBarStyle:{backgroundColor:"#100d0e",borderTopColor:C.line,borderTopWidth:1,height:76,paddingTop:9,paddingBottom:10,elevation:0},tabBarActiveTintColor:C.gold,tabBarInactiveTintColor:"#82777a",tabBarLabelStyle:{fontSize:10,fontWeight:"800",marginTop:3,letterSpacing:.15},tabBarIcon:({color,focused})=><View style={[s.tabIcon,{backgroundColor:focused?"rgba(128,0,32,.34)":"transparent",borderColor:focused?"rgba(201,164,92,.32)":"transparent"}]}><Text style={{color,fontSize:19,fontWeight:"800"}}>{({Inicio:"⌂",Descubrir:"⌕",Mensajes:"✉",Convocatorias:"♫",Perfil:"◉"})[route.name]}</Text></View>})}>
  <Tabs.Screen name="Inicio" component={HomeScreen}/><Tabs.Screen name="Descubrir" component={DiscoverScreen}/><Tabs.Screen name="Mensajes" component={MessagesScreen}/><Tabs.Screen name="Convocatorias" component={OpportunitiesScreen}/><Tabs.Screen name="Perfil" component={ProfileScreen}/>
  </Tabs.Navigator>;}
 function Navigator(){const {token,loading}=useAuth();if(loading)return <View style={s.loading}><ActivityIndicator color={C.gold} size="large"/><Text style={s.muted}>Preparando Linkea...</Text></View>;
@@ -181,9 +181,51 @@ function Navigator(){const {token,loading}=useAuth();if(loading)return <View sty
 export default function App(){return <AuthProvider><StatusBar style="light" backgroundColor={C.bg}/><Navigator/></AuthProvider>;}
 
 const s=StyleSheet.create({
- page:{flex:1,backgroundColor:C.bg},content:{paddingHorizontal:18,paddingTop:18,paddingBottom:42,gap:15},auth:{flex:1,backgroundColor:C.bg},authContent:{flexGrow:1,justifyContent:"center",padding:22,paddingTop:34,paddingBottom:28},
- logo:{alignSelf:"center",width:68,height:68,borderRadius:22,backgroundColor:C.burgundy,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:C.burgundy2,marginBottom:12},brand:{color:C.text,fontSize:38,fontWeight:"900",textAlign:"center",letterSpacing:1},tag:{color:C.gold,fontSize:9,fontWeight:"800",letterSpacing:2,textAlign:"center",marginTop:4,marginBottom:24},authTitle:{color:C.text,fontSize:25,fontWeight:"800"},
- eyebrow:{color:C.gold,fontSize:10,fontWeight:"900",letterSpacing:1.8,marginBottom:5},title:{color:C.text,fontSize:29,fontWeight:"900",letterSpacing:-.6},muted:{color:C.muted,fontSize:12,lineHeight:19},card:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:18,padding:17,gap:11,shadowColor:"#000",shadowOffset:{width:0,height:7},shadowOpacity:.24,shadowRadius:16,elevation:3},hero:{backgroundColor:"#171013",borderWidth:1,borderColor:"rgba(163,38,72,.42)",borderRadius:22,padding:22,gap:12,overflow:"hidden"},heroTitle:{color:C.text,fontSize:25,lineHeight:31,fontWeight:"900"},body:{color:"#c2b8bb",fontSize:13,lineHeight:19},stat:{color:C.gold,fontSize:27,fontWeight:"900"},cardTitle:{color:C.text,fontSize:16,fontWeight:"800"},gold:{color:C.gold,fontSize:12,fontWeight:"800"},row:{flexDirection:"row",alignItems:"center",gap:12},avatar:{backgroundColor:"#2b1720",borderWidth:1,borderColor:"rgba(201,164,92,.4)",alignItems:"center",justifyContent:"center"},
- label:{color:"#d8cbd0",fontSize:11,fontWeight:"800",letterSpacing:.6},input:{backgroundColor:"#0c0a0b",borderWidth:1,borderColor:"rgba(190,145,157,.28)",color:C.text,borderRadius:11,paddingHorizontal:13,paddingVertical:12,fontSize:14},btn:{backgroundColor:C.burgundy,borderRadius:12,minHeight:48,alignItems:"center",justifyContent:"center",paddingHorizontal:18,marginTop:5,borderWidth:1,borderColor:"rgba(163,38,72,.5)"},btn2:{backgroundColor:"rgba(128,0,32,.12)",borderWidth:1,borderColor:"rgba(163,38,72,.42)"},btnText:{color:"#fff",fontSize:14,fontWeight:"800"},chips:{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:4},chip:{borderRadius:20,borderWidth:1,borderColor:C.line,backgroundColor:"#100d0e",paddingHorizontal:12,paddingVertical:8},chipActive:{borderColor:C.burgundy2,backgroundColor:"rgba(128,0,32,.55)"},error:{color:C.red,fontSize:12,marginTop:8},notice:{color:C.green,fontSize:12,marginTop:8},footer:{color:"#655d60",textAlign:"center",fontSize:10,marginTop:22},
- headerBrand:{color:C.text,fontSize:19,fontWeight:"900",letterSpacing:.5},headerCaption:{color:C.gold,fontSize:8,fontWeight:"900",letterSpacing:1.6},headerAction:{marginRight:15,width:38,height:38,borderRadius:13,backgroundColor:C.surface2,borderWidth:1,borderColor:C.line,alignItems:"center",justifyContent:"center"},headerActionIcon:{color:C.gold,fontSize:18},headerDot:{position:"absolute",right:7,top:7,width:6,height:6,borderRadius:3,backgroundColor:C.burgundy2},tabIcon:{width:37,height:31,borderRadius:12,borderWidth:1,alignItems:"center",justifyContent:"center"},chatTitle:{color:C.gold,padding:12,fontSize:12,fontWeight:"800"},bubble:{maxWidth:"82%",padding:12,borderRadius:15,gap:5},mine:{backgroundColor:"#64152b",borderBottomRightRadius:4},theirs:{backgroundColor:C.surface2,borderBottomLeftRadius:4},time:{color:"#c3aeb5",fontSize:9,alignSelf:"flex-end"},composer:{flexDirection:"row",alignItems:"flex-end",padding:10,gap:8,borderTopWidth:1,borderTopColor:C.line,backgroundColor:"#100d0e"},composeInput:{flex:1,maxHeight:110,color:C.text,backgroundColor:C.surface,borderRadius:18,borderWidth:1,borderColor:C.line,paddingHorizontal:14,paddingVertical:10},send:{width:42,height:42,borderRadius:21,backgroundColor:C.burgundy2,alignItems:"center",justifyContent:"center"},profileName:{color:C.text,fontSize:22,fontWeight:"900"},loading:{flex:1,backgroundColor:C.bg,alignItems:"center",justifyContent:"center",gap:14}
+ page:{flex:1,backgroundColor:C.bg},
+ content:{paddingHorizontal:18,paddingTop:22,paddingBottom:48,gap:16},
+ auth:{flex:1,backgroundColor:C.bg},
+ authContent:{flexGrow:1,justifyContent:"center",padding:22,paddingTop:38,paddingBottom:30,gap:8},
+ logo:{alignSelf:"center",width:76,height:76,borderRadius:25,backgroundColor:"#241018",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(163,38,72,.7)",marginBottom:13,shadowColor:C.burgundy2,shadowOffset:{width:0,height:7},shadowOpacity:.28,shadowRadius:18,elevation:6},
+ brand:{color:C.text,fontSize:40,fontWeight:"900",textAlign:"center",letterSpacing:-1.1},
+ tag:{color:C.gold,fontSize:9,fontWeight:"800",letterSpacing:1.7,textAlign:"center",marginTop:5,marginBottom:28},
+ authTitle:{color:C.text,fontSize:24,fontWeight:"900",letterSpacing:-.5,marginBottom:4},
+ eyebrow:{color:C.gold,fontSize:10,fontWeight:"900",letterSpacing:1.8,marginBottom:7},
+ title:{color:C.text,fontSize:30,fontWeight:"900",letterSpacing:-.8,lineHeight:36},
+ muted:{color:C.muted,fontSize:12,lineHeight:19},
+ card:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:19,padding:17,gap:12,shadowColor:"#000",shadowOffset:{width:0,height:8},shadowOpacity:.25,shadowRadius:18,elevation:3},
+ hero:{backgroundColor:"#171013",borderWidth:1,borderColor:"rgba(163,38,72,.48)",borderRadius:23,padding:22,gap:13,overflow:"hidden",shadowColor:C.burgundy,shadowOffset:{width:0,height:10},shadowOpacity:.2,shadowRadius:22,elevation:4},
+ heroTitle:{color:C.text,fontSize:26,lineHeight:33,fontWeight:"900",letterSpacing:-.6},
+ body:{color:"#c8bdc1",fontSize:13,lineHeight:20},
+ stat:{color:C.gold,fontSize:29,fontWeight:"900",letterSpacing:-.7},
+ cardTitle:{color:C.text,fontSize:15,fontWeight:"800",letterSpacing:-.15},
+ gold:{color:C.gold,fontSize:12,fontWeight:"800"},
+ row:{flexDirection:"row",alignItems:"center",gap:12},
+ avatar:{backgroundColor:"#2b1720",borderWidth:1,borderColor:"rgba(232,197,111,.34)",alignItems:"center",justifyContent:"center"},
+ label:{color:"#e0d3d7",fontSize:11,fontWeight:"800",letterSpacing:.5,marginTop:3},
+ input:{backgroundColor:"#0d0a0b",borderWidth:1,borderColor:"rgba(190,145,157,.26)",color:C.text,borderRadius:12,paddingHorizontal:14,paddingVertical:13,fontSize:14,minHeight:48},
+ btn:{backgroundColor:C.burgundy,borderRadius:12,minHeight:48,alignItems:"center",justifyContent:"center",paddingHorizontal:18,marginTop:5,borderWidth:1,borderColor:"rgba(163,38,72,.58)",shadowColor:C.burgundy,shadowOffset:{width:0,height:4},shadowOpacity:.16,shadowRadius:8,elevation:2},
+ btn2:{backgroundColor:"rgba(128,0,32,.12)",borderWidth:1,borderColor:"rgba(163,38,72,.42)",shadowOpacity:0,elevation:0},
+ btnText:{color:"#fff5f7",fontSize:13,fontWeight:"800",letterSpacing:.1},
+ chips:{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:4},
+ chip:{borderRadius:20,borderWidth:1,borderColor:C.line,backgroundColor:"#100d0e",paddingHorizontal:13,paddingVertical:9},
+ chipActive:{borderColor:"rgba(232,197,111,.62)",backgroundColor:"#451322"},
+ error:{color:C.red,fontSize:12,marginTop:8},
+ notice:{color:C.green,fontSize:12,marginTop:8},
+ footer:{color:"#74696d",textAlign:"center",fontSize:10,marginTop:24},
+ headerBrand:{color:C.text,fontSize:20,fontWeight:"900",letterSpacing:-.4},
+ headerCaption:{color:C.gold,fontSize:8,fontWeight:"900",letterSpacing:1.6},
+ headerAction:{marginRight:15,width:39,height:39,borderRadius:13,backgroundColor:C.surface2,borderWidth:1,borderColor:C.line,alignItems:"center",justifyContent:"center"},
+ headerActionIcon:{color:C.gold,fontSize:20,fontWeight:"700"},
+ headerDot:{position:"absolute",right:7,top:7,width:6,height:6,borderRadius:3,backgroundColor:C.burgundy2},
+ tabIcon:{width:38,height:32,borderRadius:11,borderWidth:1,alignItems:"center",justifyContent:"center"},
+ chatTitle:{color:C.gold,padding:13,fontSize:12,fontWeight:"800",backgroundColor:"#100d0e",borderBottomWidth:1,borderBottomColor:C.line},
+ bubble:{maxWidth:"82%",padding:13,borderRadius:16,gap:5},
+ mine:{backgroundColor:"#64152b",borderBottomRightRadius:5},
+ theirs:{backgroundColor:C.surface2,borderBottomLeftRadius:5},
+ time:{color:"#d1bfc5",fontSize:9,alignSelf:"flex-end"},
+ composer:{flexDirection:"row",alignItems:"flex-end",padding:11,gap:8,borderTopWidth:1,borderTopColor:C.line,backgroundColor:"#100d0e"},
+ composeInput:{flex:1,maxHeight:110,color:C.text,backgroundColor:C.surface,borderRadius:18,borderWidth:1,borderColor:C.line,paddingHorizontal:15,paddingVertical:11},
+ send:{width:44,height:44,borderRadius:15,backgroundColor:C.burgundy2,alignItems:"center",justifyContent:"center"},
+ profileName:{color:C.text,fontSize:24,fontWeight:"900",letterSpacing:-.5},
+ loading:{flex:1,backgroundColor:C.bg,alignItems:"center",justifyContent:"center",gap:14}
 });
