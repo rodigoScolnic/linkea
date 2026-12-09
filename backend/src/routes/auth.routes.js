@@ -84,7 +84,7 @@ router.post("/register", async (req, res, next) => {
         ...(data.accountType === "TALENT"
           ? { profile: { create: {
               displayName: data.displayName, vocalRegister: data.vocalRegister, gender: data.gender,
-              bio: data.bio, city: data.city, experience: data.experience,
+              bio: data.bio, city: data.city, country: data.country || null, experience: data.experience,
               interests: data.interests, languages: data.languages, repertoire: data.repertoire
             } } }
           : { institutionProfile: { create: {
