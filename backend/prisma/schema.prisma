@@ -110,6 +110,7 @@ model Profile {
   bio String? @db.VarChar(500)
   birthDate DateTime?
   city String?
+  country String?
   vocalRegister String?
   gender String?
   languages String[] @default([])
