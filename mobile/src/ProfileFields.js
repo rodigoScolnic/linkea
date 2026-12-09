@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
-import {ActivityIndicator,Pressable,ScrollView,Text,TextInput,View} from "react-native";
+import {ActivityIndicator,Keyboard,Pressable,ScrollView,Text,TextInput,View} from "react-native";
 
 const API="https://countriesnow.space/api/v0.1";
 let countryCache=null;
@@ -15,9 +15,9 @@ export function LocationPicker({country,city,onCountryChange,onCityChange,requir
  const options=(items,onSelect)=> <View style={{maxHeight:180,borderWidth:1,borderColor:"rgba(232,197,111,.35)",borderRadius:10,backgroundColor:"#21191c"}}><ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">{items.map(item=><Pressable key={item} onPress={()=>onSelect(item)} style={{padding:11,borderBottomWidth:1,borderBottomColor:C.line}}><Text style={{color:C.text,fontSize:13}}>{item}</Text></Pressable>)}{!items.length?<Text style={{padding:12,color:C.muted}}>No encontramos resultados.</Text>:null}</ScrollView></View>;
  return <View style={{gap:7}}>
   <Text style={label}>PAÍS</Text><TextInput style={input} value={countryOpen?countryQuery:country||""} placeholder="Buscar país" placeholderTextColor="#746a6d" onFocus={()=>{setCountryQuery("");setCountryOpen(true);}} onChangeText={setCountryQuery} editable={true} />
-  {countryOpen?options(fc,item=>{onCountryChange(item);onCityChange("");setCountryQuery("");setCountryOpen(false);setCityQuery("");}):null}
+  {countryOpen?options(fc,item=>{onCountryChange(item);onCityChange("");setCountryQuery("");setCountryOpen(false);setCityQuery("");Keyboard.dismiss();}):null}
   <Text style={label}>CIUDAD</Text><TextInput style={[input,!country&&{opacity:.5}]} value={cityOpen?cityQuery:city||""} placeholder={country?"Buscar ciudad":"Primero elegí un país"} placeholderTextColor="#746a6d" editable={!!country} onFocus={()=>{if(country){setCityQuery("");setCityOpen(true);}}} onChangeText={setCityQuery}/>
-  {cityOpen?options(fci,item=>{onCityChange(item);setCityQuery("");setCityOpen(false);}):null}
+  {cityOpen?options(fci,item=>{onCityChange(item);setCityQuery("");setCityOpen(false);Keyboard.dismiss();}):null}
   {loading?<ActivityIndicator color={C.gold}/>:null}{error?<Text style={{color:"#e68b8b",fontSize:11}}>{error}</Text>:null}
  </View>;
 }
