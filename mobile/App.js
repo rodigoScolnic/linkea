@@ -5,6 +5,7 @@ import {NavigationContainer, useFocusEffect, useNavigation} from "@react-navigat
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {StatusBar} from "expo-status-bar";
+import * as ImagePicker from "expo-image-picker";
 import WorkspaceScreen from "./src/WorkspaceScreen";
 import {io} from "socket.io-client";
 import {API_URL, apiRequest, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken, likesApi, accountApi, favoritesApi, invitationsApi} from "./src/api";
@@ -32,20 +33,86 @@ function Empty({children}){return <Card><Text style={s.muted}>{children}</Text><
 function Bell(){const nav=useNavigation();return <Pressable accessibilityRole="button" accessibilityLabel="Abrir notificaciones" onPress={()=>nav.navigate("Avisos")} style={s.headerAction}><Text style={s.headerActionIcon}>◉</Text><View style={s.headerDot}/></Pressable>;}
 
 function AuthScreen(){
- const {login}=useAuth();const [mode,setMode]=useState("login"),[type,setType]=useState("TALENT");
- const [identifier,setIdentifier]=useState(""),[password,setPassword]=useState(""),[email,setEmail]=useState(""),[username,setUsername]=useState(""),[pass2,setPass2]=useState(""),[display,setDisplay]=useState(""),[inst,setInst]=useState(""),[instType,setInstType]=useState("Teatro"),[vocal,setVocal]=useState("Aún no sé"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const {login}=useAuth();
+ const [mode,setMode]=useState("login"),[step,setStep]=useState(1),[type,setType]=useState("TALENT");
+ const [identifier,setIdentifier]=useState(""),[password,setPassword]=useState(""),[email,setEmail]=useState(""),[username,setUsername]=useState(""),[pass2,setPass2]=useState("");
+ const [display,setDisplay]=useState(""),[gender,setGender]=useState(""),[vocal,setVocal]=useState("");
+ const [inst,setInst]=useState(""),[instType,setInstType]=useState("Teatro");
+ const [bio,setBio]=useState(""),[city,setCity]=useState(""),[experience,setExperience]=useState(""),[interests,setInterests]=useState([]),[languages,setLanguages]=useState(""),[repertoire,setRepertoire]=useState("");
+ const [description,setDescription]=useState(""),[country,setCountry]=useState(""),[website,setWebsite]=useState(""),[specialties,setSpecialties]=useState("");
+ const [photo,setPhoto]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const talentInterests=["Ópera","Teatro musical","Música de cámara","Oratorio","Zarzuela","Lied y canción de cámara","Música sacra","Música coral","Conciertos y recitales","Música contemporánea","Música barroca","Música clásica","Música popular","Comedia musical","Docencia y formación vocal"];
+ const genders=["Masculino","Femenino","Prefiero no contestar"];
+ const experiences=["Estudiante","Amateur","Semiprofesional","Profesional"];
+ const splitList=value=>value.split(",").map(x=>x.trim()).filter(Boolean);
+ const pickPhoto=async()=>{
+  try{
+   const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
+   if(!permission.granted){setError("Necesitamos permiso para elegir tu foto de perfil.");return;}
+   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsEditing:true,aspect:[1,1],quality:.7,base64:true});
+   if(!result.canceled&&result.assets?.[0])setPhoto(result.assets[0]);
+  }catch(e){setError("No se pudo abrir la galería. Intentá nuevamente.");}
+ };
+ const validateStep=()=>{
+  if(step===1)return !!type;
+  if(step===2){
+   if(type==="TALENT")return display.trim().length>=2&&!!gender&&!!vocal;
+   return inst.trim().length>=2&&!!instType;
+  }
+  if(step===3)return email.trim().includes("@")&&username.trim().length>=3&&pass2.length>=8;
+  if(step===4){
+   if(type==="TALENT")return bio.trim().length>=20&&city.trim().length>=2&&!!experience&&interests.length>0;
+   return description.trim().length>=20&&city.trim().length>=2&&country.trim().length>=2&&splitList(specialties).length>0;
+  }
+  return !!photo?.base64;
+ };
+ const next=()=>{setError("");if(!validateStep()){setError(step===5?"Elegí una foto de perfil para continuar.":"Completá todos los campos obligatorios para avanzar.");return;}setStep(x=>Math.min(5,x+1));};
+ const create=async()=>{
+  if(!validateStep()){setError("La foto de perfil es obligatoria para crear tu cuenta.");return;}
+  setBusy(true);setError("");
+  try{
+   const data={
+    accountType:type,email:email.trim(),username:username.trim(),password:pass2,
+    photoBase64:photo.base64,photoMimeType:photo.mimeType||"image/jpeg",
+    ...(type==="TALENT"?{
+     displayName:display.trim(),gender,vocalRegister:vocal,bio:bio.trim(),city:city.trim(),experience,
+     interests,languages:splitList(languages),repertoire:splitList(repertoire)
+    }:{
+     institutionName:inst.trim(),institutionType:instType,description:description.trim(),city:city.trim(),country:country.trim(),
+     website:website.trim()||null,specialties:splitList(specialties)
+    })
+   };
+   const r=await authApi.register(data);
+   setMode("login");setStep(1);setIdentifier(email.trim());setPassword("");setNotice(r.emailSent?"Cuenta creada. Revisá tu correo y verificá la dirección antes de ingresar.":"Cuenta creada. El equipo de Linkea debe revisar el envío de correo.");
+  }catch(e){setError(e.message||"No se pudo crear la cuenta.");}
+  finally{setBusy(false);}
+ };
  const submit=async()=>{setBusy(true);setError("");try{await login(identifier.trim(),password);}catch(e){setError(e.message);if(e.code==="EMAIL_NOT_VERIFIED")setNotice("Tu correo todavía no está verificado. Reenviá el enlace desde recuperación.");}finally{setBusy(false);}};
- const create=async()=>{setBusy(true);setError("");try{const data={accountType:type,email:email.trim(),username:username.trim(),password:pass2,...(type==="TALENT"?{displayName:display.trim(),vocalRegister:vocal}:{institutionName:inst.trim(),institutionType:instType})};const r=await authApi.register(data);setMode("login");setIdentifier(email.trim());setNotice(r.emailSent?"Cuenta creada. Revisá tu correo y verificá la dirección antes de ingresar.":"Cuenta creada. El equipo de Linkea debe revisar el envío de correo.");}catch(e){setError(e.message);}finally{setBusy(false);}};
  const recover=async()=>{setBusy(true);setError("");try{const r=await authApi.forgotPassword(email.trim());setNotice(r.message||"Si el correo está registrado, recibirás un enlace.");}catch(e){setError(e.message);}finally{setBusy(false);}};
+ const toggleInterest=item=>setInterests(prev=>prev.includes(item)?prev.filter(x=>x!==item):prev.length<5?[...prev,item]:prev);
+ const toggleSpecialty=item=>{const values=splitList(specialties);setSpecialties(values.includes(item)?values.filter(x=>x!==item).join(", "):[...values,item].join(", "));};
+ const stepTitle=["Tipo de cuenta","Tus datos","Acceso a Linkea","Tu perfil","Foto de perfil"][step-1];
  return <KeyboardAvoidingView style={s.auth} behavior={Platform.OS==="ios"?"padding":undefined}><ScrollView contentContainerStyle={s.authContent} keyboardShouldPersistTaps="handled">
  <View style={s.logo}><Text style={{color:"#f1d58f",fontSize:42,fontWeight:"400"}}>𝄞</Text></View><Text style={s.brand}>linkea</Text><Text style={s.tag}>EL ENCUENTRO ENTRE EL TALENTO Y LA ÓPERA</Text>
- <Card style={{padding:20}}><Text style={s.authTitle}>{mode==="login"?"Bienvenido/a":mode==="register"?"Creá tu cuenta":"Recuperar contraseña"}</Text>
- {mode==="login"? <><Input label="Usuario o email" value={identifier} onChangeText={setIdentifier} placeholder="Tu usuario o correo"/><Input label="Contraseña" value={password} onChangeText={setPassword} placeholder="Tu contraseña" secureTextEntry/><Btn title={busy?"Ingresando...":"Comenzar"} onPress={submit} disabled={busy||!identifier||!password}/><Btn title="¿Olvidaste tu contraseña?" secondary onPress={()=>{setMode("recovery");setEmail(identifier.includes("@")?identifier:"");}}/><Btn title="Crear una cuenta" secondary onPress={()=>setMode("register")}/></>
- :mode==="register"? <><Text style={s.label}>TIPO DE CUENTA</Text><Chips items={[{label:"Talento",value:"TALENT"},{label:"Institución",value:"INSTITUTION"}]} value={type} onChange={setType}/>
- {type==="TALENT"?<><Input label="Nombre artístico o personal" value={display} onChangeText={setDisplay} placeholder="Cómo te llamás" autoCapitalize="words"/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={VOCAL} value={vocal} onChange={setVocal}/></>:<><Input label="Nombre de la institución" value={inst} onChangeText={setInst} placeholder="Nombre" autoCapitalize="words"/><Text style={s.label}>TIPO DE INSTITUCIÓN</Text><Chips items={TYPES} value={instType} onChange={setInstType}/></>}
- <Input label="Email" value={email} onChangeText={setEmail} placeholder="correo@ejemplo.com" keyboardType="email-address"/><Input label="Nombre de usuario" value={username} onChangeText={setUsername} placeholder="Elegí tu usuario"/><Input label="Contraseña (mínimo 8 caracteres)" value={pass2} onChangeText={setPass2} placeholder="Contraseña" secureTextEntry/>
- <Btn title={busy?"Creando cuenta...":"Crear cuenta"} onPress={create} disabled={busy||!email.includes("@")||username.trim().length<3||pass2.length<8||(type==="TALENT"?display.trim().length<2:inst.trim().length<2)}/><Btn title="Volver a iniciar sesión" secondary onPress={()=>setMode("login")}/></>
- :<><Input label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="Tu email" keyboardType="email-address"/><Btn title="Enviar enlace" onPress={recover} disabled={busy||!email.includes("@")}/><Btn title="Reenviar verificación" secondary onPress={async()=>{try{await authApi.resendVerification(email);setNotice("Si la cuenta requiere verificación, enviamos un nuevo enlace.");}catch(e){setError(e.message);}}}/><Btn title="Volver" secondary onPress={()=>setMode("login")}/></>}
+ <Card style={{padding:20}}>
+ <Text style={s.authTitle}>{mode==="login"?"Bienvenido/a":mode==="register"?"Creá tu cuenta":"Recuperar contraseña"}</Text>
+ {mode==="login"?<><Input label="Usuario o email" value={identifier} onChangeText={setIdentifier} placeholder="Tu usuario o correo"/><Input label="Contraseña" value={password} onChangeText={setPassword} placeholder="Tu contraseña" secureTextEntry/><Btn title={busy?"Ingresando...":"Comenzar"} onPress={submit} disabled={busy||!identifier||!password}/><Btn title="¿Olvidaste tu contraseña?" secondary onPress={()=>{setMode("recovery");setEmail(identifier.includes("@")?identifier:"");}}/><Btn title="Crear una cuenta" secondary onPress={()=>{setMode("register");setStep(1);setError("");setNotice("");}}/></>
+ :mode==="register"?<>
+  <View style={{flexDirection:"row",gap:5,marginBottom:13}}>{[1,2,3,4,5].map(n=><View key={n} style={{flex:1,height:4,borderRadius:3,backgroundColor:n<=step?C.gold:"#382b30"}}/>)}</View>
+  <Text style={s.eyebrow}>PASO {step} DE 5</Text><Text style={s.cardTitle}>{stepTitle}</Text>
+  {step===1?<><Text style={s.body}>¿Cómo querés participar de la comunidad?</Text>
+   <Pressable onPress={()=>setType("TALENT")} style={[s.accountChoice,type==="TALENT"&&s.accountChoiceActive]}><View style={s.accountChoiceVisual}><Text style={{fontSize:44}}>👤</Text></View><View style={{flex:1}}><Text style={s.cardTitle}>Soy talento</Text><Text style={s.muted}>Cantante, artista o profesional de la voz.</Text></View><Text style={s.gold}>{type==="TALENT"?"●":"○"}</Text></Pressable>
+   <Pressable onPress={()=>setType("INSTITUTION")} style={[s.accountChoice,type==="INSTITUTION"&&s.accountChoiceActive]}><View style={s.accountChoiceVisual}><Text style={{fontSize:44}}>🏛️</Text></View><View style={{flex:1}}><Text style={s.cardTitle}>Soy institución</Text><Text style={s.muted}>Teatro, compañía, conservatorio, coro o agencia.</Text></View><Text style={s.gold}>{type==="INSTITUTION"?"●":"○"}</Text></Pressable>
+  </>:null}
+  {step===2&&type==="TALENT"?<><Input label="¿Cómo te llamás? / Nombre artístico" value={display} onChangeText={setDisplay} placeholder="Tu nombre" autoCapitalize="words"/><Text style={s.label}>GÉNERO</Text><Chips items={genders} value={gender} onChange={setGender}/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={VOCAL.filter(x=>x!=="Aún no sé")} value={vocal} onChange={setVocal}/></>:null}
+  {step===2&&type==="INSTITUTION"?<><Input label="Nombre de la institución" value={inst} onChangeText={setInst} placeholder="Nombre oficial" autoCapitalize="words"/><Text style={s.label}>TIPO DE INSTITUCIÓN</Text><Chips items={TYPES} value={instType} onChange={setInstType}/></>:null}
+  {step===3?<><Input label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="correo@ejemplo.com" keyboardType="email-address"/><Input label="Nombre de usuario" value={username} onChangeText={setUsername} placeholder="Elegí tu usuario"/><Input label="Contraseña (mínimo 8 caracteres)" value={pass2} onChangeText={setPass2} placeholder="Creá una contraseña" secureTextEntry/></>:null}
+  {step===4&&type==="TALENT"?<><Input label="Biografía (mínimo 20 caracteres)" value={bio} onChangeText={setBio} placeholder="Contanos sobre tu recorrido y tu voz..." multiline/><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Tu ciudad" autoCapitalize="words"/><Text style={s.label}>EXPERIENCIA</Text><Chips items={experiences} value={experience} onChange={setExperience}/><Text style={s.label}>GUSTOS E INTERESES (elegí al menos uno, hasta 5)</Text><View style={s.chips}>{talentInterests.map(item=><Pressable key={item} onPress={()=>toggleInterest(item)} style={[s.chip,interests.includes(item)&&s.chipActive]}><Text style={{color:interests.includes(item)?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{item}</Text></Pressable>)}</View><Input label="Idiomas (separados por coma)" value={languages} onChangeText={setLanguages} placeholder="Español, Italiano, Inglés"/><Input label="Repertorio (separado por coma)" value={repertoire} onChangeText={setRepertoire} placeholder="Papageno, Figaro..."/></>:null}
+  {step===4&&type==="INSTITUTION"?<><Input label="Descripción institucional (mínimo 20 caracteres)" value={description} onChangeText={setDescription} placeholder="Contanos sobre la institución y su actividad..." multiline/><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Ciudad" autoCapitalize="words"/><Input label="País" value={country} onChangeText={setCountry} placeholder="País" autoCapitalize="words"/><Input label="Sitio web (opcional)" value={website} onChangeText={setWebsite} placeholder="https://..."/><Input label="Especialidades (separadas por coma)" value={specialties} onChangeText={setSpecialties} placeholder="Ópera, conciertos, formación..."/></>:null}
+  {step===5?<><Text style={s.body}>La foto de perfil es obligatoria. Elegí una imagen clara y representativa. Podrás sumar fotos, videos y audios al portfolio más adelante.</Text><Pressable onPress={pickPhoto} style={s.photoPicker}>{photo?.uri?<Image source={{uri:photo.uri}} style={s.photoPreview}/>:<><Text style={{fontSize:48,color:C.gold}}>＋</Text><Text style={s.cardTitle}>Elegir foto de perfil</Text><Text style={s.muted}>JPG, PNG o WEBP · Máximo 5 MB</Text></>}</Pressable>{photo?.uri?<Btn title="Cambiar foto" secondary onPress={pickPhoto}/>:null}</>:null}
+  <View style={{flexDirection:"row",gap:9,marginTop:12}}>{step>1?<View style={{flex:1}}><Btn title="Atrás" secondary onPress={()=>{setError("");setStep(x=>x-1);}}/></View>:null}<View style={{flex:2}}>{step<5?<Btn title="Continuar" onPress={next}/>:<Btn title={busy?"Creando cuenta...":"Crear cuenta"} onPress={create} disabled={busy||!photo?.base64}/>}</View></View>
+  <Btn title="Cancelar y volver" secondary onPress={()=>{setMode("login");setStep(1);setError("");}}/>
+ </>:<><Input label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="Tu email" keyboardType="email-address"/><Btn title="Enviar enlace" onPress={recover} disabled={busy||!email.includes("@")}/><Btn title="Reenviar verificación" secondary onPress={async()=>{try{await authApi.resendVerification(email);setNotice("Si la cuenta requiere verificación, enviamos un nuevo enlace.");}catch(e){setError(e.message);}}}/><Btn title="Volver" secondary onPress={()=>setMode("login")}/></>}
  {error?<Text style={s.error}>{error}</Text>:null}{notice?<Text style={s.notice}>{notice}</Text>:null}
  </Card><Text style={s.footer}>© 2026 Linkea · Todos los derechos reservados</Text></ScrollView></KeyboardAvoidingView>;
 }
@@ -302,6 +369,11 @@ const s=StyleSheet.create({
 
  page:{flex:1,backgroundColor:C.bg},
  content:{paddingHorizontal:18,paddingTop:22,paddingBottom:48,gap:16},
+ accountChoice:{flexDirection:"row",alignItems:"center",gap:13,padding:12,borderRadius:16,borderWidth:1,borderColor:C.line,backgroundColor:"#100d0e",marginTop:10},
+ accountChoiceActive:{borderColor:"rgba(232,197,111,.7)",backgroundColor:"#241219"},
+ accountChoiceVisual:{width:76,height:76,borderRadius:14,backgroundColor:"#211217",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(232,197,111,.25)"},
+ photoPicker:{minHeight:220,borderRadius:18,borderWidth:1,borderStyle:"dashed",borderColor:"rgba(232,197,111,.55)",backgroundColor:"#100d0e",alignItems:"center",justifyContent:"center",gap:8,overflow:"hidden",padding:12},
+ photoPreview:{width:190,height:190,borderRadius:18,borderWidth:1,borderColor:"rgba(232,197,111,.55)"},
  auth:{flex:1,backgroundColor:C.bg},
  authContent:{flexGrow:1,justifyContent:"center",padding:22,paddingTop:38,paddingBottom:30,gap:8},
  logo:{alignSelf:"center",width:76,height:76,borderRadius:25,backgroundColor:"#241018",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(163,38,72,.7)",marginBottom:13,shadowColor:C.burgundy2,shadowOffset:{width:0,height:7},shadowOpacity:.28,shadowRadius:18,elevation:6},
