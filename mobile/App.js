@@ -66,35 +66,86 @@ function HomeScreen(){
 }
 
 function DiscoverScreen(){
- const {token,user}=useAuth();const nav=useNavigation();
+ const {token,user}=useAuth();const nav=useNavigation();const scrollRef=useRef(null);
  const [city,setCity]=useState(""),[vocal,setVocal]=useState(""),[minAge,setMinAge]=useState(""),[maxAge,setMaxAge]=useState("");
- const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false),[appliedFilters,setAppliedFilters]=useState({city:"",vocalRegister:"",minAge:"",maxAge:""});
- const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.list(token,category,0,appliedFilters);setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,appliedFilters]);
+ const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[loadingMore,setLoadingMore]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false),[stageWidth,setStageWidth]=useState(0),[currentIndex,setCurrentIndex]=useState(0),[likedIds,setLikedIds]=useState([]),[hasMore,setHasMore]=useState(false);
+ const [appliedFilters,setAppliedFilters]=useState({city:"",vocalRegister:"",minAge:"",maxAge:""});
+ const offsetRef=useRef(0),hasMoreRef=useRef(false),loadingMoreRef=useRef(false);
+ const load=useCallback(async()=>{
+  setBusy(true);offsetRef.current=0;hasMoreRef.current=false;setHasMore(false);setItems([]);setCurrentIndex(0);setLikedIds([]);
+  scrollRef.current?.scrollTo({x:0,animated:false});
+  try{const r=await discoveryApi.list(token,category,0,appliedFilters);const users=r.users||[];setItems(users);offsetRef.current=users.length;hasMoreRef.current=!!r.hasMore;setHasMore(!!r.hasMore);}
+  catch(e){Alert.alert("Descubrir",e.message);}
+  finally{setBusy(false);}
+ },[token,category,appliedFilters]);
+ const loadMore=useCallback(async()=>{
+  if(!hasMoreRef.current||loadingMoreRef.current)return;
+  loadingMoreRef.current=true;setLoadingMore(true);
+  try{const r=await discoveryApi.list(token,category,offsetRef.current,appliedFilters);const users=r.users||[];
+   setItems(prev=>{const seen=new Set(prev.map(x=>x.id));return [...prev,...users.filter(x=>!seen.has(x.id))];});
+   offsetRef.current+=users.length;hasMoreRef.current=!!r.hasMore;setHasMore(!!r.hasMore);
+  }catch(e){Alert.alert("Descubrir",e.message);}
+  finally{loadingMoreRef.current=false;setLoadingMore(false);}
+ },[token,category,appliedFilters]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- const act=async(id)=>{setActing(id);try{if(user?.accountType==="INSTITUTION")await apiRequest("/api/favorites/"+encodeURIComponent(id),{method:"POST",token});else await discoveryApi.like(token,id);setItems(a=>a.filter(x=>x.id!==id));Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");}catch(e){Alert.alert("No se pudo completar",e.message);}finally{setActing("");}};
- const skip=()=>setItems(a=>a.slice(1));
- const current=items[0],p=current?.profile||current?.institutionProfile||{},name=p.displayName||p.name||current?.username||"Perfil de Linkea",photo=p.photoUrl||p.logoUrl;
- const details=[p.vocalRegister,p.type,p.city,p.country].filter(Boolean).join(" · ");
+ const current=items[currentIndex],p=current?.profile||current?.institutionProfile||{},name=p.displayName||p.name||current?.username||"Perfil de Linkea";
+ const photo=p.photoUrl||p.logoUrl,details=[p.vocalRegister,p.type,p.city,p.country].filter(Boolean).join(" · ");
+ const act=async()=>{
+  if(!current||likedIds.includes(current.id)||acting)return;
+  setActing(current.id);
+  try{
+   if(user?.accountType==="INSTITUTION")await favoritesApi.add(token,current.id);else await discoveryApi.like(token,current.id);
+   setLikedIds(prev=>[...prev,current.id]);
+   Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");
+  }catch(e){Alert.alert("No se pudo completar",e.message);}
+  finally{setActing("");}
+ };
+ const openProfile=()=>{if(current)nav.navigate("PublicProfile",{userId:current.id});};
+ const onCarouselEnd=event=>{
+  if(!stageWidth)return;
+  const next=Math.max(0,Math.min(items.length-1,Math.round(event.nativeEvent.contentOffset.x/stageWidth)));
+  setCurrentIndex(next);
+  if(next>=items.length-3)loadMore();
+ };
  const applyFilters=()=>{setAppliedFilters({city,vocalRegister:vocal,minAge,maxAge});setFiltersOpen(false);};
  const clearFilters=()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");setAppliedFilters({city:"",vocalRegister:"",minAge:"",maxAge:""});setFiltersOpen(false);};
+ const renderCard=item=>{
+  const profile=item.profile||item.institutionProfile||{};
+  const displayName=profile.displayName||profile.name||item.username||"Perfil de Linkea";
+  const image=profile.photoUrl||profile.logoUrl;
+  const meta=[profile.vocalRegister,profile.type,profile.city,profile.country].filter(Boolean).join(" · ");
+  return <View style={s.profileCard}>
+   {image?<ImageBackground source={{uri:image}} resizeMode="cover" style={s.profilePhoto} imageStyle={s.profilePhotoImage}>
+    <View style={s.photoShade}/>
+    <View style={s.profileInfo}>{profile.isVerified?<Text style={s.verifiedTag}>✦  VERIFICADO</Text>:null}<Text style={s.profileCardName}>{displayName}{profile.age||item.age?", "+(profile.age||item.age):""}</Text>{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags} numberOfLines={2}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View>
+   </ImageBackground>:<View style={[s.profilePhoto,s.profilePhotoFallback]}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.fallbackName}>{displayName}</Text>{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}<View style={s.profileInfo}>{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View></View>}
+  </View>;
+ };
  return <View style={s.discoverPage}>
   <View style={s.discoverTop}><View><Text style={s.eyebrow}>EXPLORÁ LINKEA</Text><Text style={s.discoverHeading}>Descubrir</Text></View><Pressable onPress={()=>setFiltersOpen(true)} style={s.filterButton}><Text style={s.filterButtonText}>☷  FILTROS</Text></Pressable></View>
-  <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={setCategory}/></View>
-  <View style={s.discoverStage}>
-   {current?<View style={s.profileCard}>
-    {photo?<ImageBackground source={{uri:photo}} resizeMode="cover" style={s.profilePhoto} imageStyle={s.profilePhotoImage}>
-      <View style={s.photoShade}/>
-      <View style={s.profileInfo}>{p.isVerified?<Text style={s.verifiedTag}>✦  VERIFICADO</Text>:null}<Text style={s.profileCardName}>{name}{p.age||current.age?", "+(p.age||current.age):""}</Text>{details?<Text style={s.profileCardMeta}>{details}</Text>:null}{p.bio||p.description?<Text style={s.profileCardBio} numberOfLines={4}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.profileCardTags} numberOfLines={2}>{p.interests.slice(0,4).join("  ·  ")}</Text>:null}</View>
-    </ImageBackground>:<View style={[s.profilePhoto,s.profilePhotoFallback]}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.fallbackName}>{name}</Text>{details?<Text style={s.profileCardMeta}>{details}</Text>:null}<View style={s.profileInfo}>{p.bio||p.description?<Text style={s.profileCardBio} numberOfLines={4}>{p.bio||p.description}</Text>:null}{p.interests?.length?<Text style={s.profileCardTags}>{p.interests.slice(0,4).join("  ·  ")}</Text>:null}</View></View>}
-    <Pressable style={s.profileDetailsHit} onPress={()=>nav.navigate("PublicProfile",{userId:current.id})}><Text style={s.profileDetailsText}>VER PERFIL COMPLETO  ↗</Text></Pressable>
-   </View>:<View style={s.noProfiles}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.noProfilesTitle}>{busy?"Buscando perfiles...":"No hay más perfiles por ahora"}</Text><Text style={s.muted}>Probá cambiar los filtros o volvé más tarde.</Text><Btn title="Actualizar perfiles" onPress={load}/></View>}
+  <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={value=>{setCurrentIndex(0);setCategory(value);}}/></View>
+  <View style={s.discoverStage} onLayout={event=>setStageWidth(event.nativeEvent.layout.width)}>
+   {items.length>0&&stageWidth>0?<ScrollView ref={scrollRef} horizontal pagingEnabled decelerationRate="fast" snapToInterval={stageWidth} snapToAlignment="start" disableIntervalMomentum showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onCarouselEnd} style={{flex:1}} contentContainerStyle={{flexGrow:1}}>
+    {items.map((item,index)=><View key={item.id} style={{width:stageWidth,flex:1}}>{renderCard(item)}</View>)}
+   </ScrollView>:<View style={s.noProfiles}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.noProfilesTitle}>{busy?"Buscando perfiles...":"No hay perfiles disponibles"}</Text><Text style={s.muted}>{hasMore?"Deslizá para seguir explorando.":"Probá cambiar los filtros o volvé más tarde."}</Text><Btn title="Actualizar perfiles" onPress={load}/></View>}
   </View>
-  <View style={s.discoverActions}><Pressable style={[s.actionCircle,s.passCircle]} onPress={skip} disabled={!current||!!acting}><Text style={s.passSymbol}>×</Text></Pressable><Pressable style={[s.actionCircle,s.likeCircle]} onPress={()=>current&&act(current.id)} disabled={!current||!!acting}><Text style={s.likeSymbol}>{acting===current?.id?"…":user?.accountType==="INSTITUTION"?"★":"♥"}</Text></Pressable></View>
+  <View style={s.discoverActions}>
+   <Pressable style={{minWidth:146,height:52,paddingHorizontal:18,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#171214",borderWidth:1.3,borderColor:"rgba(232,197,111,.55)"}} onPress={openProfile} disabled={!current}>
+    <Text style={{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7}}>VER PERFIL  ↗</Text>
+   </Pressable>
+   <Pressable style={[s.actionCircle,s.likeCircle,(!current||likedIds.includes(current?.id)||!!acting)&&{opacity:.55}]} onPress={act} disabled={!current||likedIds.includes(current?.id)||!!acting}>
+    <Text style={s.likeSymbol}>{acting===current?.id?"…":likedIds.includes(current?.id)?"✓":user?.accountType==="INSTITUTION"?"★":"♥"}</Text>
+   </Pressable>
+  </View>
+  <View style={{minHeight:19,alignItems:"center",justifyContent:"center",marginTop:-3}}>
+   <Text style={{color:C.muted,fontSize:10,fontWeight:"700"}}>{items.length?(`${currentIndex+1} / ${items.length}${hasMore||loadingMore?"  ·  más perfiles":""}`):""}</Text>
+   {loadingMore?<Text style={{color:C.gold,fontSize:9}}>Cargando más perfiles…</Text>:null}
+  </View>
   {busy?<View style={s.discoverLoading}><ActivityIndicator color={C.gold}/></View>:null}
   <Modal visible={filtersOpen} transparent animationType="fade" onRequestClose={()=>setFiltersOpen(false)}>
    <View style={s.drawerRoot}><Pressable style={s.drawerBackdrop} onPress={()=>setFiltersOpen(false)}/><View style={s.filterDrawer}>
     <View style={s.drawerHeader}><View><Text style={s.eyebrow}>PERSONALIZÁ TU BÚSQUEDA</Text><Text style={s.drawerTitle}>Filtros</Text></View><Pressable onPress={()=>setFiltersOpen(false)} style={s.drawerClose}><Text style={s.drawerCloseText}>×</Text></Pressable></View>
-    <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled"><Input label="CIUDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}</ScrollView>
+    <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled"><Input label="CIUDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={value=>setVocal(value==="Todos"?"":value)}/><View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}</ScrollView>
     <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={applyFilters}/><Btn title="Limpiar filtros" secondary onPress={clearFilters}/></View>
    </View></View>
   </Modal>
