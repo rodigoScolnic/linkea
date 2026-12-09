@@ -50,3 +50,5 @@ export function LanguagePicker({ value = [], onChange }) {
     {languageList.map(language=>{const active=value.includes(language);return <button type="button" key={language} aria-pressed={active} onClick={()=>onChange(active?value.filter(x=>x!==language):[...value,language])} style={{padding:"8px 12px",borderRadius:18,border:`1px solid ${active?"rgba(232,197,111,.7)":"rgba(190,145,157,.25)"}`,background:active?"#451322":"#100d0e",color:active?"#fff":"#aaa0a3",fontSize:12,fontWeight:700,cursor:"pointer"}}>{language}</button>;})}
   </div>;
 }
+
+export default LocationPicker;
