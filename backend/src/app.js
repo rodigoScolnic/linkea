@@ -28,7 +28,7 @@ const allowedOrigins = [...new Set([
   ...(process.env.FRONTEND_URL || "").split(",").map((origin) => origin.trim()).filter(Boolean)
 ])];
 app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "8mb" }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
 app.get("/api/health", (req, res) => res.json({ status: "ok", service: "Linkea API" }));
 app.use("/api/auth", authRoutes);
