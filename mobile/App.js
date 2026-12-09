@@ -68,14 +68,15 @@ function HomeScreen(){
 function DiscoverScreen(){
  const {token,user}=useAuth();const nav=useNavigation();
  const [city,setCity]=useState(""),[vocal,setVocal]=useState(""),[minAge,setMinAge]=useState(""),[maxAge,setMaxAge]=useState("");
- const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false);
- const load=useCallback(async(overrides={})=>{const filters={city,vocalRegister:vocal,minAge,maxAge,...overrides};setBusy(true);try{const r=await discoveryApi.list(token,category,0,filters);setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,city,vocal,minAge,maxAge]);
+ const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false),[appliedFilters,setAppliedFilters]=useState({city:"",vocalRegister:"",minAge:"",maxAge:""});
+ const load=useCallback(async()=>{setBusy(true);try{const r=await discoveryApi.list(token,category,0,appliedFilters);setItems(r.users||[]);}catch(e){Alert.alert("Descubrir",e.message);}finally{setBusy(false);}},[token,category,appliedFilters]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const act=async(id)=>{setActing(id);try{if(user?.accountType==="INSTITUTION")await apiRequest("/api/favorites/"+encodeURIComponent(id),{method:"POST",token});else await discoveryApi.like(token,id);setItems(a=>a.filter(x=>x.id!==id));Alert.alert("Listo",user?.accountType==="INSTITUTION"?"Talento agregado a favoritos.":"Like enviado.");}catch(e){Alert.alert("No se pudo completar",e.message);}finally{setActing("");}};
  const skip=()=>setItems(a=>a.slice(1));
  const current=items[0],p=current?.profile||current?.institutionProfile||{},name=p.displayName||p.name||current?.username||"Perfil de Linkea",photo=p.photoUrl||p.logoUrl;
  const details=[p.vocalRegister,p.type,p.city,p.country].filter(Boolean).join(" · ");
- const clearFilters=()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");load({city:"",vocalRegister:"",minAge:"",maxAge:""});};
+ const applyFilters=()=>{setAppliedFilters({city,vocalRegister:vocal,minAge,maxAge});setFiltersOpen(false);};
+ const clearFilters=()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");setAppliedFilters({city:"",vocalRegister:"",minAge:"",maxAge:""});setFiltersOpen(false);};
  return <View style={s.discoverPage}>
   <View style={s.discoverTop}><View><Text style={s.eyebrow}>EXPLORÁ LINKEA</Text><Text style={s.discoverHeading}>Descubrir</Text></View><Pressable onPress={()=>setFiltersOpen(true)} style={s.filterButton}><Text style={s.filterButtonText}>☷  FILTROS</Text></Pressable></View>
   <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={setCategory}/></View>
@@ -90,11 +91,11 @@ function DiscoverScreen(){
   </View>
   <View style={s.discoverActions}><Pressable style={[s.actionCircle,s.passCircle]} onPress={skip} disabled={!current||!!acting}><Text style={s.passSymbol}>×</Text></Pressable><Pressable style={[s.actionCircle,s.likeCircle]} onPress={()=>current&&act(current.id)} disabled={!current||!!acting}><Text style={s.likeSymbol}>{acting===current?.id?"…":user?.accountType==="INSTITUTION"?"★":"♥"}</Text></Pressable></View>
   {busy?<View style={s.discoverLoading}><ActivityIndicator color={C.gold}/></View>:null}
-  <Modal visible={filtersOpen} transparent animationType="slide" onRequestClose={()=>setFiltersOpen(false)}>
+  <Modal visible={filtersOpen} transparent animationType="fade" onRequestClose={()=>setFiltersOpen(false)}>
    <View style={s.drawerRoot}><Pressable style={s.drawerBackdrop} onPress={()=>setFiltersOpen(false)}/><View style={s.filterDrawer}>
     <View style={s.drawerHeader}><View><Text style={s.eyebrow}>PERSONALIZÁ TU BÚSQUEDA</Text><Text style={s.drawerTitle}>Filtros</Text></View><Pressable onPress={()=>setFiltersOpen(false)} style={s.drawerClose}><Text style={s.drawerCloseText}>×</Text></Pressable></View>
     <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled"><Input label="CIUDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}</ScrollView>
-    <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={()=>{setFiltersOpen(false);load();}}/><Btn title="Limpiar filtros" secondary onPress={clearFilters}/></View>
+    <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={applyFilters}/><Btn title="Limpiar filtros" secondary onPress={clearFilters}/></View>
    </View></View>
   </Modal>
  </View>;
