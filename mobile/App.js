@@ -7,6 +7,7 @@ import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {StatusBar} from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
 import WorkspaceScreen from "./src/WorkspaceScreen";
+import {LocationPicker,LanguagePicker} from "./src/ProfileFields";
 import {io} from "socket.io-client";
 import {API_URL, apiRequest, authApi, clearToken, conversationsApi, discoveryApi, homeApi, institutionProfileApi, notificationsApi, opportunitiesApi, profileApi, saveToken, subscriptionApi, getToken, likesApi, accountApi, favoritesApi, invitationsApi} from "./src/api";
 
@@ -38,7 +39,7 @@ function AuthScreen(){
  const [identifier,setIdentifier]=useState(""),[password,setPassword]=useState(""),[email,setEmail]=useState(""),[username,setUsername]=useState(""),[pass2,setPass2]=useState("");
  const [display,setDisplay]=useState(""),[gender,setGender]=useState(""),[vocal,setVocal]=useState("");
  const [inst,setInst]=useState(""),[instType,setInstType]=useState("Teatro");
- const [bio,setBio]=useState(""),[city,setCity]=useState(""),[experience,setExperience]=useState(""),[interests,setInterests]=useState([]),[languages,setLanguages]=useState(""),[repertoire,setRepertoire]=useState("");
+ const [bio,setBio]=useState(""),[city,setCity]=useState(""),[experience,setExperience]=useState(""),[interests,setInterests]=useState([]),[languages,setLanguages]=useState([]),[repertoire,setRepertoire]=useState("");
  const [description,setDescription]=useState(""),[country,setCountry]=useState(""),[website,setWebsite]=useState(""),[specialties,setSpecialties]=useState("");
  const [photo,setPhoto]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const talentInterests=["Ópera","Teatro musical","Música de cámara","Oratorio","Zarzuela","Lied y canción de cámara","Música sacra","Música coral","Conciertos y recitales","Música contemporánea","Música barroca","Música clásica","Música popular","Comedia musical","Docencia y formación vocal"];
@@ -61,7 +62,7 @@ function AuthScreen(){
   }
   if(step===3)return email.trim().includes("@")&&username.trim().length>=3&&pass2.length>=8;
   if(step===4){
-   if(type==="TALENT")return bio.trim().length>=20&&city.trim().length>=2&&!!experience&&interests.length>0;
+   if(type==="TALENT")return bio.trim().length>=20&&city.trim().length>=2&&country.trim().length>=2&&!!experience&&interests.length>0;
    return description.trim().length>=20&&city.trim().length>=2&&country.trim().length>=2&&splitList(specialties).length>0;
   }
   return !!photo?.base64;
@@ -75,8 +76,8 @@ function AuthScreen(){
     accountType:type,email:email.trim(),username:username.trim(),password:pass2,
     photoBase64:photo.base64,photoMimeType:photo.mimeType||"image/jpeg",
     ...(type==="TALENT"?{
-     displayName:display.trim(),gender,vocalRegister:vocal,bio:bio.trim(),city:city.trim(),experience,
-     interests,languages:splitList(languages),repertoire:splitList(repertoire)
+     displayName:display.trim(),gender,vocalRegister:vocal,bio:bio.trim(),city:city.trim(),country:country.trim(),experience,
+     interests,languages,repertoire:splitList(repertoire)
     }:{
      institutionName:inst.trim(),institutionType:instType,description:description.trim(),city:city.trim(),country:country.trim(),
      website:website.trim()||null,specialties:splitList(specialties)
@@ -107,8 +108,8 @@ function AuthScreen(){
   {step===2&&type==="TALENT"?<><Input label="¿Cómo te llamás? / Nombre artístico" value={display} onChangeText={setDisplay} placeholder="Tu nombre" autoCapitalize="words"/><Text style={s.label}>GÉNERO</Text><Chips items={genders} value={gender} onChange={setGender}/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={VOCAL} value={vocal} onChange={setVocal}/></>:null}
   {step===2&&type==="INSTITUTION"?<><Input label="Nombre de la institución" value={inst} onChangeText={setInst} placeholder="Nombre oficial" autoCapitalize="words"/><Text style={s.label}>TIPO DE INSTITUCIÓN</Text><Chips items={TYPES} value={instType} onChange={setInstType}/></>:null}
   {step===3?<><Input label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="correo@ejemplo.com" keyboardType="email-address"/><Input label="Nombre de usuario" value={username} onChangeText={setUsername} placeholder="Elegí tu usuario"/><Input label="Contraseña (mínimo 8 caracteres)" value={pass2} onChangeText={setPass2} placeholder="Creá una contraseña" secureTextEntry/></>:null}
-  {step===4&&type==="TALENT"?<><Input label="Biografía (mínimo 20 caracteres)" value={bio} onChangeText={setBio} placeholder="Contanos sobre tu recorrido y tu voz..." multiline/><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Tu ciudad" autoCapitalize="words"/><Text style={s.label}>EXPERIENCIA</Text><Chips items={experiences} value={experience} onChange={setExperience}/><Text style={s.label}>GUSTOS E INTERESES (elegí al menos uno, hasta 5)</Text><View style={s.chips}>{talentInterests.map(item=><Pressable key={item} onPress={()=>toggleInterest(item)} style={[s.chip,interests.includes(item)&&s.chipActive]}><Text style={{color:interests.includes(item)?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{item}</Text></Pressable>)}</View><Input label="Idiomas (separados por coma)" value={languages} onChangeText={setLanguages} placeholder="Español, Italiano, Inglés"/><Input label="Repertorio (separado por coma)" value={repertoire} onChangeText={setRepertoire} placeholder="Papageno, Figaro..."/></>:null}
-  {step===4&&type==="INSTITUTION"?<><Input label="Descripción institucional (mínimo 20 caracteres)" value={description} onChangeText={setDescription} placeholder="Contanos sobre la institución y su actividad..." multiline/><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Ciudad" autoCapitalize="words"/><Input label="País" value={country} onChangeText={setCountry} placeholder="País" autoCapitalize="words"/><Input label="Sitio web (opcional)" value={website} onChangeText={setWebsite} placeholder="https://..."/><Input label="Especialidades (separadas por coma)" value={specialties} onChangeText={setSpecialties} placeholder="Ópera, conciertos, formación..."/></>:null}
+  {step===4&&type==="TALENT"?<><Input label="Biografía (mínimo 20 caracteres)" value={bio} onChangeText={setBio} placeholder="Contanos sobre tu recorrido y tu voz..." multiline/><LocationPicker country={country} city={city} onCountryChange={value=>{setCountry(value);setCity("");}} onCityChange={setCity} required/><Text style={s.label}>EXPERIENCIA</Text><Chips items={experiences} value={experience} onChange={setExperience}/><Text style={s.label}>GUSTOS E INTERESES (elegí al menos uno, hasta 5)</Text><View style={s.chips}>{talentInterests.map(item=><Pressable key={item} onPress={()=>toggleInterest(item)} style={[s.chip,interests.includes(item)&&s.chipActive]}><Text style={{color:interests.includes(item)?"#fff":C.muted,fontSize:11,fontWeight:"700"}}>{item}</Text></Pressable>)}</View><Text style={s.label}>IDIOMAS (opcional, elegí todos los que hablás)</Text><LanguagePicker value={languages} onChange={setLanguages}/><Input label="Repertorio (separado por coma)" value={repertoire} onChangeText={setRepertoire} placeholder="Papageno, Figaro..."/></>:null}
+  {step===4&&type==="INSTITUTION"?<><Input label="Descripción institucional (mínimo 20 caracteres)" value={description} onChangeText={setDescription} placeholder="Contanos sobre la institución y su actividad..." multiline/><LocationPicker country={country} city={city} onCountryChange={value=>{setCountry(value);setCity("");}} onCityChange={setCity} required/><Input label="Sitio web (opcional)" value={website} onChangeText={setWebsite} placeholder="https://..."/><Input label="Especialidades (separadas por coma)" value={specialties} onChangeText={setSpecialties} placeholder="Ópera, conciertos, formación..."/></>:null}
   {step===5?<><Text style={s.body}>La foto de perfil es obligatoria. Elegí una imagen clara y representativa. Podrás sumar fotos, videos y audios al portfolio más adelante.</Text><Pressable onPress={pickPhoto} style={s.photoPicker}>{photo?.uri?<Image source={{uri:photo.uri}} style={s.photoPreview}/>:<><Text style={{fontSize:48,color:C.gold}}>＋</Text><Text style={s.cardTitle}>Elegir foto de perfil</Text><Text style={s.muted}>JPG, PNG o WEBP · Máximo 5 MB</Text></>}</Pressable>{photo?.uri?<Btn title="Cambiar foto" secondary onPress={pickPhoto}/>:null}</>:null}
   <View style={{flexDirection:"row",gap:9,marginTop:12}}>{step>1?<View style={{flex:1}}><Btn title="Atrás" secondary onPress={()=>{setError("");setStep(x=>x-1);}}/></View>:null}<View style={{flex:2}}>{step<5?<Btn title="Continuar" onPress={next}/>:<Btn title={busy?"Creando cuenta...":"Crear cuenta"} onPress={create} disabled={busy||!photo?.base64}/>}</View></View>
   <Btn title="Cancelar y volver" secondary onPress={()=>{setMode("login");setStep(1);setError("");}}/>
