@@ -113,7 +113,7 @@ function PublicProfilePage() {
             </>
           ) : (
             <>
-              {profile.city && <p className="public-profile-meta">{profile.city}</p>}
+              {(profile.city || profile.country) && <p className="public-profile-meta">{[profile.city, profile.country].filter(Boolean).join(", ")}</p>}
               {profile.vocalRegister && <p className="public-profile-meta">Registro vocal: <strong>{profile.vocalRegister}</strong></p>}
               {profile.bio && <p className="public-profile-bio">{profile.bio}</p>}
               {profile.gender && <p className="public-profile-meta">Género: {profile.gender}</p>}
