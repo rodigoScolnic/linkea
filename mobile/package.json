@@ -8,7 +8,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "check": "expo install --check",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "doctor": "npx expo-doctor",
+    "build:apk": "eas build --platform android --profile preview",
+    "build:aab": "eas build --platform android --profile production"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
