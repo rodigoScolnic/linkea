@@ -24,11 +24,16 @@ router.get("/", requireAuth, async (req, res, next) => {
       { blocksReceived: { some: { blockerId: req.user.id } } }
     ] } };
     const isInstitution = currentUser.accountType === "INSTITUTION";
-    const { vocalRegister, city } = req.query;
+    const { vocalRegister, city, country, gender, experience, language, interest } = req.query;
 
     if (category === "INSTITUTION") {
       const institutionWhere = {};
       if (city?.trim()) institutionWhere.city = { contains: city.trim(), mode: "insensitive" };
+      if (country?.trim()) institutionWhere.country = { contains: country.trim(), mode: "insensitive" };
+      if (req.query.institutionType?.trim()) institutionWhere.type = req.query.institutionType.trim();
+      if (req.query.specialty?.trim()) institutionWhere.specialties = { has: req.query.specialty.trim() };
+      if (req.query.verified === "true") institutionWhere.isVerified = true;
+      if (req.query.verified === "false") institutionWhere.isVerified = false;
       const foundInstitutions = await prisma.user.findMany({
         where: {
           id: { not: req.user.id },
@@ -87,6 +92,11 @@ router.get("/", requireAuth, async (req, res, next) => {
     const profileWhere = {};
     if (vocalRegister) profileWhere.vocalRegister = vocalRegister;
     if (city?.trim()) profileWhere.city = { contains: city.trim(), mode: "insensitive" };
+    if (country?.trim()) profileWhere.country = { contains: country.trim(), mode: "insensitive" };
+    if (gender?.trim()) profileWhere.gender = gender.trim();
+    if (experience?.trim()) profileWhere.experience = experience.trim();
+    if (language?.trim()) profileWhere.languages = { has: language.trim() };
+    if (interest?.trim()) profileWhere.interests = { has: interest.trim() };
     if (Object.keys(birthDate).length) profileWhere.birthDate = birthDate;
 
     const foundUsers = await prisma.user.findMany({
@@ -103,7 +113,7 @@ router.get("/", requireAuth, async (req, res, next) => {
       select: {
         id: true,
         username: true,
-        profile: { select: { displayName: true, bio: true, city: true, birthDate: true, vocalRegister: true, interests: true, photoUrl: true, gender: true, languages: true, experience: true, repertoire: true, media: { orderBy: { createdAt: "desc" } } } }
+        profile: { select: { displayName: true, bio: true, city: true, country: true, birthDate: true, vocalRegister: true, interests: true, photoUrl: true, gender: true, languages: true, experience: true, repertoire: true, media: { orderBy: { createdAt: "desc" } } } }
       },
       take: take + 1,
       skip,
