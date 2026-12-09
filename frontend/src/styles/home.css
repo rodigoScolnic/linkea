@@ -3877,3 +3877,77 @@ body:has(.home-page) {
 .talent-profile-editor .talent-profile-chips button { border:1px solid rgba(190,145,157,.25); border-radius:18px; padding:9px 12px; background:#100d0e; color:#aaa0a3; font:inherit; font-size:12px; cursor:pointer; }
 .talent-profile-editor .talent-profile-chips button.is-active { border-color:rgba(232,197,111,.7); background:#451322; color:#fff; }
 .talent-profile-editor .talent-profile-chips button:focus-visible { outline:2px solid #e8c56f; outline-offset:2px; }
+
+ 
+/* Descubrir: selector de categoría en dos tarjetas cuadradas iguales */
+.home-page .discover-category-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.home-page .discover-category-switch button {
+  display: flex;
+  flex-direction: column;
+  flex: initial;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  padding: 18px;
+  border: 1px solid rgba(190,145,157,.28);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#1d1418,#100d0f);
+  color: #cbb9c0;
+  font-size: clamp(14px,2vw,17px);
+}
+.home-page .discover-category-switch button > span { font-size: clamp(28px,5vw,42px); color: #e8c56f; }
+.home-page .discover-category-switch button > strong { font-weight: 800; }
+.home-page .discover-category-switch button.is-active {
+  border-color: rgba(232,197,111,.72);
+  background: linear-gradient(145deg,#3b2029,#1b1015);
+  color: #fff1d1;
+  box-shadow: 0 0 24px rgba(190,145,55,.13), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.home-page .discover-category-switch button:focus-visible { outline: 2px solid #e8c56f; outline-offset: 3px; }
+
+/* Convocatorias reutiliza el mismo panel lateral de filtros que Descubrir */
+.opportunity-filter-toolbar { margin: 18px 0 20px; }
+.opportunity-filter-toolbar .discover-filter-toggle { margin-left: auto; }
+
+/* Mi perfil: el formulario completo queda dentro de un desplegable compacto */
+.profile-editor-dropdown { width: 100%; margin: 18px 0 28px; }
+.profile-editor-dropdown > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 1px solid rgba(190,145,157,.32);
+  border-radius: 13px;
+  background: linear-gradient(120deg,#21151a,#120e10);
+  color: #f4e9ec;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.profile-editor-dropdown > summary::-webkit-details-marker { display: none; }
+.profile-editor-dropdown > summary > span:last-child { color: #e8c56f; font-size: 19px; transition: transform .2s ease; }
+.profile-editor-dropdown[open] > summary { border-color: rgba(232,197,111,.5); border-radius: 13px 13px 0 0; }
+.profile-editor-dropdown[open] > summary > span:last-child { transform: rotate(180deg); }
+.profile-editor-dropdown > .institution-profile-form { margin-top: 0; border-top: 0; border-radius: 0 0 16px 16px; }
+.institution-profile-dropdown { min-width: 0; }
+.institution-profile-dropdown > .institution-profile-form { margin-top: 0; }
+@media (max-width: 520px) {
+  .home-page .discover-category-switch { gap: 10px; }
+  .home-page .discover-category-switch button { border-radius: 14px; padding: 12px; }
+}
