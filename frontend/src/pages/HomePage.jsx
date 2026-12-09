@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
 import HeaderHome from "../components/HeaderHome";
-import Hero from "../components/Hero";
 import HomeDashboard from "../components/HomeDashboard";
 import DiscoverPeople from "../components/DiscoverPeople";
 import InstitutionFavorites from "../components/InstitutionFavorites";
