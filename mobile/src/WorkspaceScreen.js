@@ -77,4 +77,23 @@ export default function WorkspaceScreen({token,user,section="profile"}){
  {busy&&<ActivityIndicator color={C.gold}/>}
  </ScrollView>
 }
-const s=StyleSheet.create({page:{flex:1,backgroundColor:C.bg},content:{padding:17,paddingBottom:45,gap:13},card:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:16,padding:15,gap:11,shadowColor:"#000",shadowOffset:{width:0,height:6},shadowOpacity:.2,shadowRadius:13,elevation:2},eyebrow:{color:C.gold,fontSize:9,fontWeight:"900",letterSpacing:1.8},title:{color:C.text,fontSize:25,fontWeight:"900"},heading:{color:C.text,fontSize:16,fontWeight:"800"},muted:{color:C.muted,fontSize:12,lineHeight:18},gold:{color:C.gold,fontSize:12,fontWeight:"800"},label:{color:"#d8cbd0",fontSize:10,fontWeight:"800",letterSpacing:.6},input:{backgroundColor:"#0c0a0b",borderWidth:1,borderColor:C.line,color:C.text,borderRadius:10,paddingHorizontal:12,paddingVertical:11,fontSize:13},btn:{backgroundColor:C.burgundy,borderColor:"rgba(163,38,72,.5)",borderWidth:1,borderRadius:11,paddingHorizontal:13,paddingVertical:12,alignItems:"center",justifyContent:"center",minHeight:44,flex:1},secondary:{backgroundColor:"rgba(128,0,32,.12)",borderColor:"rgba(163,38,72,.42)"},btnText:{color:"#fff",fontSize:12,fontWeight:"800"},chips:{flexDirection:"row",flexWrap:"wrap",gap:7},chip:{paddingHorizontal:10,paddingVertical:8,borderRadius:18,borderWidth:1,borderColor:C.line,backgroundColor:"#0e0b0c"},active:{backgroundColor:C.burgundy,borderColor:C.gold},actions:{flexDirection:"row",flexWrap:"wrap",gap:7},mediaRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}});
+const s=StyleSheet.create({
+ page:{flex:1,backgroundColor:C.bg},
+ content:{paddingHorizontal:18,paddingTop:22,paddingBottom:48,gap:16},
+ card:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:18,padding:16,gap:12,shadowColor:"#000",shadowOffset:{width:0,height:7},shadowOpacity:.22,shadowRadius:16,elevation:3},
+ eyebrow:{color:C.gold,fontSize:10,fontWeight:"900",letterSpacing:1.8},
+ title:{color:C.text,fontSize:27,fontWeight:"900",letterSpacing:-.7},
+ heading:{color:C.text,fontSize:16,fontWeight:"800",letterSpacing:-.2},
+ muted:{color:C.muted,fontSize:12,lineHeight:19},
+ gold:{color:C.gold,fontSize:12,fontWeight:"800"},
+ label:{color:"#e0d3d7",fontSize:10,fontWeight:"800",letterSpacing:.7,marginTop:4},
+ input:{backgroundColor:"#0d0a0b",borderWidth:1,borderColor:"rgba(190,145,157,.26)",color:C.text,borderRadius:12,paddingHorizontal:14,paddingVertical:13,fontSize:13,minHeight:47},
+ btn:{backgroundColor:C.burgundy,borderColor:"rgba(163,38,72,.58)",borderWidth:1,borderRadius:12,paddingHorizontal:14,paddingVertical:12,alignItems:"center",justifyContent:"center",minHeight:46,flex:1,shadowColor:C.burgundy,shadowOffset:{width:0,height:4},shadowOpacity:.14,shadowRadius:8,elevation:2},
+ secondary:{backgroundColor:"rgba(128,0,32,.12)",borderColor:"rgba(163,38,72,.42)",shadowOpacity:0,elevation:0},
+ btnText:{color:"#fff5f7",fontSize:12,fontWeight:"800"},
+ chips:{flexDirection:"row",flexWrap:"wrap",gap:8},
+ chip:{paddingHorizontal:12,paddingVertical:9,borderRadius:19,borderWidth:1,borderColor:C.line,backgroundColor:"#100d0e"},
+ active:{backgroundColor:"#451322",borderColor:"rgba(232,197,111,.62)"},
+ actions:{flexDirection:"row",flexWrap:"wrap",gap:8},
+ mediaRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:9}
+});
