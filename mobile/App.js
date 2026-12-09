@@ -125,7 +125,7 @@ function DiscoverScreen(){
   <View style={s.discoverTop}><View><Text style={s.eyebrow}>EXPLORÁ LINKEA</Text><Text style={s.discoverHeading}>Descubrir</Text></View><Pressable onPress={()=>setFiltersOpen(true)} style={s.filterButton}><Text style={s.filterButtonText}>☷  FILTROS</Text></Pressable></View>
   <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={value=>{setCurrentIndex(0);setCategory(value);}}/></View>
   <View style={s.discoverStage} onLayout={event=>setStageWidth(event.nativeEvent.layout.width)}>
-   {items.length>0&&stageWidth>0?<ScrollView ref={scrollRef} horizontal pagingEnabled decelerationRate="fast" snapToInterval={stageWidth} snapToAlignment="start" disableIntervalMomentum showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onCarouselEnd} style={{flex:1}} contentContainerStyle={{flexGrow:1}}>
+   {items.length>0&&stageWidth>0?<ScrollView ref={scrollRef} horizontal pagingEnabled decelerationRate="fast" snapToInterval={stageWidth} snapToAlignment="start" disableIntervalMomentum showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onCarouselEnd} onScrollEndDrag={onCarouselEnd} style={{flex:1}} contentContainerStyle={{flexGrow:1}}>
     {items.map((item,index)=><View key={item.id} style={{width:stageWidth,flex:1}}>{renderCard(item)}</View>)}
    </ScrollView>:<View style={s.noProfiles}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.noProfilesTitle}>{busy?"Buscando perfiles...":"No hay perfiles disponibles"}</Text><Text style={s.muted}>{hasMore?"Deslizá para seguir explorando.":"Probá cambiar los filtros o volvé más tarde."}</Text><Btn title="Actualizar perfiles" onPress={load}/></View>}
   </View>
