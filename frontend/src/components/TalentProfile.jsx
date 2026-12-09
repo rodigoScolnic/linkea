@@ -24,7 +24,7 @@ function TalentProfile() {
   if(!form)return <section className="institution-profile-editor"><p className="institution-profile-error">{error}</p></section>;
   return <section className="institution-profile-editor talent-profile-editor">
     <header className="institution-profile-editor-heading"><span className="institution-welcome-eyebrow">TALENTOS</span><h1>Tu perfil profesional</h1><p>Actualizá tu información para que las instituciones puedan conocerte.</p></header>
-    <form className="institution-profile-form" onSubmit={save}>
+    <details className="profile-editor-dropdown"><summary><span>Editar información de mi perfil</span><span aria-hidden="true">⌄</span></summary><form className="institution-profile-form" onSubmit={save}>
       <div className="institution-profile-form-heading"><div><h2>Información personal y artística</h2><p>Los datos que compartís en tu perfil público.</p></div></div>
       <label>Nombre artístico<input value={form.displayName} onChange={e=>update("displayName",e.target.value)} minLength={2} maxLength={60} required /></label>
       <label>Registro vocal<select value={form.vocalRegister} onChange={e=>update("vocalRegister",e.target.value)}>{VOCAL_REGISTERS.map(x=><option key={x}>{x}</option>)}</select></label>
@@ -39,7 +39,7 @@ function TalentProfile() {
       {error&&<p className="institution-profile-error" role="alert">{error}</p>}
       {notice&&<p className="institution-profile-notice" role="status">{notice}</p>}
       <button className="institution-profile-save" type="submit" disabled={saving}>{saving?"Guardando...":"Guardar perfil"}</button>
-    </form>
+    </form></details>
   </section>;
 }
 export default TalentProfile;
