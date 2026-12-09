@@ -3868,3 +3868,12 @@ body:has(.home-page) {
   background: linear-gradient(135deg,#21191c,#120e10) !important;
   color: #bcaab0 !important;
 }
+
+
+/* Editor de perfil de talentos */
+.talent-profile-editor .institution-profile-form { max-width: 820px; margin: 0 auto; }
+.talent-profile-editor .talent-profile-label { display:block; margin-bottom:10px; color:#e8c56f; font-size:12px; letter-spacing:.3px; }
+.talent-profile-editor .talent-profile-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.talent-profile-editor .talent-profile-chips button { border:1px solid rgba(190,145,157,.25); border-radius:18px; padding:9px 12px; background:#100d0e; color:#aaa0a3; font:inherit; font-size:12px; cursor:pointer; }
+.talent-profile-editor .talent-profile-chips button.is-active { border-color:rgba(232,197,111,.7); background:#451322; color:#fff; }
+.talent-profile-editor .talent-profile-chips button:focus-visible { outline:2px solid #e8c56f; outline-offset:2px; }
