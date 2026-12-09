@@ -135,9 +135,11 @@ function HomeScreen(){
 
 function DiscoverScreen(){
  const {token,user}=useAuth();const nav=useNavigation();const scrollRef=useRef(null);
- const [city,setCity]=useState(""),[vocal,setVocal]=useState(""),[minAge,setMinAge]=useState(""),[maxAge,setMaxAge]=useState("");
+ const [city,setCity]=useState(""),[country,setCountry]=useState(""),[vocal,setVocal]=useState(""),[minAge,setMinAge]=useState(""),[maxAge,setMaxAge]=useState("");
+ const [gender,setGender]=useState(""),[experience,setExperience]=useState(""),[language,setLanguage]=useState(""),[interest,setInterest]=useState("");
+ const [institutionType,setInstitutionType]=useState(""),[specialty,setSpecialty]=useState(""),[verified,setVerified]=useState("");
  const [category,setCategory]=useState(user?.accountType==="TALENT"?"INSTITUTION":"TALENT"),[items,setItems]=useState([]),[busy,setBusy]=useState(false),[loadingMore,setLoadingMore]=useState(false),[acting,setActing]=useState(""),[filtersOpen,setFiltersOpen]=useState(false),[stageWidth,setStageWidth]=useState(0),[currentIndex,setCurrentIndex]=useState(0),[likedIds,setLikedIds]=useState([]),[hasMore,setHasMore]=useState(false);
- const [appliedFilters,setAppliedFilters]=useState({city:"",vocalRegister:"",minAge:"",maxAge:""});
+ const [appliedFilters,setAppliedFilters]=useState({city:"",country:"",vocalRegister:"",minAge:"",maxAge:"",gender:"",experience:"",language:"",interest:"",institutionType:"",specialty:"",verified:""});
  const offsetRef=useRef(0),hasMoreRef=useRef(false),loadingMoreRef=useRef(false);
  const load=useCallback(async()=>{
   setBusy(true);offsetRef.current=0;hasMoreRef.current=false;setHasMore(false);setItems([]);setCurrentIndex(0);setLikedIds([]);
@@ -175,8 +177,8 @@ function DiscoverScreen(){
   setCurrentIndex(next);
   if(next>=items.length-3)loadMore();
  };
- const applyFilters=()=>{setAppliedFilters({city,vocalRegister:vocal,minAge,maxAge});setFiltersOpen(false);};
- const clearFilters=()=>{setCity("");setVocal("");setMinAge("");setMaxAge("");setAppliedFilters({city:"",vocalRegister:"",minAge:"",maxAge:""});setFiltersOpen(false);};
+ const applyFilters=()=>{setAppliedFilters({city,country,vocalRegister:vocal,minAge,maxAge,gender,experience,language,interest,institutionType,specialty,verified});setFiltersOpen(false);};
+ const clearFilters=()=>{setCity("");setCountry("");setVocal("");setMinAge("");setMaxAge("");setGender("");setExperience("");setLanguage("");setInterest("");setInstitutionType("");setSpecialty("");setVerified("");setAppliedFilters({city:"",country:"",vocalRegister:"",minAge:"",maxAge:"",gender:"",experience:"",language:"",interest:"",institutionType:"",specialty:"",verified:""});setFiltersOpen(false);};
  const renderCard=item=>{
   const profile=item.profile||item.institutionProfile||{};
   const displayName=profile.displayName||profile.name||item.username||"Perfil de Linkea";
@@ -191,7 +193,10 @@ function DiscoverScreen(){
  };
  return <View style={s.discoverPage}>
   <View style={s.discoverTop}><View><Text style={s.eyebrow}>EXPLORÁ LINKEA</Text><Text style={s.discoverHeading}>Descubrir</Text></View><Pressable onPress={()=>setFiltersOpen(true)} style={s.filterButton}><Text style={s.filterButtonText}>☷  FILTROS</Text></Pressable></View>
-  <View style={s.discoverCategories}><Chips items={[{label:"Talentos",value:"TALENT"},{label:"Instituciones",value:"INSTITUTION"}]} value={category} onChange={value=>{setCurrentIndex(0);setCategory(value);}}/></View>
+  <View style={s.discoverCategories}>
+   <Pressable onPress={()=>{setCurrentIndex(0);setCategory("TALENT");}} style={[s.discoverCategoryTile,category==="TALENT"&&s.discoverCategoryTileActive]}><Text style={s.discoverCategoryIcon}>♪</Text><Text style={s.discoverCategoryText}>Talentos</Text></Pressable>
+   <Pressable onPress={()=>{setCurrentIndex(0);setCategory("INSTITUTION");}} style={[s.discoverCategoryTile,category==="INSTITUTION"&&s.discoverCategoryTileActive]}><Text style={s.discoverCategoryIcon}>▦</Text><Text style={s.discoverCategoryText}>Instituciones</Text></Pressable>
+  </View>
   <View style={s.discoverStage} onLayout={event=>setStageWidth(event.nativeEvent.layout.width)}>
    {items.length>0&&stageWidth>0?<ScrollView ref={scrollRef} horizontal pagingEnabled decelerationRate="fast" snapToInterval={stageWidth} snapToAlignment="start" disableIntervalMomentum showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onCarouselEnd} onScrollEndDrag={onCarouselEnd} style={{flex:1}} contentContainerStyle={{flexGrow:1}}>
     {items.map((item,index)=><View key={item.id} style={{width:stageWidth,flex:1}}>{renderCard(item)}</View>)}
@@ -213,7 +218,22 @@ function DiscoverScreen(){
   <Modal visible={filtersOpen} transparent animationType="fade" onRequestClose={()=>setFiltersOpen(false)}>
    <View style={s.drawerRoot}><Pressable style={s.drawerBackdrop} onPress={()=>setFiltersOpen(false)}/><View style={s.filterDrawer}>
     <View style={s.drawerHeader}><View><Text style={s.eyebrow}>PERSONALIZÁ TU BÚSQUEDA</Text><Text style={s.drawerTitle}>Filtros</Text></View><Pressable onPress={()=>setFiltersOpen(false)} style={s.drawerClose}><Text style={s.drawerCloseText}>×</Text></Pressable></View>
-    <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled"><Input label="CIUDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>{category==="TALENT"?<><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={value=>setVocal(value==="Todos"?"":value)}/><View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View></>:null}</ScrollView>
+    <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled">
+     <Input label="CIUDAD O LOCALIDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>
+     <Input label="PAÍS" value={country} onChangeText={setCountry} placeholder="Ej. Argentina"/>
+     {category==="TALENT"?<>
+      <Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={value=>setVocal(value==="Todos"?"":value)}/>
+      <View style={{flexDirection:"row",gap:9}}><View style={{flex:1}}><Input label="EDAD MÍNIMA" value={minAge} onChangeText={setMinAge} keyboardType="numeric" placeholder="18"/></View><View style={{flex:1}}><Input label="EDAD MÁXIMA" value={maxAge} onChangeText={setMaxAge} keyboardType="numeric" placeholder="100"/></View></View>
+      <Text style={s.label}>EXPERIENCIA</Text><Chips items={["Cualquiera","Estudiante","Amateur","Semiprofesional","Profesional"]} value={experience||"Cualquiera"} onChange={v=>setExperience(v==="Cualquiera"?"":v)}/>
+      <Text style={s.label}>GÉNERO</Text><Chips items={["Cualquiera","Masculino","Femenino","Prefiero no contestar"]} value={gender||"Cualquiera"} onChange={v=>setGender(v==="Cualquiera"?"":v)}/>
+      <Text style={s.label}>IDIOMA</Text><Chips items={["Cualquiera","Español","Inglés","Italiano","Francés","Alemán","Portugués"]} value={language||"Cualquiera"} onChange={v=>setLanguage(v==="Cualquiera"?"":v)}/>
+      <Text style={s.label}>ÁREA ARTÍSTICA</Text><Chips items={["Todas","Ópera","Teatro musical","Música de cámara","Oratorio","Zarzuela","Lied y canción de cámara","Música sacra","Música coral","Conciertos y recitales","Música contemporánea","Música barroca","Música clásica","Música popular","Comedia musical","Docencia y formación vocal"]} value={interest||"Todas"} onChange={v=>setInterest(v==="Todas"?"":v)}/>
+     </>:<>
+      <Text style={s.label}>TIPO DE INSTITUCIÓN</Text><Chips items={["Todos",...TYPES]} value={institutionType||"Todos"} onChange={v=>setInstitutionType(v==="Todos"?"":v)}/>
+      <Input label="ESPECIALIDAD" value={specialty} onChangeText={setSpecialty} placeholder="Ej. Ópera"/>
+      <Text style={s.label}>VERIFICACIÓN</Text><Chips items={[{label:"Todas",value:""},{label:"Verificadas",value:"true"},{label:"Sin verificar",value:"false"}]} value={verified} onChange={setVerified}/>
+     </>}
+    </ScrollView>
     <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={applyFilters}/><Btn title="Limpiar filtros" secondary onPress={clearFilters}/></View>
    </View></View>
   </Modal>
