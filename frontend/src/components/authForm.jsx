@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
 import { authApi } from "../services/api";
+import LocationPicker, { LanguagePicker } from "./LocationPicker.jsx";
 
 const AuthForm = () => {
   const { login, register, enterGuest } = useAuth();
@@ -16,7 +17,7 @@ const AuthForm = () => {
   const [city, setCity] = useState("");
   const [experience, setExperience] = useState("");
   const [interests, setInterests] = useState([]);
-  const [languages, setLanguages] = useState("");
+  const [languages, setLanguages] = useState([]);
   const [repertoire, setRepertoire] = useState("");
   const [institutionDescription, setInstitutionDescription] = useState("");
   const [country, setCountry] = useState("");
@@ -92,8 +93,8 @@ const AuthForm = () => {
         accountType, email: email.trim(), username: username.trim(), password: registerPassword,
         photoBase64, photoMimeType: profilePhoto.type,
         ...(accountType === "TALENT" ? {
-          displayName: displayName.trim(), vocalRegister, gender, bio: bio.trim(), city: city.trim(),
-          experience, interests, languages: split(languages), repertoire: split(repertoire)
+          displayName: displayName.trim(), vocalRegister, gender, bio: bio.trim(), city: city.trim(), country,
+          experience, interests, languages, repertoire: split(repertoire)
         } : {
           institutionName: institutionName.trim(), institutionType, description: institutionDescription.trim(),
           city: city.trim(), country: country.trim(), website: website.trim() || null, specialties: split(specialties)
@@ -121,7 +122,7 @@ const AuthForm = () => {
       : institutionName.trim().length >= 2 && !!institutionType;
     if (registerStep === 3) return email.includes("@") && username.trim().length >= 3 && registerPassword.length >= 8;
     if (registerStep === 4) return accountType === "TALENT"
-      ? bio.trim().length >= 20 && city.trim().length >= 2 && !!experience && interests.length > 0
+      ? bio.trim().length >= 20 && city.trim().length >= 2 && country.trim().length >= 2 && !!experience && interests.length > 0
       : institutionDescription.trim().length >= 20 && city.trim().length >= 2 && country.trim().length >= 2 && specialties.trim().length > 0;
     return !!profilePhoto && profilePhoto.size <= 5 * 1024 * 1024 && ["image/jpeg", "image/png", "image/webp"].includes(profilePhoto.type);
   }
@@ -191,17 +192,17 @@ const AuthForm = () => {
             </>}
             {registerStep === 4 && (accountType === "TALENT" ? <>
               <textarea placeholder="Biografía (mínimo 20 caracteres)" value={bio} onChange={event => setBio(event.target.value)} minLength={20} maxLength={500} required />
-              <input type="text" placeholder="Ciudad" value={city} onChange={event => setCity(event.target.value)} required />
+              <LocationPicker country={country} city={city} onCountryChange={setCountry} onCityChange={setCity} required />
               <label className="register-field-label">Experiencia</label>
               <select value={experience} onChange={event => setExperience(event.target.value)} required><option value="">Seleccioná tu experiencia</option>{["Estudiante","Amateur","Semiprofesional","Profesional"].map(item => <option key={item}>{item}</option>)}</select>
               <label className="register-field-label">Intereses (elegí al menos uno, hasta cinco)</label>
               <div className="account-type-options" style={{display:"flex",flexWrap:"wrap",gap:7}}>{["Ópera","Teatro musical","Música de cámara","Oratorio","Zarzuela","Lied y canción de cámara","Música sacra","Música coral","Conciertos y recitales","Música contemporánea","Música barroca","Música clásica","Música popular","Comedia musical","Docencia y formación vocal"].map(item => <button key={item} type="button" className={interests.includes(item)?"account-type-option active":"account-type-option"} style={{minWidth:0,flex:"1 1 42%",padding:8}} onClick={()=>toggleInterest(item)}>{item}</button>)}</div>
-              <input type="text" placeholder="Idiomas (opcional, separados por coma)" value={languages} onChange={event => setLanguages(event.target.value)} />
+              <label className="register-field-label">Idiomas (opcional, elegí todos los que hablás)</label>
+              <LanguagePicker value={languages} onChange={setLanguages} />
               <input type="text" placeholder="Repertorio (opcional, separado por coma)" value={repertoire} onChange={event => setRepertoire(event.target.value)} />
             </> : <>
               <textarea placeholder="Descripción institucional (mínimo 20 caracteres)" value={institutionDescription} onChange={event => setInstitutionDescription(event.target.value)} minLength={20} maxLength={1000} required />
-              <input type="text" placeholder="Ciudad" value={city} onChange={event => setCity(event.target.value)} required />
-              <input type="text" placeholder="País" value={country} onChange={event => setCountry(event.target.value)} required />
+              <LocationPicker country={country} city={city} onCountryChange={setCountry} onCityChange={setCity} required />
               <input type="url" placeholder="Sitio web (opcional)" value={website} onChange={event => setWebsite(event.target.value)} />
               <input type="text" placeholder="Especialidades (separadas por coma)" value={specialties} onChange={event => setSpecialties(event.target.value)} required />
             </>)}
