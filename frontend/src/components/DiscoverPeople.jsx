@@ -336,7 +336,7 @@ function DiscoverPeople() {
             const isTalent = category === "TALENT";
             const name = isTalent ? (profile.displayName || person.username) : (institution.name || person.username);
             const imageUrl = isTalent ? profile.photoUrl : institution.logoUrl;
-            const city = isTalent ? profile.city : institution.city;
+            const location = isTalent ? [profile.city, profile.country].filter(Boolean).join(", ") : [institution.city, institution.country].filter(Boolean).join(", ");
             const isLiking = likingIds.includes(person.id);
             const age = profile.birthDate ? Math.floor((RENDER_TIMESTAMP - new Date(profile.birthDate).getTime()) / 31557600000) : null;
             return (
@@ -353,7 +353,7 @@ function DiscoverPeople() {
                     <div className="discover-card-tags">
                       {isTalent && profile.vocalRegister && <span className="discover-card-register">{profile.vocalRegister}</span>}
                       {!isTalent && institution.type && <span className="discover-card-register">{institution.type}</span>}
-                      {city && <span className="discover-card-location">{city}</span>}
+                      {location && <span className="discover-card-location">{location}</span>}
                     </div>
                     <h3>{name}{isTalent && age !== null && <span className="discover-card-age">, {age}</span>}</h3>
                     <p className="discover-username">@{person.username}</p>
