@@ -35,7 +35,7 @@ function LocationPicker({ country, city, onCountryChange, onCityChange, required
   return <div className="linkea-location-fields" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12}}>
     <label style={{display:"grid",gap:6,position:"relative",color:"#e0d3d7",fontSize:12,fontWeight:700}}>País
       <input style={field} value={countryOpen?countryQuery:country} placeholder={loadingCountries?"Cargando países...":"Buscar país"} readOnly={!countryOpen} required={required} onFocus={()=>{setCountryQuery("");setCountryOpen(true);}} onChange={e=>setCountryQuery(e.target.value)} onBlur={()=>setTimeout(()=>setCountryOpen(false),150)} />
-      {countryOpen&&<div style={menu}>{filteredCountries.map(item=><button type="button" key={item} style={option} onMouseDown={e=>e.preventDefault()} onClick={()=>{onCountryChange(item);onCityChange("");setCountryQuery("");setCountryOpen(false);setCityQuery("");}}>{item}</button>)}</div>}
+      {countryOpen&&<div style={menu}>{filteredCountries.map(item=><button type="button" key={item} style={option} onClick={()=>{onCountryChange(item);onCityChange("");setCountryQuery("");setCountryOpen(false);setCityQuery("");}}>{item}</button>)}</div>}
     </label>
     <label style={{display:"grid",gap:6,position:"relative",color:"#e0d3d7",fontSize:12,fontWeight:700}}>Ciudad
       <input style={{...field,opacity:country?1:.55}} value={cityOpen?cityQuery:city} placeholder={!country?"Primero elegí un país":loadingCities?"Cargando ciudades...":"Buscar ciudad"} readOnly={!country||!cityOpen} required={required} disabled={!country} onFocus={()=>{setCityQuery("");setCityOpen(true);}} onChange={e=>setCityQuery(e.target.value)} onBlur={()=>setTimeout(()=>setCityOpen(false),150)} />
