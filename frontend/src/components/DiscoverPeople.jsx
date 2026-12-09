@@ -5,8 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import genericUser from "../assets/images/genericUser.svg";
 import ProfileMediaCarousel from "./ProfileMediaCarousel";
 import { VOCAL_REGISTERS } from "../constants/vocalRegisters";
+import { TALENT_INTERESTS } from "../constants/talentInterests";
 
-const initialFilters = { vocalRegister: "", minAge: "", maxAge: "", city: "" };
+const initialFilters = { vocalRegister: "", minAge: "", maxAge: "", city: "", country: "", gender: "", experience: "", language: "", interest: "", institutionType: "", specialty: "", verified: "" };
 const RENDER_TIMESTAMP = Date.now();
 
 function DiscoverPeople() {
@@ -231,10 +232,10 @@ function DiscoverPeople() {
 
       <div className="discover-category-switch" role="tablist" aria-label="Qué querés descubrir">
         <button type="button" role="tab" aria-selected={category === "TALENT"} className={category === "TALENT" ? "is-active" : ""} onClick={() => changeCategory("TALENT")}>
-          <span aria-hidden="true">♪</span> Talentos
+          <span aria-hidden="true">♪</span><strong>Talentos</strong>
         </button>
         <button type="button" role="tab" aria-selected={category === "INSTITUTION"} className={category === "INSTITUTION" ? "is-active" : ""} onClick={() => changeCategory("INSTITUTION")}>
-          <span aria-hidden="true">▦</span> Instituciones
+          <span aria-hidden="true">▦</span><strong>Instituciones</strong>
         </button>
       </div>
 
@@ -293,17 +294,20 @@ function DiscoverPeople() {
                         Edad máxima
                         <input name="maxAge" type="number" min="18" max="100" placeholder="Hasta" value={filters.maxAge} onChange={updateFilter} />
                       </label>
-                      <label>
-                        Ciudad o localidad
-                        <input name="city" type="text" maxLength="80" placeholder="Ej. San Martín" value={filters.city} onChange={updateFilter} />
-                      </label>
+                      <label>Ciudad o localidad<input name="city" type="text" maxLength="80" placeholder="Ej. San Martín" value={filters.city} onChange={updateFilter} /></label>
+                      <label>País<input name="country" type="text" maxLength="80" placeholder="Ej. Argentina" value={filters.country} onChange={updateFilter} /></label>
+                      <label>Experiencia<select name="experience" value={filters.experience} onChange={updateFilter}><option value="">Cualquier experiencia</option>{["Estudiante", "Amateur", "Semiprofesional", "Profesional"].map((item) => <option key={item}>{item}</option>)}</select></label>
+                      <label>Género<select name="gender" value={filters.gender} onChange={updateFilter}><option value="">Cualquiera</option>{["Masculino", "Femenino", "Prefiero no contestar"].map((item) => <option key={item}>{item}</option>)}</select></label>
+                      <label>Idioma<select name="language" value={filters.language} onChange={updateFilter}><option value="">Cualquier idioma</option>{["Español", "Inglés", "Italiano", "Francés", "Alemán", "Portugués"].map((item) => <option key={item}>{item}</option>)}</select></label>
+                      <label>Área artística<select name="interest" value={filters.interest} onChange={updateFilter}><option value="">Todas las áreas</option>{TALENT_INTERESTS.map((item) => <option key={item}>{item}</option>)}</select></label>
                     </div>
                   ) : (
                     <div className="discover-filter-fields discover-institution-filter-fields">
-                      <label>
-                        Ciudad o localidad
-                        <input name="city" type="text" maxLength="80" placeholder="Ej. Buenos Aires" value={filters.city} onChange={updateFilter} />
-                      </label>
+                      <label>Ciudad o localidad<input name="city" type="text" maxLength="80" placeholder="Ej. Buenos Aires" value={filters.city} onChange={updateFilter} /></label>
+                      <label>País<input name="country" type="text" maxLength="80" placeholder="Ej. Argentina" value={filters.country} onChange={updateFilter} /></label>
+                      <label>Tipo de institución<select name="institutionType" value={filters.institutionType} onChange={updateFilter}><option value="">Todos los tipos</option>{["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"].map((item) => <option key={item}>{item}</option>)}</select></label>
+                      <label>Especialidad<input name="specialty" type="text" maxLength="80" placeholder="Ej. Ópera, formación vocal" value={filters.specialty} onChange={updateFilter} /></label>
+                      <label>Verificación<select name="verified" value={filters.verified} onChange={updateFilter}><option value="">Todas las instituciones</option><option value="true">Solo verificadas</option><option value="false">Sin verificar</option></select></label>
                     </div>
                   )}
                   <div className="discover-filter-actions">
