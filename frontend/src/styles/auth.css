@@ -538,3 +538,42 @@ body {
   border: 1px solid rgba(163,38,72,.28);
 }
 
+
+/* Campos y controles del registro por etapas */
+.register-modal input,
+.register-modal select,
+.register-modal textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1px solid rgba(163,38,72,.58);
+  border-radius: 9px;
+  outline: none;
+  background: #100b0d;
+  color: #f4eff0;
+  font: inherit;
+  font-size: 13px;
+}
+.register-modal textarea { min-height: 100px; resize: vertical; }
+.register-modal input::placeholder,
+.register-modal textarea::placeholder { color: rgba(220,190,200,.68); }
+.register-modal input[type="file"] { height: auto; padding: 10px; }
+.register-modal input:focus,
+.register-modal select:focus,
+.register-modal textarea:focus { border-color: #bd4968; box-shadow: 0 0 0 3px rgba(128,0,32,.18); }
+.register-modal > button:not(.register-modal-close),
+.register-modal div[style*="display: flex"] > button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid rgba(163,38,72,.58);
+  border-radius: 10px;
+  background: #800020;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.register-modal button:disabled { opacity: .48; cursor: not-allowed; }
+.register-stepper { display: flex; gap: 4px; margin: 8px 0 14px; }
+.register-modal .register-modal-description { line-height: 1.5; }
