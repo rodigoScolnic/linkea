@@ -17,8 +17,18 @@
       "package": "com.linkea.app",
       "adaptiveIcon": {
         "backgroundColor": "#090909"
-      }
+      },
+      "versionCode": 1
     },
-    "plugins": []
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Linkea necesita acceder a tus fotos para que puedas completar tu perfil y compartir tu portfolio.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
