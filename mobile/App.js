@@ -262,13 +262,27 @@ function ChatScreen({route}){
 }
 
 function OpportunitiesScreen(){
- const {token,user}=useAuth();const [city,setCity]=useState("");const [type,setType]=useState("");const [vocal,setVocal]=useState("");const [applicationMessage,setApplicationMessage]=useState("");const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
- const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token,{city,type,vocalRegister:vocal});setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token,city,type,vocal]);
+ const {token,user}=useAuth();const [city,setCity]=useState("");const [type,setType]=useState("");const [vocal,setVocal]=useState("");const [filtersOpen,setFiltersOpen]=useState(false);const [appliedFilters,setAppliedFilters]=useState({city:"",type:"",vocalRegister:""});const [applicationMessage,setApplicationMessage]=useState("");const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
+ const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token,appliedFilters);setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token,appliedFilters]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,applicationMessage);setApplicationMessage("");Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
- return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/><Card><Text style={s.eyebrow}>FILTRAR CONVOCATORIAS</Text><Input label="Ciudad" value={city} onChangeText={setCity} placeholder="Ciudad"/><Text style={s.label}>TIPO</Text><Chips items={["Todos","AUDITION","JOB","CONCERT","PRODUCTION","OTHER"]} value={type||"Todos"} onChange={v=>setType(v==="Todos"?"":v)}/><Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/><Btn title="Aplicar filtros" onPress={load}/><Btn title="Limpiar" secondary onPress={()=>{setCity("");setType("");setVocal("");}}/>{user?.accountType==="TALENT"?<Input label="Mensaje para la institución (opcional)" value={applicationMessage} onChangeText={setApplicationMessage} placeholder="Presentate brevemente..." multiline/>:null}</Card>
+ return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/>
+ <Pressable style={s.filterButton} onPress={()=>setFiltersOpen(true)}><Text style={s.filterButtonText}>☷  FILTRAR CONVOCATORIAS</Text></Pressable>
+ {user?.accountType==="TALENT"?<Card><Input label="MENSAJE PARA LA INSTITUCIÓN (OPCIONAL)" value={applicationMessage} onChangeText={setApplicationMessage} placeholder="Presentate brevemente..." multiline/></Card>:null}
  {items.map(x=><OpportunityCard key={x.id} item={x} onApply={user?.accountType==="TALENT"?()=>apply(x.id):null} applying={acting===x.id}/>)}
- {!items.length&&!busy?<Empty>No hay convocatorias activas por ahora.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}</Page>;
+ {!items.length&&!busy?<Empty>No hay convocatorias activas por ahora.</Empty>:null}{busy?<ActivityIndicator color={C.gold}/>:null}
+ <Modal visible={filtersOpen} transparent animationType="fade" onRequestClose={()=>setFiltersOpen(false)}>
+  <View style={s.drawerRoot}><Pressable style={s.drawerBackdrop} onPress={()=>setFiltersOpen(false)}/><View style={s.filterDrawer}>
+   <View style={s.drawerHeader}><View><Text style={s.eyebrow}>PERSONALIZÁ TU BÚSQUEDA</Text><Text style={s.drawerTitle}>Filtros</Text></View><Pressable onPress={()=>setFiltersOpen(false)} style={s.drawerClose}><Text style={s.drawerCloseText}>×</Text></Pressable></View>
+   <ScrollView contentContainerStyle={s.drawerContent} keyboardShouldPersistTaps="handled">
+    <Input label="CIUDAD O LOCALIDAD" value={city} onChangeText={setCity} placeholder="Ej. Buenos Aires"/>
+    <Text style={s.label}>TIPO DE CONVOCATORIA</Text><Chips items={[{label:"Todos",value:""},{label:"Audición",value:"AUDITION"},{label:"Búsqueda laboral",value:"JOB"},{label:"Concierto",value:"CONCERT"},{label:"Producción",value:"PRODUCTION"},{label:"Otra",value:"OTHER"}]} value={type} onChange={setType}/>
+    <Text style={s.label}>REGISTRO VOCAL</Text><Chips items={["Todos",...VOCAL]} value={vocal||"Todos"} onChange={v=>setVocal(v==="Todos"?"":v)}/>
+   </ScrollView>
+   <View style={s.drawerActions}><Btn title="Aplicar filtros" onPress={()=>{setAppliedFilters({city,type,vocalRegister:vocal});setFiltersOpen(false);}}/><Btn title="Limpiar filtros" secondary onPress={()=>{setCity("");setType("");setVocal("");setAppliedFilters({city:"",type:"",vocalRegister:""});setFiltersOpen(false);}}/></View>
+  </View></View>
+ </Modal>
+ </Page>;
 }
 
 
