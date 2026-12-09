@@ -20,7 +20,7 @@ const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "web
 const registerSchema = z.object({
   accountType: z.enum(["TALENT", "INSTITUTION"]),
   email: z.string().trim().email().max(254),
-  username: z.string().trim().min(3).max(30).transform((value) => value.normalize("NFC").replace(/\\s+/gu, " ").toLocaleLowerCase("es")).refine((value) => /^[\\p{L}\\p{M}\\p{N}_. -]+$/u.test(value), "Usá letras, números, espacios, tildes, puntos o guiones."),
+  username: z.string().trim().min(3).max(30).transform((value) => value.normalize("NFC").replace(/\s+/gu, " ").toLocaleLowerCase("es")).refine((value) => /^[\p{L}\p{M}\p{N}_. -]+$/u.test(value), "Usá letras, números, espacios, tildes, puntos o guiones."),
   password: z.string().min(8).max(72),
   photoBase64: z.string().min(100).max(7_000_000),
   photoMimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -69,7 +69,7 @@ router.post("/register", async (req, res, next) => {
     if (!imageBuffer.length || imageBuffer.length > 5 * 1024 * 1024 || !hasValidFileSignature(data.photoMimeType, imageBuffer)) {
       return res.status(400).json({ error: "La foto debe ser una imagen JPG, PNG o WEBP válida de hasta 5 MB." });
     }
-    const supabaseUrl = process.env.SUPABASE_URL?.replace(/\\/$/, "");
+    const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const bucket = process.env.SUPABASE_STORAGE_BUCKET || "linkea-avatars";
     if (!supabaseUrl || !serviceKey) return res.status(500).json({ error: "El almacenamiento de fotos no está configurado." });
