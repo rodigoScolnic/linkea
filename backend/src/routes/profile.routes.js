@@ -20,6 +20,7 @@ const profileSchema = z.object({
   vocalRegister: z.enum(VOCAL_REGISTERS).nullable().optional(),
   bio: z.string().max(500).nullable().optional(),
   city: z.string().max(100).nullable().optional(),
+  country: z.string().max(100).nullable().optional(),
   birthDate: z.string().datetime().nullable().optional(),
   interests: z.array(z.enum(TALENT_INTERESTS)).max(5).optional(),
   gender: z.enum(genders).nullable().optional(),
