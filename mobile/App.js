@@ -92,7 +92,7 @@ function AuthScreen(){
  const toggleInterest=item=>setInterests(prev=>prev.includes(item)?prev.filter(x=>x!==item):prev.length<5?[...prev,item]:prev);
  const toggleSpecialty=item=>{const values=splitList(specialties);setSpecialties(values.includes(item)?values.filter(x=>x!==item).join(", "):[...values,item].join(", "));};
  const stepTitle=["Tipo de cuenta","Tus datos","Acceso a Linkea","Tu perfil","Foto de perfil"][step-1];
- return <KeyboardAvoidingView style={s.auth} behavior={Platform.OS==="ios"?"padding":undefined}><ScrollView contentContainerStyle={s.authContent} keyboardShouldPersistTaps="handled">
+ return <KeyboardAvoidingView style={s.auth} behavior={Platform.OS==="ios"?"padding":"height"} keyboardVerticalOffset={0}><ScrollView contentContainerStyle={s.authContent} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets={Platform.OS==="ios"}>
  <View style={s.logo}><Text style={{color:"#f1d58f",fontSize:42,fontWeight:"400"}}>𝄞</Text></View><Text style={s.brand}>linkea</Text><Text style={s.tag}>EL ENCUENTRO ENTRE EL TALENTO Y LA ÓPERA</Text>
  <Card style={{padding:20}}>
  <Text style={s.authTitle}>{mode==="login"?"Bienvenido/a":mode==="register"?"Creá tu cuenta":"Recuperar contraseña"}</Text>
