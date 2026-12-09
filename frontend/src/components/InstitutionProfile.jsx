@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { institutionProfileApi, accountApi } from "../services/api";
 import genericUser from "../assets/images/genericUser.svg";
+import LocationPicker from "./LocationPicker.jsx";
 
 const institutionTypes = ["Teatro", "Compañía", "Conservatorio", "Coro", "Agencia", "Otra"];
 const splitSpecialties = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
@@ -139,10 +140,7 @@ function InstitutionProfile() {
           <label>Nombre de la institución<input name="name" value={form.name} onChange={updateField} minLength={2} maxLength={100} required /></label>
           <label>Tipo de institución<select name="type" value={form.type} onChange={updateField}>{institutionTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
           <label>Presentación<textarea name="description" value={form.description} onChange={updateField} maxLength={1000} rows={5} placeholder="Contá quiénes son, qué actividades realizan y qué proyectos desarrollan..." /></label>
-          <div className="institution-profile-form-row">
-            <label>Ciudad<input name="city" value={form.city} onChange={updateField} maxLength={100} placeholder="Buenos Aires" /></label>
-            <label>País<input name="country" value={form.country} onChange={updateField} maxLength={100} placeholder="Argentina" /></label>
-          </div>
+          <LocationPicker country={form.country} city={form.city} onCountryChange={value=>setForm(current=>({...current,country:value,city:""}))} onCityChange={value=>setForm(current=>({...current,city:value}))} />
           <label>Sitio web<input name="website" type="text" value={form.website} onChange={updateField} maxLength={255} placeholder="www.tuinstitucion.org" /></label>
           <label>Especialidades <span>(separadas por coma)</span><input name="specialties" value={form.specialties} onChange={updateField} placeholder="Ópera, Conciertos, Formación vocal" /></label>
           {error && <p className="institution-profile-error" role="alert">{error}</p>}
