@@ -231,6 +231,7 @@ function OpportunityHub() {
       )}
 
       {!isInstitution && (
+        <>
         <div className="discover-filter-toolbar opportunity-filter-toolbar">
           <button type="button" className={`discover-filter-toggle ${filtersOpen ? "is-open" : ""}`} onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen} aria-controls="opportunity-filter-drawer">
             <span aria-hidden="true">☷</span> Filtrar convocatorias
@@ -256,6 +257,7 @@ function OpportunityHub() {
             </aside>
           </div>
         )}
+        </>
       )}
 
       {loading ? <p className="professional-empty">Cargando oportunidades...</p> : opportunities.length === 0 ? (
