@@ -38,11 +38,11 @@ function HomeDashboard() {
       <div className="home-dashboard-hero">
         <div className="home-dashboard-hero-copy">
           <span className="home-dashboard-eyebrow">COMUNIDAD LÍRICA</span>
-          <h1>El mundo lírico, <em>en movimiento.</em></h1>
-          <p>Descubrí artistas, instituciones y nuevas oportunidades para llevar tu carrera al próximo escenario.</p>
+          <h1>{user?.accountType === "INSTITUTION" ? <>Encontrá las voces para <em>tu próximo proyecto.</em></> : <>El mundo lírico, <em>en movimiento.</em></>}</h1>
+          <p>{user?.accountType === "INSTITUTION" ? "Descubrí cantantes, guardá talentos y publicá convocatorias para tus producciones." : "Descubrí oportunidades, presentá tu portfolio y conectá con instituciones del mundo lírico."}</p>
           <div className="home-dashboard-actions">
-            <button type="button" className="home-dashboard-primary" onClick={() => navigate("/home/descubrir")}>Explorar comunidad <span>→</span></button>
-            {!isGuest && <button type="button" className="home-dashboard-secondary" onClick={() => navigate("/home/oportunidades")}>Ver convocatorias</button>}
+            <button type="button" className="home-dashboard-primary" onClick={() => navigate("/home/descubrir")}>{user?.accountType === "INSTITUTION" ? "Buscar talentos" : "Descubrir artistas"} <span>→</span></button>
+            {!isGuest && <button type="button" className="home-dashboard-secondary" onClick={() => navigate(user?.accountType === "INSTITUTION" ? "/home/oportunidades" : "/home/postulaciones")}>{user?.accountType === "INSTITUTION" ? "Gestionar convocatorias" : "Mis postulaciones"}</button>}
           </div>
         </div>
         <div className="home-dashboard-hero-art" aria-hidden="true">
