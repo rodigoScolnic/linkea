@@ -100,7 +100,7 @@ export function initializeSocket(server) {
         if (!conversation) return acknowledge({ ok: false, error: "Conversación no encontrada." });
         socket.join(`conversation:${parsed.conversationId}`);
         const otherId = getOtherParticipant(conversation, userId);
-        socket.emit("presence:snapshot", { userIds: otherId && (onlineSocketCounts.get(otherId) || 0) > 0 ? [otherId] : [] });
+        socket.emit("presence:conversation", { userId: otherId, online: Boolean(otherId && (onlineSocketCounts.get(otherId) || 0) > 0) });
         acknowledge({ ok: true });
       } catch {
         acknowledge({ ok: false, error: "No pudimos abrir esta conversación." });
