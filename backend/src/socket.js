@@ -99,6 +99,8 @@ export function initializeSocket(server) {
         const conversation = await getConversationForUser(parsed.conversationId, userId);
         if (!conversation) return acknowledge({ ok: false, error: "Conversación no encontrada." });
         socket.join(`conversation:${parsed.conversationId}`);
+        const otherId = getOtherParticipant(conversation, userId);
+        socket.emit("presence:snapshot", { userIds: otherId && (onlineSocketCounts.get(otherId) || 0) > 0 ? [otherId] : [] });
         acknowledge({ ok: true });
       } catch {
         acknowledge({ ok: false, error: "No pudimos abrir esta conversación." });
