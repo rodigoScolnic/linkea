@@ -4224,3 +4224,62 @@ body:has(.home-page) {
   border-color: rgba(232,197,111,.55);
   color: #f4eff0;
 }
+
+
+/* Mobile hamburger navigation: keep every section reachable on short screens */
+@media (max-width: 768px) {
+  .home-page > header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .home-page .navbar {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-page .nav-links {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: -16px;
+    right: -16px;
+    width: auto;
+    max-height: calc(100dvh - 68px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    align-items: stretch;
+    padding: 12px 16px max(22px, env(safe-area-inset-bottom));
+    gap: 5px;
+    background: #141112;
+    border: 1px solid var(--linkea-border, rgba(190,145,157,.22));
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 18px 38px rgba(0,0,0,.38);
+  }
+
+  .home-page .nav-links.open {
+    display: flex;
+  }
+
+  .home-page .nav-group,
+  .home-page .nav-home-item,
+  .home-page .nav-logout-item {
+    flex: 0 0 auto;
+  }
+
+  .home-page .nav-group-trigger,
+  .home-page .nav-home-item > a {
+    min-height: 46px;
+  }
+
+  .home-page .nav-submenu {
+    max-height: min(42dvh, 320px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
