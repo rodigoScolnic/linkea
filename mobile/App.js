@@ -203,15 +203,15 @@ function DiscoverScreen(){
    </ScrollView>:<View style={s.noProfiles}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.noProfilesTitle}>{busy?"Buscando perfiles...":"No hay perfiles disponibles"}</Text><Text style={s.muted}>{hasMore?"Deslizá para seguir explorando.":"Probá cambiar los filtros o volvé más tarde."}</Text><Btn title="Actualizar perfiles" onPress={load}/></View>}
   </View>
   <View style={s.discoverActions}>
-   <Pressable style={{minWidth:146,height:52,paddingHorizontal:18,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#171214",borderWidth:1.3,borderColor:"rgba(232,197,111,.55)"}} onPress={openProfile} disabled={!current}>
+   <Pressable accessibilityRole="button" accessibilityLabel={current?`Ver perfil de ${name}`:"No hay perfil seleccionado"} style={{minWidth:146,height:52,paddingHorizontal:18,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#171214",borderWidth:1.3,borderColor:"rgba(232,197,111,.55)"}} onPress={openProfile} disabled={!current}>
     <Text style={{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7}}>VER PERFIL  ↗</Text>
    </Pressable>
-   <Pressable style={[s.actionCircle,s.likeCircle,(!current||likedIds.includes(current?.id)||!!acting)&&{opacity:.55}]} onPress={act} disabled={!current||likedIds.includes(current?.id)||!!acting}>
+   <Pressable accessibilityRole="button" accessibilityLabel={user?.accountType==="INSTITUTION"?"Guardar talento en favoritos":"Enviar Me gusta"} style={[s.actionCircle,s.likeCircle,(!current||likedIds.includes(current?.id)||!!acting)&&{opacity:.55}]} onPress={act} disabled={!current||likedIds.includes(current?.id)||!!acting}>
     <Text style={s.likeSymbol}>{acting===current?.id?"…":likedIds.includes(current?.id)?"✓":user?.accountType==="INSTITUTION"?"★":"♥"}</Text>
    </Pressable>
   </View>
   <View style={{minHeight:19,alignItems:"center",justifyContent:"center",marginTop:-3}}>
-   <Text style={{color:C.muted,fontSize:10,fontWeight:"700"}}>{items.length?(`${currentIndex+1} / ${items.length}${hasMore||loadingMore?"  ·  más perfiles":""}`):""}</Text>
+   <Text style={{color:C.muted,fontSize:10,fontWeight:"700"}}>{items.length?(`${currentIndex+1} / ${items.length}${hasMore||loadingMore?"  ·  más perfiles":""}`):""}</Text>{items.length>1?<Text style={{color:C.muted,fontSize:9}}>Deslizá para explorar otros perfiles</Text>:null}
    {loadingMore?<Text style={{color:C.gold,fontSize:9}}>Cargando más perfiles…</Text>:null}
   </View>
   {busy?<View style={s.discoverLoading}><ActivityIndicator color={C.gold}/></View>:null}
@@ -265,7 +265,7 @@ function OpportunitiesScreen(){
  const {token,user}=useAuth();const [city,setCity]=useState("");const [type,setType]=useState("");const [vocal,setVocal]=useState("");const [filtersOpen,setFiltersOpen]=useState(false);const [appliedFilters,setAppliedFilters]=useState({city:"",type:"",vocalRegister:""});const [applicationMessages,setApplicationMessages]=useState({});const [items,setItems]=useState([]),[busy,setBusy]=useState(false),[acting,setActing]=useState("");
  const load=useCallback(async()=>{setBusy(true);try{const r=await opportunitiesApi.list(token,appliedFilters);setItems(r.opportunities||[]);}catch(e){Alert.alert("Convocatorias",e.message);}finally{setBusy(false);}},[token,appliedFilters]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,applicationMessages[id]||"");setApplicationMessages(current=>({...current,[id]:""}));Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
+ const apply=async(id)=>{setActing(id);try{await opportunitiesApi.apply(token,id,applicationMessages[id]||"");setApplicationMessages(current=>({...current,[id]:""}));setItems(current=>current.map(item=>item.id===id?{...item,applications:[{status:"SUBMITTED"}]}:item));Alert.alert("Postulación enviada","La institución recibió tu postulación.");}catch(e){Alert.alert("No se pudo postular",e.message);}finally{setActing("");}};
  return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Oportunidades" title="Convocatorias" subtitle="Audiciones y proyectos disponibles en la comunidad."/>
  <Pressable style={s.filterButton} onPress={()=>setFiltersOpen(true)}><Text style={s.filterButtonText}>☷  FILTRAR CONVOCATORIAS</Text></Pressable>
  {items.map(x=><OpportunityCard key={x.id} item={x} onApply={user?.accountType==="TALENT"?()=>apply(x.id):null} applying={acting===x.id} applicationMessage={applicationMessages[x.id]||""} onMessageChange={value=>setApplicationMessages(current=>({...current,[x.id]:value}))}/>)}
