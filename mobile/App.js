@@ -307,28 +307,51 @@ function LikesScreen({route}){
 }
 
 function ProfileScreen(){
- const {token,user,logout,refreshUser}=useAuth();const nav=useNavigation();const [profile,setProfile]=useState(null),[sub,setSub]=useState(null),[stats,setStats]=useState(null),[busy,setBusy]=useState(false),[optionsOpen,setOptionsOpen]=useState(false);
+ const {token,user,logout,refreshUser}=useAuth();const nav=useNavigation();const [profile,setProfile]=useState(null),[sub,setSub]=useState(null),[stats,setStats]=useState(null),[busy,setBusy]=useState(false),[optionsOpen,setOptionsOpen]=useState(false),[activityOpen,setActivityOpen]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const [p,sb]=await Promise.all([user?.accountType==="INSTITUTION"?institutionProfileApi.get(token):profileApi.get(token),subscriptionApi.me(token)]);setProfile(p.profile||p.institutionProfile||null);setSub(sb.subscription||null);if(user?.accountType==="TALENT"){try{const st=await accountApi.profileStats(token);setStats(st.stats||null);}catch{setStats(null);}}}catch(e){Alert.alert("Perfil",e.message);}finally{setBusy(false);}},[token,user?.accountType]);
  useFocusEffect(useCallback(()=>{load();refreshUser();},[load,refreshUser]));
  const premium=async()=>{try{const r=await subscriptionApi.checkout(token);const url=r?.initPoint||r?.checkoutUrl||r?.sandboxInitPoint;if(url)await Linking.openURL(url);else Alert.alert("Premium","El servidor no devolvió el enlace de pago.");}catch(e){Alert.alert("Premium",e.message);}};
  const name=profile?.displayName||profile?.name||user?.username;
- return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Mi cuenta" title="Perfil" subtitle="Tu espacio personal en Linkea."/>
- <Card style={{alignItems:"center",paddingVertical:24}}><Avatar name={name} uri={profile?.photoUrl||profile?.logoUrl} size={76}/><Text style={s.profileName}>{name}</Text><Text style={s.muted}>{user?.email}</Text><Text style={s.gold}>{user?.accountType==="INSTITUTION"?"INSTITUCIÓN":profile?.vocalRegister||"TALENTO"}</Text>{profile?.city?<Text style={s.muted}>{profile.city}</Text>:null}{profile?.bio||profile?.description?<Text style={s.body}>{profile.bio||profile.description}</Text>:null}<Btn title="Editar perfil y portfolio" onPress={()=>nav.navigate("Workspace",{section:"profile"})}/></Card>
- {user?.accountType==="TALENT"?<Card><Text style={s.eyebrow}>TU ACTIVIDAD</Text><View style={{flexDirection:"row",flexWrap:"wrap",gap:12}}><View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.totalViews??"—"}</Text><Text style={s.muted}>Visitas al perfil</Text></View><View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.receivedLikes??"—"}</Text><Text style={s.muted}>Likes recibidos</Text></View><View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.matches??"—"}</Text><Text style={s.muted}>Conexiones</Text></View><View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.applications??"—"}</Text><Text style={s.muted}>Postulaciones</Text></View></View></Card>:null}<Card><Text style={s.eyebrow}>TU PLAN</Text><Text style={s.cardTitle}>{sub?.isPremium?"Premium activo":"Plan gratuito"}</Text><Text style={s.muted}>{sub?.isPremium?"Tenés las ventajas de Premium activas.":"Desbloqueá más conexiones y herramientas para tu perfil."}</Text>{!sub?.isPremium&&user?.accountType==="TALENT"?<Btn title="Conocer Premium" onPress={premium}/>:null}{sub?.isPremium?<Btn title="Administrar / cancelar Premium" secondary onPress={()=>Alert.alert("Cancelar Premium","¿Querés cancelar la renovación de tu suscripción?",[{text:"Seguir con Premium",style:"cancel"},{text:"Cancelar suscripción",style:"destructive",onPress:async()=>{try{await subscriptionApi.cancel(token);Alert.alert("Suscripción actualizada","La cancelación fue solicitada.");await load();}catch(e){Alert.alert("Premium",e.message);}}}])}/>:null}</Card>
- <Card style={{padding:0,overflow:"hidden",gap:0}}>
-  <Pressable onPress={()=>setOptionsOpen(value=>!value)} style={{minHeight:58,paddingHorizontal:17,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
-   <View><Text style={s.cardTitle}>Opciones de perfil</Text><Text style={s.muted}>Edición, actividad y configuración de cuenta</Text></View>
-   <Text style={s.gold}>{optionsOpen?"⌃":"⌄"}</Text>
-  </Pressable>
-  {optionsOpen?<View style={{padding:15,paddingTop:4,borderTopWidth:1,borderTopColor:C.line,gap:7}}>
-   {user?.accountType==="TALENT"?<><Btn title="♥  Mis likes enviados" secondary onPress={()=>nav.navigate("Likes",{mode:"sent"})}/><Btn title="✦  Likes recibidos" secondary onPress={()=>nav.navigate("Likes",{mode:"received"})}/></>:null}
-   <Btn title="Editar perfil y portfolio" secondary onPress={()=>nav.navigate("Workspace",{section:"profile"})}/>
-   {user?.accountType==="INSTITUTION"?<><Btn title="Talentos favoritos" secondary onPress={()=>nav.navigate("Workspace",{section:"favorites"})}/><Btn title="Gestionar convocatorias" secondary onPress={()=>nav.navigate("Workspace",{section:"opportunities"})}/><Btn title="Postulaciones recibidas" secondary onPress={()=>nav.navigate("Workspace",{section:"applications"})}/></>:<Btn title="Historial de postulaciones" secondary onPress={()=>nav.navigate("Workspace",{section:"applications"})}/>}
-   <Btn title="Invitaciones profesionales" secondary onPress={()=>nav.navigate("Workspace",{section:"invitations"})}/><Btn title="Usuarios bloqueados" secondary onPress={()=>nav.navigate("Workspace",{section:"blocks"})}/>{user?.isAdmin?<Btn title="Panel de administración" secondary onPress={()=>nav.navigate("Workspace",{section:"admin"})}/>:null}<Btn title="Actualizar datos" secondary onPress={load} disabled={busy}/><Btn title="Cerrar sesión" secondary onPress={()=>Alert.alert("Cerrar sesión","¿Querés salir de tu cuenta?",[{text:"Cancelar",style:"cancel"},{text:"Salir",style:"destructive",onPress:logout}])}/>
-  </View>:null}
- </Card></Page>;
+ const go=(screen,params)=>{setOptionsOpen(false);nav.navigate(screen,params);};
+ return <Page refreshing={busy} onRefresh={load}>
+  <Title title="PERFIL"/>
+  <Card style={{alignItems:"center",paddingVertical:24}}><Avatar name={name} uri={profile?.photoUrl||profile?.logoUrl} size={76}/><Text style={s.profileName}>{name}</Text><Text style={s.muted}>{user?.email}</Text><Text style={s.gold}>{user?.accountType==="INSTITUTION"?"INSTITUCIÓN":profile?.vocalRegister||"TALENTO"}</Text>{profile?.city?<Text style={s.muted}>{profile.city}</Text>:null}{profile?.bio||profile?.description?<Text style={s.body}>{profile.bio||profile.description}</Text>:null}<Btn title="Editar perfil y portfolio" onPress={()=>go("Workspace",{section:"profile"})}/></Card>
+  {user?.accountType==="TALENT"?<Pressable onPress={()=>setActivityOpen(true)}><Card style={{paddingVertical:16}}><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View><Text style={s.eyebrow}>TU ACTIVIDAD</Text><Text style={s.muted}>Visitas, likes, conexiones y postulaciones</Text></View><Text style={s.gold}>VER  ›</Text></View></Card></Pressable>:null}
+  <Card><Text style={s.eyebrow}>TU PLAN</Text><Text style={s.cardTitle}>{sub?.isPremium?"Premium activo":"Plan gratuito"}</Text><Text style={s.muted}>{sub?.isPremium?"Tenés las ventajas de Premium activas.":"Desbloqueá más conexiones y herramientas para tu perfil."}</Text>{!sub?.isPremium&&user?.accountType==="TALENT"?<Btn title="Conocer Premium" onPress={premium}/>:null}{sub?.isPremium?<Btn title="Administrar / cancelar Premium" secondary onPress={()=>Alert.alert("Cancelar Premium","¿Querés cancelar la renovación de tu suscripción?",[{text:"Seguir con Premium",style:"cancel"},{text:"Cancelar suscripción",style:"destructive",onPress:async()=>{try{await subscriptionApi.cancel(token);Alert.alert("Suscripción actualizada","La cancelación fue solicitada.");await load();}catch(e){Alert.alert("Premium",e.message);}}}])}/>:null}</Card>
+  <Pressable onPress={()=>setOptionsOpen(true)}><Card style={{paddingVertical:17}}><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View><Text style={s.cardTitle}>Opciones de perfil</Text><Text style={s.muted}>Likes, postulaciones y configuración</Text></View><Text style={s.gold}>›</Text></View></Card></Pressable>
+  <Modal visible={activityOpen} transparent animationType="fade" onRequestClose={()=>setActivityOpen(false)}>
+   <View style={{flex:1,backgroundColor:"rgba(0,0,0,.78)",justifyContent:"center",padding:20}}>
+    <Pressable onPress={()=>setActivityOpen(false)} style={{position:"absolute",top:0,bottom:0,left:0,right:0}}/>
+    <Card style={{padding:20,gap:14}}>
+     <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><Text style={s.cardTitle}>TU ACTIVIDAD</Text><Pressable onPress={()=>setActivityOpen(false)}><Text style={{color:C.gold,fontSize:22}}>×</Text></Pressable></View>
+     <View style={{flexDirection:"row",flexWrap:"wrap",gap:16}}>
+      <View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.totalViews??"—"}</Text><Text style={s.muted}>Visitas al perfil</Text></View>
+      <View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.receivedLikes??"—"}</Text><Text style={s.muted}>Likes recibidos</Text></View>
+      <View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.matches??"—"}</Text><Text style={s.muted}>Conexiones</Text></View>
+      <View style={{flex:1,minWidth:"40%"}}><Text style={s.stat}>{stats?.applications??"—"}</Text><Text style={s.muted}>Postulaciones</Text></View>
+     </View>
+     <Btn title="Cerrar" secondary onPress={()=>setActivityOpen(false)}/>
+    </Card>
+   </View>
+  </Modal>
+  <Modal visible={optionsOpen} transparent animationType="slide" onRequestClose={()=>setOptionsOpen(false)}>
+   <View style={{flex:1,flexDirection:"row",justifyContent:"flex-end",backgroundColor:"rgba(0,0,0,.68)"}}>
+    <Pressable onPress={()=>setOptionsOpen(false)} style={{position:"absolute",top:0,bottom:0,left:0,right:0}}/>
+    <View style={{width:"86%",height:"100%",backgroundColor:C.surface,borderLeftWidth:1,borderLeftColor:C.line,paddingHorizontal:18,paddingTop:Platform.OS==="ios"?58:34,paddingBottom:24}}>
+     <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:18,borderBottomWidth:1,borderBottomColor:C.line,marginBottom:14}}><Text style={s.cardTitle}>OPCIONES DE PERFIL</Text><Pressable onPress={()=>setOptionsOpen(false)}><Text style={{color:C.gold,fontSize:26}}>×</Text></Pressable></View>
+     <ScrollView contentContainerStyle={{gap:8}} showsVerticalScrollIndicator={false}>
+      {user?.accountType==="TALENT"?<><Btn title="♥  Mis likes enviados" secondary onPress={()=>go("Likes",{mode:"sent"})}/><Btn title="✦  Likes recibidos" secondary onPress={()=>go("Likes",{mode:"received"})}/></>:null}
+      {user?.accountType==="INSTITUTION"?<><Btn title="Talentos favoritos" secondary onPress={()=>go("Workspace",{section:"favorites"})}/><Btn title="Gestionar convocatorias" secondary onPress={()=>go("Workspace",{section:"opportunities"})}/><Btn title="Postulaciones recibidas" secondary onPress={()=>go("Workspace",{section:"applications"})}/></>:<Btn title="Historial de postulaciones" secondary onPress={()=>go("Workspace",{section:"applications"})}/>}
+      <Btn title="Invitaciones profesionales" secondary onPress={()=>go("Workspace",{section:"invitations"})}/>
+      <Btn title="Usuarios bloqueados" secondary onPress={()=>go("Workspace",{section:"blocks"})}/>
+      {user?.isAdmin?<Btn title="Panel de administración" secondary onPress={()=>go("Workspace",{section:"admin"})}/>:null}
+      <Btn title="Cerrar sesión" secondary onPress={()=>{setOptionsOpen(false);Alert.alert("Cerrar sesión","¿Querés salir de tu cuenta?",[{text:"Cancelar",style:"cancel"},{text:"Salir",style:"destructive",onPress:logout}]);}}/>
+     </ScrollView>
+    </View>
+   </View>
+  </Modal>
+ </Page>;
 }
-
 function NotificationsScreen(){
  const {token}=useAuth();const nav=useNavigation();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{const r=await notificationsApi.list(token);setItems(r.notifications||[]);}catch(e){Alert.alert("Notificaciones",e.message);}finally{setBusy(false);}},[token]);
