@@ -4196,3 +4196,31 @@ body:has(.home-page) {
     transition-duration: .01ms !important;
   }
 }
+
+.home-page .discover-filter-count {
+  display: inline-grid;
+  min-width: 21px;
+  height: 21px;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e8c56f;
+  color: #1b1114;
+  font-size: 10px;
+  font-weight: 900;
+}
+.home-page .discover-filter-clear-all {
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid rgba(190,145,157,.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #d8cbd0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.home-page .discover-filter-clear-all:hover {
+  border-color: rgba(232,197,111,.55);
+  color: #f4eff0;
+}
