@@ -53,7 +53,13 @@ function HomeDashboard() {
       </div>
 
       <nav className="home-quick-actions" aria-label="Accesos rápidos">
-        {(user?.accountType === "INSTITUTION"
+        {(isGuest
+          ? [
+              { icon: "♪", eyebrow: "COMUNIDAD", title: "Descubrir perfiles", detail: "Conocé la comunidad lírica", to: "/home/descubrir" },
+              { icon: "✦", eyebrow: "TU ESPACIO", title: "Crear una cuenta", detail: "Activá tu perfil profesional", to: "/" },
+              { icon: "♬", eyebrow: "LINK​​EA", title: "Empezar a conectar", detail: "Explorá talentos e instituciones", to: "/home/descubrir" }
+            ]
+          : user?.accountType === "INSTITUTION"
           ? [
               { icon: "♬", eyebrow: "COMUNIDAD", title: "Encontrar voces", detail: "Explorá perfiles artísticos", to: "/home/descubrir" },
               { icon: "＋", eyebrow: "PRODUCCIÓN", title: "Publicar convocatoria", detail: "Abrí una nueva búsqueda", to: "/home/oportunidades" },
