@@ -4261,8 +4261,17 @@ body:has(.home-page) {
     box-shadow: 0 18px 38px rgba(0,0,0,.38);
   }
 
+  /* El estado cerrado debe prevalecer sobre cualquier regla anterior del menú. */
+  .home-page .nav-links:not(.open) {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .home-page .nav-links.open {
-    display: flex;
+    display: flex !important;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .home-page .nav-group,
