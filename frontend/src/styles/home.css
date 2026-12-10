@@ -4229,8 +4229,8 @@ body:has(.home-page) {
 /* Mobile hamburger navigation: keep every section reachable on short screens */
 @media (max-width: 768px) {
   .home-page > header {
-    position: sticky;
-    top: 0;
+    position: relative;
+    top: auto;
     z-index: 200;
   }
 
