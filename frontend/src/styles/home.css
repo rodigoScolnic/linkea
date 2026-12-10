@@ -4292,3 +4292,90 @@ body:has(.home-page) {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Inicio simplificado: una sola jerarquía visual y menos texto */
+.home-page .home-dashboard-hero {
+  min-height: 220px !important;
+  padding: clamp(24px, 4vw, 42px) !important;
+}
+.home-page .home-dashboard-hero h1 {
+  max-width: 17ch !important;
+  margin: 10px 0 18px !important;
+  font-size: clamp(30px, 4.2vw, 46px) !important;
+}
+.home-page .home-dashboard-hero-copy { max-width: 680px !important; }
+.home-page .home-dashboard-hero-art { flex-basis: 210px; width: 210px; height: 175px; }
+.home-page .home-dashboard-hero .home-dashboard-primary { margin-top: 0; }
+.home-page .home-quick-actions { display: none !important; }
+.home-page .home-dashboard-section-heading { display: none !important; }
+
+/* Talentos destacados: carrusel horizontal con tarjetas independientes */
+.home-page .home-dashboard-talent-carousel {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px 2px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232,197,111,.45) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-talent {
+  position: relative;
+  display: flex;
+  flex: 0 0 230px;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid var(--linkea-border, rgba(190,145,157,.22));
+  border-radius: 15px;
+  background: linear-gradient(145deg,#21171b,#120e10);
+  text-align: left;
+  scroll-snap-align: start;
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-rank {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  color: var(--linkea-gold, #e8c56f);
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-talent > img {
+  width: 54px;
+  height: 54px;
+  flex-basis: 54px;
+  border-radius: 50%;
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-person-copy {
+  width: 100%;
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-person-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-interest {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--linkea-gold, #e8c56f);
+}
+.home-page .home-dashboard-talent-carousel .home-dashboard-interest small {
+  color: var(--linkea-text-muted, #b8adb1);
+}
+.home-page .home-dashboard-register-list { gap: 13px; }
+.home-page .home-dashboard-empty { padding: 15px !important; }
+.home-page .home-dashboard-empty p { margin-bottom: 0; }
+@media (max-width: 768px) {
+  .home-page .home-dashboard-hero { min-height: 0 !important; }
+  .home-page .home-dashboard-hero-art { display: none; }
+  .home-page .home-dashboard-talent-carousel .home-dashboard-talent {
+    flex-basis: min(76vw, 245px);
+  }
+}
