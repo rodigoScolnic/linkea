@@ -248,9 +248,17 @@ function DiscoverScreen(){
 function otherUser(c,id){if(c.match)return c.match.userAId===id?c.match.userB:c.match.userA;if(c.invitation)return c.invitation.institutionId===id?c.invitation.talent:c.invitation.institution;return null;}
 function otherTitle(c,id){const u=otherUser(c,id);return u?.profile?.displayName||u?.institutionProfile?.name||u?.username||"Conversación";}
 function MessagesScreen(){
- const {token,user}=useAuth();const nav=useNavigation();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
- const load=useCallback(async()=>{setBusy(true);try{const r=await conversationsApi.list(token);setItems(r.conversations||[]);}catch(e){Alert.alert("Mensajes",e.message);}finally{setBusy(false);}},[token]);
- useFocusEffect(useCallback(()=>{load();},[load]));
+ const {token,user,socket}=useAuth();const nav=useNavigation();const [items,setItems]=useState([]),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{try{const r=await conversationsApi.list(token);setItems(r.conversations||[]);}catch(e){Alert.alert("Mensajes",e.message);}finally{setBusy(false);}},[token]);
+ useFocusEffect(useCallback(()=>{setBusy(true);load();},[load]));
+ useEffect(()=>{
+  if(!socket)return;
+  const refresh=()=>load();
+  socket.on("notification:new",refresh);
+  socket.on("message:new",refresh);
+  socket.on("connect",refresh);
+  return()=>{socket.off("notification:new",refresh);socket.off("message:new",refresh);socket.off("connect",refresh);};
+ },[socket,load]);
  return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Conexiones" title="Mensajes" subtitle="Conversaciones con talentos e instituciones."/>
  {items.map(c=><Pressable key={c.id} onPress={()=>nav.navigate("Chat",{conversationId:c.id,title:otherTitle(c,user?.id),otherUserId:otherUser(c,user?.id)?.id})}><Card style={s.row}><Avatar name={otherTitle(c,user?.id)} uri={otherUser(c,user?.id)?.profile?.photoUrl||otherUser(c,user?.id)?.institutionProfile?.logoUrl}/><View style={{flex:1}}><Text style={s.cardTitle}>{otherTitle(c,user?.id)}</Text><Text style={s.muted} numberOfLines={1}>{c.messages?.[0]?.content||"Iniciá la conversación"}</Text></View>{c.unreadCount>0?<Text style={s.gold}>{c.unreadCount} nuevas</Text>:<Text style={s.gold}>›</Text>}</Card></Pressable>)}
  {!items.length&&!busy?<Card><Text style={s.cardTitle}>Todavía no tenés conversaciones</Text><Text style={s.muted}>Los chats aparecen cuando se genera una conexión o recibís una invitación profesional.</Text><Btn title="Descubrir perfiles" onPress={()=>nav.navigate("Descubrir")}/></Card>:null}
