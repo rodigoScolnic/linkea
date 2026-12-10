@@ -125,7 +125,7 @@ function HomeScreen(){
  const {token,user}=useAuth();const nav=useNavigation();const [data,setData]=useState(null),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{setBusy(true);try{setData(await homeApi.overview(token));}catch(e){Alert.alert("Inicio",e.message);}finally{setBusy(false);}},[token]);
  useFocusEffect(useCallback(()=>{load();},[load]));
- return <Page refreshing={busy} onRefresh={load}><Title eyebrow="Linkea · comunidad" title="Un escenario de oportunidades" subtitle="Conectá con artistas e instituciones del mundo lírico."/>
+ return <Page refreshing={busy} onRefresh={load}>
  <View style={s.hero}><Text style={s.eyebrow}>DESCUBRÍ · CONECTÁ · CRECÉ</Text><Text style={s.heroTitle}>{user?.accountType==="TALENT"?"Tu próximo escenario puede empezar acá.":"Encontrá el talento que tu proyecto necesita."}</Text><Text style={s.body}>Una comunidad para acercar voces, instituciones y nuevas oportunidades.</Text></View>
  <View style={{flexDirection:"row",gap:10}}>
   <View style={{flex:1}}><Btn title={user?.accountType==="TALENT"?"Descubrir instituciones":"Descubrir talentos"} onPress={()=>nav.navigate("Descubrir")}/></View>
