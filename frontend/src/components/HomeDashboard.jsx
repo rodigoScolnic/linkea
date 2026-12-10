@@ -37,13 +37,9 @@ function HomeDashboard() {
     <section className="home-dashboard">
       <div className="home-dashboard-hero">
         <div className="home-dashboard-hero-copy">
-          <span className="home-dashboard-eyebrow">COMUNIDAD LÍRICA</span>
-          <h1>{user?.accountType === "INSTITUTION" ? <>Encontrá las voces para <em>tu próximo proyecto.</em></> : <>El mundo lírico, <em>en movimiento.</em></>}</h1>
-          <p>{user?.accountType === "INSTITUTION" ? "Descubrí cantantes, guardá talentos y publicá convocatorias para tus producciones." : "Descubrí oportunidades, presentá tu portfolio y conectá con instituciones del mundo lírico."}</p>
-          <div className="home-dashboard-actions">
-            <button type="button" className="home-dashboard-primary" onClick={() => navigate("/home/descubrir")}>{user?.accountType === "INSTITUTION" ? "Buscar talentos" : "Descubrir artistas"} <span>→</span></button>
-            {!isGuest && <button type="button" className="home-dashboard-secondary" onClick={() => navigate(user?.accountType === "INSTITUTION" ? "/home/oportunidades" : "/home/postulaciones")}>{user?.accountType === "INSTITUTION" ? "Gestionar convocatorias" : "Mis postulaciones"}</button>}
-          </div>
+          <span className="home-dashboard-eyebrow">LINK​​EA · COMUNIDAD LÍRICA</span>
+          <h1>{user?.accountType === "INSTITUTION" ? <>Encontrá nuevas <em>voces.</em></> : <>Tu próximo escenario <em>empieza acá.</em></>}</h1>
+          <button type="button" className="home-dashboard-primary" onClick={() => navigate(user?.accountType === "INSTITUTION" ? "/home/descubrir" : "/home/oportunidades")}>{user?.accountType === "INSTITUTION" ? "Explorar talentos" : "Ver oportunidades"} <span>→</span></button>
         </div>
         <div className="home-dashboard-hero-art" aria-hidden="true">
           <div className="home-dashboard-art-orbit"></div>
@@ -52,42 +48,11 @@ function HomeDashboard() {
         </div>
       </div>
 
-      <nav className="home-quick-actions" aria-label="Accesos rápidos">
-        {(isGuest
-          ? [
-              { icon: "♪", eyebrow: "COMUNIDAD", title: "Descubrir perfiles", detail: "Conocé la comunidad lírica", to: "/home/descubrir" },
-              { icon: "✦", eyebrow: "TU ESPACIO", title: "Crear una cuenta", detail: "Activá tu perfil profesional", to: "/" },
-              { icon: "♬", eyebrow: "LINK​​EA", title: "Empezar a conectar", detail: "Explorá talentos e instituciones", to: "/home/descubrir" }
-            ]
-          : user?.accountType === "INSTITUTION"
-          ? [
-              { icon: "♬", eyebrow: "COMUNIDAD", title: "Encontrar voces", detail: "Explorá perfiles artísticos", to: "/home/descubrir" },
-              { icon: "＋", eyebrow: "PRODUCCIÓN", title: "Publicar convocatoria", detail: "Abrí una nueva búsqueda", to: "/home/oportunidades" },
-              { icon: "☆", eyebrow: "SELECCIÓN", title: "Talentos guardados", detail: "Volvé a tus favoritos", to: "/home/favoritos" }
-            ]
-          : [
-              { icon: "⌕", eyebrow: "NETWORKING", title: "Conocer instituciones", detail: "Ampliá tu red profesional", to: "/home/descubrir" },
-              { icon: "✦", eyebrow: "CASTINGS", title: "Ver oportunidades", detail: "Encontrá tu próximo proyecto", to: "/home/oportunidades" },
-              { icon: "♫", eyebrow: "PORTFOLIO", title: "Mi perfil artístico", detail: "Actualizá tu presentación", to: "/home/perfil" }
-            ]).map((action, index) => (
-              <button className="home-quick-action" type="button" key={action.title} onClick={() => navigate(action.to)}>
-                <span className="home-quick-action-icon" aria-hidden="true">{action.icon}</span>
-                <span className="home-quick-action-copy"><small>{action.eyebrow}</small><strong>{action.title}</strong><span>{action.detail}</span></span>
-                <span className="home-quick-action-arrow" aria-hidden="true">↗</span>
-              </button>
-            ))}
-      </nav>
-
       {error && <p className="home-dashboard-error" role="alert">{error}</p>}
       {loading ? (
         <p className="home-dashboard-loading">Estamos preparando lo más destacado...</p>
       ) : (
         <>
-          <div className="home-dashboard-section-heading">
-            <div><span className="home-dashboard-eyebrow">LO QUE ESTÁ PASANDO</span><h2>La comunidad esta semana</h2></div>
-            <span className="home-dashboard-period">Últimos 7 días</span>
-          </div>
-
           <div className="home-dashboard-feature-grid">
             <section className="home-dashboard-panel home-dashboard-talents">
               <div className="home-dashboard-panel-heading">
@@ -95,7 +60,7 @@ function HomeDashboard() {
                 <button type="button" onClick={() => navigate("/home/descubrir")}>Ver todos <span>→</span></button>
               </div>
               {overview?.topTalents?.length ? (
-                <div className="home-dashboard-talent-list">
+                <div className="home-dashboard-talent-list home-dashboard-talent-carousel" aria-label="Carrusel de talentos destacados">
                   {overview.topTalents.map((talent, index) => (
                     <button type="button" className="home-dashboard-talent" key={talent.id} onClick={() => navigate(`/home/talento/${talent.id}`)}>
                       <span className="home-dashboard-rank">{String(index + 1).padStart(2, "0")}</span>
@@ -110,7 +75,7 @@ function HomeDashboard() {
 
             <section className="home-dashboard-panel home-dashboard-institutions">
               <div className="home-dashboard-panel-heading">
-                <div><span className="home-dashboard-kicker">INSTITUCIONES</span><h3>Las más activas</h3><p>Organizaciones con más convocatorias abiertas.</p></div>
+                <div><span className="home-dashboard-kicker">INSTITUCIONES</span><h3>{overview?.institutionsFallback ? "Instituciones en Linkea" : "Las más activas"}</h3><p>{overview?.institutionsFallback ? "Organizaciones para descubrir y conocer." : "Organizaciones con más convocatorias abiertas."}</p></div>
                 <button type="button" onClick={() => navigate("/home/descubrir")}>Descubrir <span>→</span></button>
               </div>
               {overview?.topInstitutions?.length ? (
@@ -120,11 +85,11 @@ function HomeDashboard() {
                       <span className="home-dashboard-institution-rank">{index + 1}</span>
                       <img src={institution.institutionProfile?.logoUrl || genericUser} alt="" />
                       <span className="home-dashboard-person-copy"><strong>{institution.institutionProfile?.name || institution.username}</strong><small>{[institution.institutionProfile?.type, institution.institutionProfile?.city].filter(Boolean).join(" · ")}</small></span>
-                      <span className="home-dashboard-opportunity-count">{institution.activeOpportunities}<small>abiertas</small></span>
+                      <span className="home-dashboard-opportunity-count">{institution.activeOpportunities || 0}<small>{institution.activeOpportunities === 1 ? "abierta" : "abiertas"}</small></span>
                     </div>
                   ))}
                 </div>
-              ) : <div className="home-dashboard-empty"><strong>Todavía no hay convocatorias activas.</strong><p>Las instituciones que publiquen oportunidades van a aparecer destacadas en esta sección.</p></div>}
+              ) : <div className="home-dashboard-empty"><strong>Todavía no hay instituciones con convocatorias activas.</strong><p>Cuando se publiquen búsquedas, vas a ver acá cuáles están más activas.</p></div>}
             </section>
           </div>
 
@@ -140,7 +105,7 @@ function HomeDashboard() {
                     </div>
                   ))}
                 </div>
-              ) : <div className="home-dashboard-empty"><strong>La demanda vocal aparecerá acá.</strong><p>Mostraremos qué registros buscan las instituciones a medida que publiquen convocatorias.</p></div>}
+              ) : <div className="home-dashboard-empty"><strong>Aún no hay búsquedas vocales activas.</strong><p>Los registros más solicitados aparecerán cuando las instituciones publiquen convocatorias.</p></div>}
             </section>
 
             <section className="home-dashboard-panel home-dashboard-opportunities">
