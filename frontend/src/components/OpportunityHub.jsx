@@ -272,9 +272,10 @@ function OpportunityHub() {
                 <div className="opportunity-card-top"><span className="opportunity-type">{types.find(([value]) => value === opportunity.type)?.[1] || opportunity.type}</span><span className={`opportunity-status ${opportunity.status === "OPEN" ? "is-open" : "is-closed"}`}>{opportunity.status === "OPEN" ? "Abierta" : "Cerrada"}</span></div>
                 <h3>{opportunity.title}</h3>
                 <p className="opportunity-institution">{institution?.name || opportunity.institution?.username}</p>
+                {institution?.isVerified && <span className="opportunity-institution-verified" aria-label="Institución verificada">✓ Institución verificada</span>}
                 <p className="opportunity-description">{opportunity.description}</p>
                 {opportunity.vocalRegisters?.length > 0 && <div className="opportunity-tags">{opportunity.vocalRegisters.map((register) => <span key={register}>{register}</span>)}</div>}
-                <div className="opportunity-meta"><span>{[opportunity.city, opportunity.country].filter(Boolean).join(", ") || "Ubicación a coordinar"}</span><span>{opportunity.deadline ? `Hasta ${formatDeadline(opportunity.deadline)}` : "Sin fecha límite"}</span></div>
+                <div className="opportunity-meta"><span>{[opportunity.city, opportunity.country].filter(Boolean).join(", ") || "Ubicación a coordinar"}</span><span>{opportunity.deadline ? `Cierre: ${formatDeadline(opportunity.deadline)}` : "Sin fecha límite"}</span></div>
                 {isInstitution ? (
                   <div className="opportunity-card-actions"><button type="button" onClick={() => viewApplications(opportunity)}>Ver postulaciones ({opportunity._count?.applications || 0})</button><button type="button" className="opportunity-secondary-button" onClick={() => editOpportunity(opportunity)}>Editar</button><button type="button" className="opportunity-secondary-button" onClick={() => closeOpportunity(opportunity)}>{opportunity.status === "OPEN" ? "Cerrar" : "Reabrir"}</button></div>
                 ) : application ? (
