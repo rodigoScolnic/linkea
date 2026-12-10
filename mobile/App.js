@@ -163,7 +163,7 @@ function DiscoverScreen(){
  },[token,category,appliedFilters]);
  useFocusEffect(useCallback(()=>{load();},[load]));
  const current=items[currentIndex],p=current?.profile||current?.institutionProfile||{},name=p.displayName||p.name||current?.username||"Perfil de Linkea";
- const photo=p.photoUrl||p.logoUrl,details=[p.vocalRegister,p.type,p.city,p.country].filter(Boolean).join(" · ");
+ const photo=p.photoUrl||p.logoUrl,details=[p.type,p.city,p.country].filter(Boolean).join(" · ");
  const act=async()=>{
   if(!current||likedIds.includes(current.id)||acting)return;
   setActing(current.id);
@@ -191,8 +191,8 @@ function DiscoverScreen(){
   return <View style={s.profileCard}>
    {image?<ImageBackground source={{uri:image}} resizeMode="cover" style={s.profilePhoto} imageStyle={s.profilePhotoImage}>
     <View style={s.photoShade}/>
-    <View style={s.profileInfo}>{profile.isVerified?<Text style={s.verifiedTag}>✦  VERIFICADO</Text>:null}<Text style={s.profileCardName}>{displayName}{profile.age||item.age?", "+(profile.age||item.age):""}</Text>{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags} numberOfLines={2}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View>
-   </ImageBackground>:<View style={[s.profilePhoto,s.profilePhotoFallback]}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.fallbackName}>{displayName}</Text>{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}<View style={s.profileInfo}>{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View></View>}
+    <View style={s.profileInfo}>{profile.isVerified?<Text style={s.verifiedTag}>✦  VERIFICADO</Text>:null}<Text style={s.profileCardName}>{displayName}{profile.age||item.age?", "+(profile.age||item.age):""}</Text>{profile.vocalRegister?<Text style={s.profileCardVocal}>{profile.vocalRegister}</Text>:null}{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags} numberOfLines={2}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View>
+   </ImageBackground>:<View style={[s.profilePhoto,s.profilePhotoFallback]}><Text style={s.fallbackMark}>𝄞</Text><Text style={s.fallbackName}>{displayName}</Text>{meta?<Text style={s.profileCardMeta}>{meta}</Text>:null}<View style={s.profileInfo}>{profile.vocalRegister?<Text style={s.profileCardVocal}>{profile.vocalRegister}</Text>:null}{profile.bio||profile.description?<Text style={s.profileCardBio} numberOfLines={4}>{profile.bio||profile.description}</Text>:null}{profile.interests?.length?<Text style={s.profileCardTags}>{profile.interests.slice(0,4).join("  ·  ")}</Text>:null}</View></View>}
   </View>;
  };
  return <View style={s.discoverPage}>
@@ -208,14 +208,14 @@ function DiscoverScreen(){
   </View>
   <View style={s.discoverActions}>
    <Pressable accessibilityRole="button" accessibilityLabel={current?`Ver perfil de ${name}`:"No hay perfil seleccionado"} style={{minWidth:146,height:52,paddingHorizontal:18,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#171214",borderWidth:1.3,borderColor:"rgba(232,197,111,.55)"}} onPress={openProfile} disabled={!current}>
-    <Text style={{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7}}>VER PERFIL  ↗</Text>
+    <Text style={{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7}}>VER PERFIL</Text>
    </Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={user?.accountType==="INSTITUTION"?"Guardar talento en favoritos":"Enviar Me gusta"} style={[s.actionCircle,s.likeCircle,(!current||likedIds.includes(current?.id)||!!acting)&&{opacity:.55}]} onPress={act} disabled={!current||likedIds.includes(current?.id)||!!acting}>
     <Text style={s.likeSymbol}>{acting===current?.id?"…":likedIds.includes(current?.id)?"✓":user?.accountType==="INSTITUTION"?"★":"♥"}</Text>
    </Pressable>
   </View>
-  <View style={{minHeight:19,alignItems:"center",justifyContent:"center",marginTop:-3}}>
-   <Text style={{color:C.muted,fontSize:10,fontWeight:"700"}}>{items.length?(`${currentIndex+1} / ${items.length}${hasMore||loadingMore?"  ·  más perfiles":""}`):""}</Text>{items.length>1?<Text style={{color:C.muted,fontSize:9}}>Deslizá para explorar otros perfiles</Text>:null}
+  <View style={{minHeight:22,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:10,marginTop:-3}}>
+   {items.length>1?<><Text style={{color:C.gold,fontSize:20,fontWeight:"700"}}>‹</Text><Text style={{color:C.muted,fontSize:10,fontWeight:"700"}}>Deslizá para explorar</Text><Text style={{color:C.gold,fontSize:20,fontWeight:"700"}}>›</Text></>:null}
    {loadingMore?<Text style={{color:C.gold,fontSize:9}}>Cargando más perfiles…</Text>:null}
   </View>
   {busy?<View style={s.discoverLoading}><ActivityIndicator color={C.gold}/></View>:null}
@@ -378,24 +378,25 @@ const s=StyleSheet.create({
  discoverPage:{flex:1,backgroundColor:C.bg,paddingHorizontal:14,paddingTop:12,paddingBottom:8},
  discoverTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:4,marginBottom:3},
  discoverHeading:{color:C.text,fontSize:27,fontWeight:"900",letterSpacing:-.6},
- discoverCategories:{flexDirection:"row",gap:12,marginTop:9,marginBottom:10},
- discoverCategoryTile:{flex:1,aspectRatio:1,alignItems:"center",justifyContent:"center",gap:11,borderRadius:19,borderWidth:1,borderColor:"rgba(190,145,157,.28)",backgroundColor:"#171114",padding:12},
+ discoverCategories:{flexDirection:"row",gap:10,marginTop:9,marginBottom:10},
+ discoverCategoryTile:{flex:1,minHeight:48,aspectRatio:undefined,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9,borderRadius:13,borderWidth:1,borderColor:"rgba(190,145,157,.28)",backgroundColor:"#171114",paddingHorizontal:10,paddingVertical:8},
  discoverCategoryTileActive:{borderColor:"rgba(232,197,111,.72)",backgroundColor:"#351923",shadowColor:C.gold,shadowOffset:{width:0,height:3},shadowOpacity:.13,shadowRadius:12,elevation:3},
- discoverCategoryIcon:{color:C.gold,fontSize:37,fontWeight:"800"},
- discoverCategoryText:{color:C.text,fontSize:14,fontWeight:"900"},
+ discoverCategoryIcon:{color:C.gold,fontSize:19,fontWeight:"800"},
+ discoverCategoryText:{color:C.text,fontSize:12,fontWeight:"900"},
  filterButton:{paddingHorizontal:14,paddingVertical:10,borderRadius:13,backgroundColor:"#211217",borderWidth:1,borderColor:"rgba(232,197,111,.4)"},
  filterButtonText:{color:C.gold,fontSize:11,fontWeight:"900",letterSpacing:.7},
  discoverStage:{flex:1,minHeight:260,marginTop:4},
- profileCard:{flex:1,borderRadius:25,overflow:"hidden",borderWidth:1,borderColor:"rgba(232,197,111,.35)",backgroundColor:"#1b1115",elevation:7,shadowColor:"#000",shadowOffset:{width:0,height:7},shadowOpacity:.35,shadowRadius:15},
+ profileCard:{flex:1,borderRadius:25,overflow:"hidden",borderWidth:1,borderColor:"rgba(232,197,111,.35)",backgroundColor:"#1b1115",elevation:3,shadowColor:"#000",shadowOffset:{width:0,height:3},shadowOpacity:.18,shadowRadius:7},
  profilePhoto:{flex:1,justifyContent:"flex-end",backgroundColor:"#211217"},
  profilePhotoImage:{borderRadius:24},
- photoShade:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(8,5,7,.16)"},
- profileInfo:{paddingHorizontal:21,paddingTop:50,paddingBottom:23,gap:8,backgroundColor:"rgba(8,5,7,.76)"},
+ photoShade:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(8,5,7,.07)"},
+ profileInfo:{paddingHorizontal:21,paddingTop:30,paddingBottom:17,gap:7,backgroundColor:"rgba(8,5,7,.58)"},
  verifiedTag:{color:C.gold,fontSize:10,fontWeight:"900",letterSpacing:1.4},
  profileCardName:{color:"#fff",fontSize:31,fontWeight:"900",letterSpacing:-.8},
- profileCardMeta:{color:"#f0d8df",fontSize:12,fontWeight:"700",lineHeight:19},
+ profileCardMeta:{color:"#d2c5ca",fontSize:11,fontWeight:"600",lineHeight:18},
+ profileCardVocal:{alignSelf:"flex-start",color:C.gold,fontSize:13,fontWeight:"900",letterSpacing:.35,marginTop:2,marginBottom:1},
  profileCardBio:{color:"#f5edef",fontSize:13,lineHeight:20},
- profileCardTags:{color:C.gold,fontSize:11,fontWeight:"800",lineHeight:18},
+ profileCardTags:{color:"#c2b4ba",fontSize:10,fontWeight:"500",lineHeight:16,opacity:.82},
  profileDetailsHit:{position:"absolute",top:14,right:14,paddingHorizontal:12,paddingVertical:9,borderRadius:12,backgroundColor:"rgba(8,5,7,.66)",borderWidth:1,borderColor:"rgba(255,255,255,.18)"},
  profileDetailsText:{color:"#fff",fontSize:9,fontWeight:"900",letterSpacing:.6},
  profilePhotoFallback:{alignItems:"center",justifyContent:"center",padding:25},
