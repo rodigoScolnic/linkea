@@ -47,6 +47,7 @@ function MessagesPage() {
   const [connection, setConnection] = useState("connecting");
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [typingUserId, setTypingUserId] = useState(null);
+  const [joinedConversationId, setJoinedConversationId] = useState("");
   const socketRef = useRef(null);
   const bottomRef = useRef(null);
   const selectedIdRef = useRef("");
@@ -78,9 +79,15 @@ function MessagesPage() {
     });
     socketRef.current = socket;
     socket.on("connect", () => setConnection("connected"));
-    socket.on("disconnect", () => setConnection("disconnected"));
-    socket.on("connect_error", () => setConnection("disconnected"));
+    socket.on("disconnect", () => { setConnection("disconnected"); setJoinedConversationId(""); setTypingUserId(null); });
+    socket.on("connect_error", () => { setConnection("disconnected"); setJoinedConversationId(""); });
     socket.on("presence:snapshot", ({ userIds = [] } = {}) => setOnlineUserIds(userIds));
+    socket.on("presence:conversation", ({ userId: contactId, online } = {}) => {
+      if (!contactId) return;
+      setOnlineUserIds((current) => online
+        ? [...new Set([...current, contactId])]
+        : current.filter((id) => id !== contactId));
+    });
     socket.on("presence:update", ({ userId: changedId, online }) => setOnlineUserIds((current) => online ? [...new Set([...current, changedId])] : current.filter((id) => id !== changedId)));
     socket.on("typing:update", ({ conversationId, userId: typingId, isTyping }) => { if (conversationId === selectedIdRef.current && typingId !== user?.id) setTypingUserId(isTyping ? typingId : null); });
 
@@ -171,9 +178,15 @@ function MessagesPage() {
       return;
     }
     const socket = socketRef.current;
+    setJoinedConversationId("");
+    setTypingUserId(null);
     if (socket?.connected) {
       socket.emit("conversation:join", { conversationId: selectedId }, (result) => {
-        if (!result?.ok) setError(result?.error || "No pudimos abrir el chat.");
+        if (!result?.ok) {
+          setError(result?.error || "No pudimos abrir el chat.");
+          return;
+        }
+        setJoinedConversationId(selectedId);
       });
     }
     loadMessages(selectedId);
@@ -188,12 +201,12 @@ function MessagesPage() {
 
   useEffect(() => {
     const socket = socketRef.current;
-    if (!selectedId || !socket?.connected) return undefined;
+    if (!selectedId || !socket?.connected || joinedConversationId !== selectedId) return undefined;
     if (!draft.trim()) { socket.emit("typing:stop", { conversationId: selectedId }); return undefined; }
     socket.emit("typing:start", { conversationId: selectedId });
     const timeout = window.setTimeout(() => socket.emit("typing:stop", { conversationId: selectedId }), 1400);
     return () => window.clearTimeout(timeout);
-  }, [draft, selectedId, connection]);
+  }, [draft, selectedId, connection, joinedConversationId]);
 
   async function loadOlderMessages() {
     if (!selectedId || !messages.length || loadingOlder || !hasMore) return;
