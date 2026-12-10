@@ -3951,3 +3951,248 @@ body:has(.home-page) {
   .home-page .discover-category-switch { gap: 10px; }
   .home-page .discover-category-switch button { border-radius: 14px; padding: 12px; }
 }
+
+
+/* Linkea UX refinement — December 2026
+   Shared visual rules: readable hierarchy, accessible controls and consistent dark surfaces. */
+:root {
+  --linkea-gold: #e8c56f;
+  --linkea-text-strong: #f4eff0;
+  --linkea-text-muted: #b8adb1;
+  --linkea-surface-1: #141112;
+  --linkea-surface-2: #1c1518;
+  --linkea-border: rgba(190,145,157,.22);
+}
+.home-page {
+  color: var(--linkea-text-strong) !important;
+  background: #090909 !important;
+}
+.home-page :is(h1,h2,h3,h4,h5,h6,strong,legend,th) {
+  color: var(--linkea-text-strong) !important;
+}
+.home-page :is(p,small,figcaption,.discover-subtitle,.discover-username,.discover-city,
+.profile-bio,.profile-meta-line,.professional-empty,.professional-empty p,
+.home-dashboard-panel-heading p,.home-dashboard-empty p) {
+  color: var(--linkea-text-muted) !important;
+}
+.home-page :is(a,button) { -webkit-tap-highlight-color: transparent; }
+.home-page button:focus-visible,
+.home-page a:focus-visible,
+.home-page summary:focus-visible,
+.home-page input:focus-visible,
+.home-page select:focus-visible,
+.home-page textarea:focus-visible {
+  outline: 2px solid var(--linkea-gold) !important;
+  outline-offset: 3px !important;
+}
+.home-page button:disabled { cursor: not-allowed !important; opacity: .58; }
+.home-page :is(input,select,textarea) {
+  min-height: 44px;
+  border-radius: 11px !important;
+  color: var(--linkea-text-strong) !important;
+  background: #100d0e !important;
+}
+.home-page textarea { min-height: 96px; padding: 12px 14px; }
+.home-page input::placeholder,
+.home-page textarea::placeholder { color: #95888d !important; opacity: 1; }
+.home-page :is(.home-dashboard-panel,.discover-card,.opportunity-card,.notification-item,
+.likes-history-card,.professional-card,.institution-card,.profile-preview) {
+  border-color: var(--linkea-border) !important;
+  border-radius: 18px;
+}
+.home-page .home-dashboard-hero {
+  border: 1px solid rgba(163,38,72,.38) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(ellipse at 85% 18%,rgba(128,0,32,.25),transparent 42%),
+    linear-gradient(145deg,#1b1215 0%,#100d0e 72%) !important;
+}
+.home-page .home-dashboard-hero h1 { max-width: 14ch; line-height: 1.08; letter-spacing: -.045em; }
+.home-page .home-dashboard-hero p { max-width: 58ch; line-height: 1.7; }
+.home-page .home-dashboard-primary,
+.home-page .opportunity-primary-button,
+.home-page .discover-filter-apply {
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+.home-page .home-dashboard-secondary,
+.home-page .opportunity-secondary-button,
+.home-page .discover-filter-clear {
+  min-height: 44px;
+  border-radius: 12px !important;
+}
+.home-page .home-dashboard-panel {
+  background: linear-gradient(145deg,#171214,#100d0e) !important;
+}
+.home-page .home-dashboard-talent,
+.home-page .home-dashboard-opportunity {
+  min-height: 68px;
+  border-radius: 13px;
+  transition: background .18s ease, transform .18s ease;
+}
+.home-page .home-dashboard-talent:hover,
+.home-page .home-dashboard-opportunity:hover {
+  background: rgba(128,0,32,.14);
+  transform: translateY(-1px);
+}
+.home-page .discover-filter-toggle {
+  min-height: 46px;
+  padding-inline: 17px;
+  border-radius: 12px;
+}
+.home-page .discover-filter-active-dot { flex: 0 0 8px; }
+.home-page .discover-filter-drawer,
+.home-page .discover-modal,
+.home-page .match-celebration-modal,
+.home-page .premium-limit-modal {
+  background: #100d0e !important;
+  color: var(--linkea-text-strong) !important;
+  border-color: rgba(190,145,157,.28) !important;
+}
+.home-page .discover-filter-drawer { padding: 26px; }
+.home-page .discover-filter-fields { gap: 15px !important; }
+.home-page .discover-filter-fields label { line-height: 1.45; }
+.home-page .discover-filter-actions {
+  position: sticky;
+  bottom: -26px;
+  padding: 16px 0 4px;
+  background: linear-gradient(180deg,rgba(16,13,14,.88),#100d0e 28%);
+}
+.home-page .discover-filter-active-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -7px 0 16px;
+}
+.home-page .discover-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid rgba(232,197,111,.3);
+  border-radius: 999px;
+  background: rgba(128,0,32,.15);
+  color: #f0dce2;
+  font-size: 11px;
+  font-weight: 700;
+}
+.home-page .discover-filter-chip button {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(232,197,111,.13);
+  color: var(--linkea-gold);
+  cursor: pointer;
+}
+.home-page .discover-card {
+  overflow: hidden;
+  background: #141112 !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.26) !important;
+}
+.home-page .discover-card-photo { background: #1b1517; }
+.home-page .discover-card-content { padding: 20px !important; }
+.home-page .discover-card-content h3 { line-height: 1.2; }
+.home-page .discover-bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.55;
+}
+.home-page .discover-card-actions { padding: 0 16px 16px; }
+.home-page .discover-card-actions button,
+.home-page .discover-like-button,
+.home-page .institution-favorite-button {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+.home-page .discover-load-more {
+  min-height: 46px;
+  padding-inline: 24px;
+  border-radius: 12px;
+}
+.home-page .opportunity-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 21px !important;
+  background: linear-gradient(145deg,#171214,#100d0e) !important;
+}
+.home-page .opportunity-card h3 { line-height: 1.25; }
+.home-page .opportunity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linkea-border);
+}
+.home-page .opportunity-apply textarea { width: 100%; }
+.home-page .opportunity-apply button { min-height: 44px; border-radius: 11px; }
+.home-page .opportunity-applied {
+  padding: 11px 13px;
+  border: 1px solid rgba(155,212,176,.25);
+  border-radius: 11px;
+  background: rgba(54,105,73,.12);
+  color: #b8e0c5 !important;
+}
+.home-page .opportunity-institution-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: #e8c56f;
+  font-size: 11px;
+  font-weight: 800;
+}
+.home-page .profile-editor-dropdown > summary { min-height: 52px; }
+.home-page .nav-submenu {
+  border-color: var(--linkea-border) !important;
+  background: #141112 !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.4) !important;
+}
+.home-page .nav-links .nav-submenu a { color: #d8cbd0 !important; }
+.home-page .nav-links .nav-submenu a:hover,
+.home-page .nav-links .nav-submenu a.active {
+  color: #fff !important;
+  background: rgba(128,0,32,.22) !important;
+}
+.home-page .nav-group-trigger { color: #d8cbd0 !important; }
+.home-page .nav-group-trigger:hover,
+.home-page .nav-group-trigger.is-current {
+  color: #fff !important;
+  background: rgba(128,0,32,.2) !important;
+}
+.home-page .nav-logout-button {
+  min-height: 42px;
+  border-radius: 11px;
+}
+.home-page .discover-message,
+.home-page .professional-empty,
+.home-page .home-dashboard-empty {
+  border: 1px dashed rgba(190,145,157,.28) !important;
+  border-radius: 16px !important;
+  background: rgba(20,17,18,.72) !important;
+}
+@media (max-width: 768px) {
+  .home-page .home-dashboard-hero { padding: 24px 20px !important; }
+  .home-page .home-dashboard-feature-grid,
+  .home-page .home-dashboard-lower-grid { gap: 14px !important; }
+  .home-page .discover-filter-drawer { padding: 22px 18px; }
+  .home-page .opportunity-card { padding: 17px !important; }
+  .home-page .discover-card-actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page *, .home-page *::before, .home-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
