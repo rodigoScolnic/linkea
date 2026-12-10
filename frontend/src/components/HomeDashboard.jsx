@@ -52,6 +52,26 @@ function HomeDashboard() {
         </div>
       </div>
 
+      <nav className="home-quick-actions" aria-label="Accesos rápidos">
+        {(user?.accountType === "INSTITUTION"
+          ? [
+              { icon: "♬", eyebrow: "COMUNIDAD", title: "Encontrar voces", detail: "Explorá perfiles artísticos", to: "/home/descubrir" },
+              { icon: "＋", eyebrow: "PRODUCCIÓN", title: "Publicar convocatoria", detail: "Abrí una nueva búsqueda", to: "/home/oportunidades" },
+              { icon: "☆", eyebrow: "SELECCIÓN", title: "Talentos guardados", detail: "Volvé a tus favoritos", to: "/home/favoritos" }
+            ]
+          : [
+              { icon: "⌕", eyebrow: "NETWORKING", title: "Conocer instituciones", detail: "Ampliá tu red profesional", to: "/home/descubrir" },
+              { icon: "✦", eyebrow: "CASTINGS", title: "Ver oportunidades", detail: "Encontrá tu próximo proyecto", to: "/home/oportunidades" },
+              { icon: "♫", eyebrow: "PORTFOLIO", title: "Mi perfil artístico", detail: "Actualizá tu presentación", to: "/home/perfil" }
+            ]).map((action, index) => (
+              <button className="home-quick-action" type="button" key={action.title} onClick={() => navigate(action.to)}>
+                <span className="home-quick-action-icon" aria-hidden="true">{action.icon}</span>
+                <span className="home-quick-action-copy"><small>{action.eyebrow}</small><strong>{action.title}</strong><span>{action.detail}</span></span>
+                <span className="home-quick-action-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+      </nav>
+
       {error && <p className="home-dashboard-error" role="alert">{error}</p>}
       {loading ? (
         <p className="home-dashboard-loading">Estamos preparando lo más destacado...</p>
