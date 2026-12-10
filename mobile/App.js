@@ -274,7 +274,7 @@ function ChatScreen({route}){
  useEffect(()=>{
   if(!socket)return;
   let active=true;
-  const join=()=>{setJoined(false);setConnectionState("connecting");socket.emit("conversation:join",{conversationId},(result)=>{if(!active)return;if(!result?.ok){setConnectionState("error");return;}setJoined(true);setConnectionState("connected");socket.emit("conversation:read",{conversationId});});};
+  const join=()=>{setJoined(false);setConnectionState("connecting");socket.emit("conversation:join",{conversationId},(result)=>{if(!active)return;if(!result?.ok){setConnectionState("error");return;}setJoined(true);setConnectionState("connected");socket.emit("conversation:read",{conversationId});load();});};
   const onConnect=()=>join();
   const onDisconnect=()=>{setJoined(false);setConnectionState("connecting");setOnline(false);setTyping(false);};
   const onConnectError=()=>{setJoined(false);setConnectionState("error");};
@@ -284,10 +284,12 @@ function ChatScreen({route}){
   const onMessage=(message)=>{if(message.conversationId!==conversationId)return;setMessages(prev=>prev.some(x=>x.id===message.id)?prev:[...prev,message]);if(message.senderId!==user?.id)socket.emit("conversation:read",{conversationId});};
   const onDelivered=({conversationId:id,messageId,deliveredAt})=>{if(id===conversationId)setMessages(prev=>prev.map(m=>m.id===messageId?{...m,deliveredAt}:m));};
   const onRead=({conversationId:id,readerId,readAt})=>{if(id===conversationId&&readerId!==user?.id)setMessages(prev=>prev.map(m=>m.senderId===user?.id?{...m,readAt}:m));};
+  const onNotification=(notification)=>{if(notification?.type==="CHAT_MESSAGE"&&String(notification.link||"").includes(conversationId))load();};
+  socket.on("notification:new",onNotification);
   socket.on("connect",onConnect);socket.on("disconnect",onDisconnect);socket.on("connect_error",onConnectError);
   socket.on("presence:snapshot",onPresenceSnapshot);socket.on("presence:update",onPresence);socket.on("typing:update",onTyping);socket.on("message:new",onMessage);socket.on("messages:delivered",onDelivered);socket.on("messages:read",onRead);
   if(socket.connected)join();
-  return()=>{active=false;if(socket.connected){socket.emit("typing:stop",{conversationId});socket.emit("conversation:leave",{conversationId});}socket.off("connect",onConnect);socket.off("disconnect",onDisconnect);socket.off("connect_error",onConnectError);socket.off("presence:snapshot",onPresenceSnapshot);socket.off("presence:update",onPresence);socket.off("typing:update",onTyping);socket.off("message:new",onMessage);socket.off("messages:delivered",onDelivered);socket.off("messages:read",onRead);};
+  return()=>{active=false;if(socket.connected){socket.emit("typing:stop",{conversationId});socket.emit("conversation:leave",{conversationId});}socket.off("notification:new",onNotification);socket.off("connect",onConnect);socket.off("disconnect",onDisconnect);socket.off("connect_error",onConnectError);socket.off("presence:snapshot",onPresenceSnapshot);socket.off("presence:update",onPresence);socket.off("typing:update",onTyping);socket.off("message:new",onMessage);socket.off("messages:delivered",onDelivered);socket.off("messages:read",onRead);};
  },[socket,conversationId,otherUserId,user?.id]);
  useEffect(()=>{if(!socket?.connected||!joined)return;if(!draft.trim()){socket.emit("typing:stop",{conversationId});return;}socket.emit("typing:start",{conversationId});const timer=setTimeout(()=>socket.emit("typing:stop",{conversationId}),1800);return()=>clearTimeout(timer);},[draft,conversationId,socket,joined]);
  const send=async()=>{const content=draft.trim();if(!content||sending)return;setSending(true);
