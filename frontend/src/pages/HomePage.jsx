@@ -17,6 +17,7 @@ import ApplicationHistory from "../components/ApplicationHistory";
 import AdminPanel from "../components/AdminPanel";
 import { useAuth } from "../context/AuthContext";
 import "../styles/home.css";
+import "../styles/experience-refresh.css";
 
 
 const HomePage = () => {
