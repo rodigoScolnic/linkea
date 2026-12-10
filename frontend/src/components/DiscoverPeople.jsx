@@ -115,6 +115,13 @@ function DiscoverPeople() {
     setFiltersOpen(false);
   }
 
+  function removeAppliedFilter(key) {
+    const next = { ...appliedFilters, [key]: "" };
+    setFilters(next);
+    setAppliedFilters(next);
+    setOffset(0);
+  }
+
   function clearFilters() {
     setFilters(initialFilters);
     setOffset(0);
@@ -251,7 +258,8 @@ function DiscoverPeople() {
             >
               <span aria-hidden="true">☷</span>
               Filtrar
-              {(Object.values(appliedFilters).some(Boolean)) && <span className="discover-filter-active-dot" aria-label="Filtros activos" />}
+              {Object.values(appliedFilters).some(Boolean) && <span className="discover-filter-active-dot" aria-label="Filtros activos" />}
+              {Object.values(appliedFilters).filter(Boolean).length > 0 && <span className="discover-filter-count">{Object.values(appliedFilters).filter(Boolean).length}</span>}
             </button>
           </div>
           {filtersOpen && (
@@ -321,6 +329,17 @@ function DiscoverPeople() {
         </>
       )}
       
+      {Object.entries(appliedFilters).filter(([, value]) => Boolean(value)).length > 0 && (
+        <div className="discover-filter-active-list" aria-label="Filtros aplicados">
+          {Object.entries(appliedFilters).filter(([, value]) => Boolean(value)).map(([key, value]) => (
+            <span className="discover-filter-chip" key={key}>
+              {({ vocalRegister: "Registro", minAge: "Edad desde", maxAge: "Edad hasta", city: "Ciudad", country: "País", gender: "Género", experience: "Experiencia", language: "Idioma", interest: "Área", institutionType: "Tipo", specialty: "Especialidad", verified: "Verificación" })[key]}: {value === "true" ? "Verificada" : value === "false" ? "Sin verificar" : value}
+              <button type="button" onClick={() => removeAppliedFilter(key)} aria-label={`Quitar filtro ${key}`}>×</button>
+            </span>
+          ))}
+          <button type="button" className="discover-filter-clear-all" onClick={clearFilters}>Limpiar todos</button>
+        </div>
+      )}
       {notice && <p className="discover-like-notice" role="status">{notice}</p>}
       {likeError && !selectedPerson && <p className="discover-status discover-error" role="alert">{likeError}</p>}
 
