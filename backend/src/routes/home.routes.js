@@ -62,7 +62,16 @@ router.get("/overview", requireAuth, async (req, res, next) => {
           username: true,
           institutionProfile: { select: { name: true, type: true, city: true, logoUrl: true } }
         }
-      }) : Promise.resolve([])
+      }) : prisma.user.findMany({
+        where: { accountType: "INSTITUTION", institutionProfile: { isNot: null } },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          username: true,
+          institutionProfile: { select: { name: true, type: true, city: true, logoUrl: true } }
+        }
+      })
     ]);
 
     const topTalents = topTalentUsers
@@ -70,9 +79,12 @@ router.get("/overview", requireAuth, async (req, res, next) => {
       .sort((a, b) => b.weeklyInterest - a.weeklyInterest);
 
     const institutionsById = new Map(institutionUsers.map((user) => [user.id, user]));
-    const topInstitutions = activeInstitutionCounts
-      .map((item) => ({ ...institutionsById.get(item.institutionId), activeOpportunities: item._count._all }))
-      .filter((item) => item.id);
+    const institutionsFallback = activeInstitutionCounts.length === 0;
+    const topInstitutions = institutionsFallback
+      ? institutionUsers.map((institution) => ({ ...institution, activeOpportunities: 0 }))
+      : activeInstitutionCounts
+          .map((item) => ({ ...institutionsById.get(item.institutionId), activeOpportunities: item._count._all }))
+          .filter((item) => item.id);
 
     const registerCounts = new Map();
     for (const opportunity of activeOpportunities) {
@@ -89,6 +101,7 @@ router.get("/overview", requireAuth, async (req, res, next) => {
       period: { from: weekAgo.toISOString(), to: now.toISOString() },
       topTalents,
       topInstitutions,
+      institutionsFallback,
       requestedRegisters,
       latestOpportunities,
       activeOpportunitiesCount: await prisma.opportunity.count({
