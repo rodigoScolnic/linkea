@@ -187,7 +187,7 @@ function DiscoverScreen(){
   const profile=item.profile||item.institutionProfile||{};
   const displayName=profile.displayName||profile.name||item.username||"Perfil de Linkea";
   const image=profile.photoUrl||profile.logoUrl;
-  const meta=[profile.vocalRegister,profile.type,profile.city,profile.country].filter(Boolean).join(" · ");
+  const meta=[profile.type,profile.city,profile.country].filter(Boolean).join(" · ");
   return <View style={s.profileCard}>
    {image?<ImageBackground source={{uri:image}} resizeMode="cover" style={s.profilePhoto} imageStyle={s.profilePhotoImage}>
     <View style={s.photoShade}/>
